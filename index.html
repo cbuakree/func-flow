@@ -79,12 +79,26 @@ table.grid th small{display:block;font-weight:400;color:var(--muted)}
 table.grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;vertical-align:top;background:var(--surface)}
 table.grid td.idx{padding:6px 6px;font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;background:var(--surface-2);position:sticky;left:0;z-index:1}
 table.grid th.idx{left:0;z-index:3}
+table.grid .idx label{display:flex;align-items:center;justify-content:space-between;gap:4px;cursor:pointer}
+table.grid .idx input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;display:inline-block;cursor:pointer;accent-color:var(--accent)}
+table.grid tr.sel td{background:var(--accent-soft)}
+table.grid tr.cfrow th{padding:3px 4px;background:var(--surface-2)}
+table.grid tr.cfrow input{min-height:0;padding:4px 6px;font-size:12px;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
+table.grid tr.cfrow input.on{border-color:var(--accent);background:var(--accent-soft)}
+table.grid tr.cfrow .cfx{border:0;background:none;color:var(--muted);padding:2px 4px;font-size:12px}
+button[data-bulkdel]{color:var(--danger);border-color:var(--danger)}
+button[data-cfbtn].on{border-color:var(--accent);background:var(--accent-soft)}
 table.grid textarea,table.grid select,table.grid input{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:0;width:100%;padding:6px 8px;resize:none;display:block;min-height:34px;field-sizing:content}
 table.grid select{cursor:pointer;appearance:auto}
 table.grid textarea:focus,table.grid select:focus,table.grid input:focus{background:var(--accent-soft);outline:none}
 table.grid .autoid{display:block;padding:7px 8px;font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--surface-2);min-height:34px;white-space:nowrap}
 table.grid .mono{font-family:var(--mono);font-size:12px}
 table.grid td.act{padding:4px;text-align:center;white-space:nowrap}
+table.grid td.act{position:sticky;right:0;z-index:1;background:var(--surface-2);border-left:1px solid var(--line)}
+table.grid thead th:last-child{right:0;z-index:3;border-left:1px solid var(--line)}
+table.grid tr.sel td.act{background:var(--accent-soft)}
+table.grid td.act .iconbtn[data-del]{color:var(--danger);opacity:.75}
+table.grid td.act .iconbtn[data-del]:hover{opacity:1}
 .iconbtn{border:0;background:none;padding:4px 6px;color:var(--muted);font-size:14px;line-height:1}
 .iconbtn:hover{color:var(--danger)}
 tr.hit td{background:var(--amber-soft)}
@@ -235,7 +249,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-02 16:22</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-03 09:27</span></h1>
       <p>บันทึกเงื่อนไขเฉพาะลูกค้า (Business Rules) และขั้นตอนงาน แล้วสร้าง Flow Diagram และเอกสารอัตโนมัติ</p>
     </div>
     <div class="tools" role="toolbar" aria-label="เครื่องมือ">
@@ -284,9 +298,9 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
   <section id="pane-rules" role="tabpanel" aria-labelledby="tab-rules" style="display:flex;flex-direction:column;gap:10px">
     <div class="bar">
       <div class="left">
-        <span class="help" id="ruleStat"></span>
+        <span class="help" id="ruleStat"></span><span class="help" data-cfstat="rules"></span>
       </div>
-      <div class="right"><span class="colbtns"><button data-colcfg="rules" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ คอลัมน์</button><button data-compact="rules" aria-pressed="false" title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="rules" aria-pressed="false" title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></span><button id="addRule">＋ เพิ่มกฎ</button></div>
+      <div class="right"><span class="colbtns"><button data-bulkdel="rules" hidden title="ลบทุกแถวที่ติ๊กเลือก">🗑 ลบที่เลือก</button><button data-cfbtn="rules" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter</button><button data-colcfg="rules" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ คอลัมน์</button><button data-compact="rules" aria-pressed="false" title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="rules" aria-pressed="false" title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></span><button id="addRule">＋ เพิ่มกฎ</button></div>
     </div>
     <div class="tablebox"><table class="grid" id="rulesTable"></table></div>
     <p class="help"><b>Rule ID</b> สร้างให้อัตโนมัติ · ระบุขอบเขต เช่น Ship-to หรือกลุ่มสินค้า ไว้ในช่อง Condition · ระบุ <b>Basis</b> ของเงื่อนไข Shelf life ให้ชัดเจนเสมอ เช่น <code>Age from MFG date (days)</code> = อายุนับจากวันผลิต ≤ N วัน หรือ <code>Remaining shelf life (days)</code> = อายุคงเหลือก่อนหมดอายุ ≥ N วัน</p>
@@ -302,8 +316,9 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
       <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
         <div class="tablebox" style="max-height:48vh"><table class="grid" id="stepsTable"></table></div>
         <div class="bar">
+          <span class="help" data-cfstat="steps"></span>
           <p class="help" style="margin:0"><b>Step ID</b> สร้างให้อัตโนมัติและไม่ซ้ำกัน · ช่อง <b>Next Step</b> ใส่ <code>F01-02</code> หรือเฉพาะเลข <code>02</code> · Decision ใส่ <code>ใช่:04; ไม่ใช่:07</code> · เว้นว่างสำหรับ End</p>
-          <div class="right"><span class="colbtns"><button data-colcfg="steps" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ คอลัมน์</button><button data-compact="steps" aria-pressed="false" title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="steps" aria-pressed="false" title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></span><button id="renumber" title="เรียงรหัสใหม่ตามลำดับแถว และปรับช่อง Next Step ให้อัตโนมัติ">↻ เรียงรหัสตามลำดับ</button><button id="addStep">＋ เพิ่มขั้นตอน</button></div>
+          <div class="right"><span class="colbtns"><button data-bulkdel="steps" hidden title="ลบทุกแถวที่ติ๊กเลือก">🗑 ลบที่เลือก</button><button data-cfbtn="steps" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter</button><button data-colcfg="steps" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ คอลัมน์</button><button data-compact="steps" aria-pressed="false" title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="steps" aria-pressed="false" title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></span><button id="renumber" title="เรียงรหัสใหม่ตามลำดับแถว และปรับช่อง Next Step ให้อัตโนมัติ">↻ เรียงรหัสตามลำดับ</button><button id="addStep">＋ เพิ่มขั้นตอน</button></div>
         </div>
       </div>
       <div class="panel diag">
@@ -443,11 +458,56 @@ try{ COLP=JSON.parse(localStorage.getItem(COLP_KEY)||"{}")||{}; }catch(e){ COLP=
 const colp = t => (COLP[t] ||= {w:{}, hide:[], compact:false, tall:false});
 function saveColp(){ try{ localStorage.setItem(COLP_KEY, JSON.stringify(COLP)); }catch(e){} }
 const MINW=60, MAXW=900;
+/* Row selection (bulk delete) and per-column filters (Like %text%) */
+const SEL = {rules:new Set(), steps:new Set()};
+const CF = {rules:{on:false, v:{}}, steps:{on:false, v:{}}};
+function likeRx(q){ q=String(q).trim(); if(!q) return null; const body=q.split("").map(ch=> ch==="%" ? ".*" : ch==="_" ? "." : ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join(""); return new RegExp(q.includes("%")||q.includes("_") ? "^"+body+"$" : body, "i"); }
+const rowOf = (t,tr) => t==="rules" ? state.rules[+tr.dataset.row] : state.steps[+tr.dataset.row];
+function applyColFilter(t){
+  const tbl=$(t==="rules"?"#rulesTable":"#stepsTable"); if(!tbl) return;
+  const tests = Object.entries(CF[t].v).map(([k,v])=>[k,likeRx(v)]).filter(([,r])=>r);
+  let shown=0, total=0;
+  tbl.querySelectorAll("tbody tr[data-row]").forEach(tr=>{ const r=rowOf(t,tr); total++;
+    const ok = !r || tests.every(([k,rx])=>rx.test(String(r[k]??""))); tr.hidden=!ok; if(ok) shown++; });
+  const st = tbl.closest("section")?.querySelector(`[data-cfstat="${t}"]`);
+  if (st) st.textContent = tests.length ? `ตัวกรองคอลัมน์: แสดง ${shown}/${total} แถว` : "";
+  updSel(t);
+}
+function selKey(t,r){ return r?.id || ""; }
+function updSel(t){
+  const tbl=$(t==="rules"?"#rulesTable":"#stepsTable"); if(!tbl) return;
+  const live=new Set((t==="rules"?state.rules:state.steps).map(r=>r.id)); [...SEL[t]].forEach(k=>{ if(!live.has(k)) SEL[t].delete(k); });
+  let vis=0, chk=0;
+  tbl.querySelectorAll("tbody tr[data-row]").forEach(tr=>{ const k=selKey(t,rowOf(t,tr)), on=SEL[t].has(k); tr.classList.toggle("sel",on); const cb=tr.querySelector("[data-sel]"); if(cb) cb.checked=on; if(!tr.hidden){ vis++; if(on) chk++; } });
+  const all=tbl.querySelector(`[data-selall]`); if(all){ all.checked = vis>0 && chk===vis; all.indeterminate = chk>0 && chk<vis; }
+  const b=document.querySelector(`[data-bulkdel="${t}"]`); if(b){ b.hidden=!SEL[t].size; b.textContent=`🗑 ลบที่เลือก (${SEL[t].size})`; }
+  const fb=document.querySelector(`[data-cfbtn="${t}"]`); if(fb){ const n=Object.values(CF[t].v).filter(v=>String(v).trim()).length; fb.classList.toggle("on", CF[t].on||n>0); fb.setAttribute("aria-pressed", CF[t].on); fb.textContent = "⏷ Filter"+(n?` (${n})`:""); }
+}
+function stickFilterRow(t){ const tbl=$(t==="rules"?"#rulesTable":"#stepsTable"); const h=tbl?.querySelector("thead tr:first-child")?.offsetHeight||0; tbl?.querySelectorAll("tr.cfrow th").forEach(th=>th.style.top=h+"px"); }
+document.addEventListener("change", e=>{
+  const c=e.target.closest?.("[data-sel]"), a=e.target.closest?.("[data-selall]");
+  if (c){ const t=c.dataset.sel; const tr=c.closest("tr"); const k=selKey(t,rowOf(t,tr)); c.checked?SEL[t].add(k):SEL[t].delete(k); updSel(t); }
+  if (a){ const t=a.dataset.selall; const tbl=a.closest("table"); tbl.querySelectorAll("tbody tr[data-row]").forEach(tr=>{ if(tr.hidden) return; const k=selKey(t,rowOf(t,tr)); a.checked?SEL[t].add(k):SEL[t].delete(k); }); updSel(t); }
+});
+document.addEventListener("input", e=>{ const f=e.target.closest?.("[data-cf]"); if(!f) return; const t=f.dataset.cf; CF[t].v[f.dataset.cfk]=f.value; f.classList.toggle("on", !!f.value.trim()); applyColFilter(t); });
+document.addEventListener("click", e=>{
+  const fb=e.target.closest?.("[data-cfbtn]"), cx=e.target.closest?.("[data-cfclear]"), bd=e.target.closest?.("[data-bulkdel]");
+  if (fb){ const t=fb.dataset.cfbtn; CF[t].on=!CF[t].on; if(!CF[t].on) CF[t].v={}; rerenderTable(t); if(CF[t].on) $(t==="rules"?"#rulesTable":"#stepsTable").querySelector("[data-cf]")?.focus(); }
+  if (cx){ const t=cx.dataset.cfclear; CF[t].v={}; rerenderTable(t); }
+  if (bd){ const t=bd.dataset.bulkdel, n=SEL[t].size; if(!n) return;
+    const list=[...SEL[t]].slice(0,12).map(esc).join(", ")+(n>12?" …":"");
+    modal({title:`ลบ ${n} ${t==="rules"?"กฎ":"ขั้นตอน"}`, body:`<div class="mdwarn">ยืนยันลบ${t==="rules"?"กฎ":"ขั้นตอน"}ที่เลือก <b>${n}</b> แถว<br><span class="mono">${list}</span></div>${t==="steps"?`<p class="help">ขั้นตอนอื่นที่อ้างถึงขั้นตอนเหล่านี้ในช่อง Next Step จะแสดงคำเตือนใน Flow ให้แก้ไข</p>`:`<p class="help">ขั้นตอนที่อ้างถึงกฎเหล่านี้จะแสดงคำเตือนใน Flow</p>`}`, actions:[
+      {label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},
+      {label:`ลบ ${n} แถว`, cls:"warn", onClick:()=>{ if(t==="rules") state.rules=state.rules.filter(r=>!SEL.rules.has(r.id)); else state.steps=state.steps.filter(x=>!SEL.steps.has(x.id));
+        SEL[t].clear(); closeModal(); save(); if(t==="rules"){ renderRules(); renderFlowChips(); renderDiagram(); } else { renderFlowAll(); } toast(`ลบแล้ว ${n} แถว`); }}]}); }
+});
 const colW = (t,c) => colp(t).w[c.k] || c.w;
 const shownCols = (t,cols) => cols.filter(c=>!colp(t).hide.includes(c.k));
 function headHTML(cols, t){
-  const cg = `<colgroup><col style="width:44px">${cols.map(c=>`<col data-k="${c.k}" style="width:${colW(t,c)}px">`).join("")}<col style="width:${t==="steps"?72:44}px"></colgroup>`;
-  return cg+`<thead><tr><th class="idx">#</th>${cols.map(c=>`<th data-k="${c.k}" title="${esc(c.en)} · ${esc(c.th)} (ลากขอบขวาเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อคืนค่าเดิม)"><span class="hd">${esc(c.en)}<small>${esc(c.th)}</small></span><span class="rz" data-rz="${c.k}" aria-hidden="true"></span></th>`).join("")}<th></th></tr></thead>`;
+  const cg = `<colgroup><col style="width:60px">${cols.map(c=>`<col data-k="${c.k}" style="width:${colW(t,c)}px">`).join("")}<col style="width:${t==="steps"?72:44}px"></colgroup>`;
+  const cf = CF[t];
+  const fr = cf.on ? `<tr class="cfrow"><th class="idx"><button class="cfx" data-cfclear="${t}" title="ล้างตัวกรองคอลัมน์" aria-label="ล้างตัวกรองคอลัมน์">✕</button></th>${cols.map(c=>`<th><input data-cf="${t}" data-cfk="${c.k}" value="${esc(cf.v[c.k]||"")}" class="${cf.v[c.k]?"on":""}" placeholder="Like %…%" aria-label="กรองคอลัมน์ ${esc(c.en)}"></th>`).join("")}<th></th></tr>` : "";
+  return cg+`<thead><tr><th class="idx"><label title="เลือกทั้งหมด (เฉพาะแถวที่แสดงอยู่)"><input type="checkbox" data-selall="${t}" aria-label="เลือกทั้งหมด"><span>#</span></label></th>${cols.map(c=>`<th data-k="${c.k}" title="${esc(c.en)} · ${esc(c.th)} (ลากขอบขวาเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อคืนค่าเดิม)"><span class="hd">${esc(c.en)}<small>${esc(c.th)}</small></span><span class="rz" data-rz="${c.k}" aria-hidden="true"></span></th>`).join("")}<th></th></tr>${fr}</thead>`;
 }
 function tableWidth(tbl){ let w=0; tbl.querySelectorAll("colgroup col").forEach(c=>w+=parseFloat(c.style.width)||0); tbl.style.width=w+"px"; tbl.style.minWidth="100%"; }
 function applyTableOpts(t){
@@ -457,6 +517,7 @@ function applyTableOpts(t){
   document.querySelectorAll(`[data-compact="${t}"]`).forEach(b=>b.setAttribute("aria-pressed", !!p.compact));
   document.querySelectorAll(`[data-tall="${t}"]`).forEach(b=>b.setAttribute("aria-pressed", !!p.tall));
   if (!CSS.supports?.("field-sizing","content")) tbl.querySelectorAll("textarea").forEach(autoGrow);
+  stickFilterRow(t); applyColFilter(t);
 }
 function autoGrow(el){ el.style.height="auto"; el.style.height=el.scrollHeight+"px"; }
 document.addEventListener("input", e=>{ if (e.target.matches?.("table.grid textarea") && !CSS.supports?.("field-sizing","content")) autoGrow(e.target); });
@@ -593,7 +654,7 @@ function renderRules(){
   const fs = filterSets();
   const rows = state.rules.map((r,i)=>({r,i})).filter(({r}) => !fs || fs.rules.has(r.id));
   const RC = shownCols("rules", RULE_COLS);
-  $("#rulesTable").innerHTML = headHTML(RC,"rules") + `<tbody>${rows.map(({r,i},n)=>`<tr><td class="idx">${i+1}</td>${RC.map(c=>`<td>${cellHTML(c,r[c.k],i)}</td>`).join("")}<td class="act"><button class="iconbtn" data-del="${i}" title="ลบแถว" aria-label="ลบกฎแถว ${i+1}">✕</button></td></tr>`).join("")}</tbody>`;
+  $("#rulesTable").innerHTML = headHTML(RC,"rules") + `<tbody>${rows.map(({r,i},n)=>`<tr data-row="${i}"><td class="idx"><label><input type="checkbox" data-sel="rules" aria-label="เลือกแถว ${i+1}"><span>${i+1}</span></label></td>${RC.map(c=>`<td>${cellHTML(c,r[c.k],i)}</td>`).join("")}<td class="act"><button class="iconbtn" data-del="${i}" title="ลบแถว" aria-label="ลบกฎแถว ${i+1}">✕</button></td></tr>`).join("")}</tbody>`;
   applyTableOpts("rules"); renderFilterStat();
   const byStatus = {}; state.rules.forEach(r => { const s=r.status||"ไม่ระบุ"; byStatus[s]=(byStatus[s]||0)+1; });
   $("#ruleStat").textContent = (fs && !rows.length ? "ไม่มีกฎที่ตรงกับตัวกรอง · " : "") + Object.entries(byStatus).map(([k,v])=>`${k} ${v}`).join(" · ");
@@ -694,7 +755,7 @@ function curSteps(){ return state.steps.map((s,i)=>({s,i})).filter(({s})=>(s.flo
 function renderSteps(){
   const rows = curSteps();
   const SC = shownCols("steps", STEP_VIEW);
-  $("#stepsTable").innerHTML = headHTML(SC,"steps") + `<tbody>${rows.map(({s,i},n)=>`<tr data-row="${i}"><td class="idx">${n+1}</td>${SC.map(c=>`<td>${cellHTML(c,s[c.k],i)}</td>`).join("")}<td class="act"><button class="iconbtn" data-up="${i}" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น">↑</button><button class="iconbtn" data-del="${i}" title="ลบขั้นตอน" aria-label="ลบขั้นตอน">✕</button></td></tr>`).join("")}</tbody>`;
+  $("#stepsTable").innerHTML = headHTML(SC,"steps") + `<tbody>${rows.map(({s,i},n)=>`<tr data-row="${i}"><td class="idx"><label><input type="checkbox" data-sel="steps" aria-label="เลือกแถว ${n+1}"><span>${n+1}</span></label></td>${SC.map(c=>`<td>${cellHTML(c,s[c.k],i)}</td>`).join("")}<td class="act"><button class="iconbtn" data-up="${i}" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น">↑</button><button class="iconbtn" data-del="${i}" title="ลบขั้นตอน" aria-label="ลบขั้นตอน">✕</button></td></tr>`).join("")}</tbody>`;
   applyTableOpts("steps");
 }
 $("#stepsTable").addEventListener("input", e => { const {k,i}=e.target.dataset; if(k==null) return; state.steps[+i][k]=e.target.value; save(); scheduleDiagram(); });
