@@ -38,6 +38,7 @@ button:disabled{opacity:.55;cursor:progress}
 .pfsel{width:auto;max-width:300px;flex:0 1 260px;min-width:0}
 .pfname{flex:1 1 200px;max-width:320px;min-width:0}
 .pfstatus{flex-basis:100%}
+.fbbox{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pfstatus .dirty{color:var(--amber);font-weight:600}
 .pfstatus .ok{color:var(--ok)}
 .pfwarn{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--amber-soft);padding:8px 10px;border-radius:6px;font-size:13px}
@@ -257,7 +258,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-04 16:34</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-05 01:37</span></h1>
       <p>บันทึกเงื่อนไขเฉพาะลูกค้า (Business Rules) และขั้นตอนงาน แล้วสร้าง Flow Diagram และเอกสารอัตโนมัติ</p>
     </div>
     <div class="tools" role="toolbar" aria-label="เครื่องมือ">
@@ -281,6 +282,9 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
     <button id="pfNew">＋ โปรไฟล์ใหม่</button>
     <button id="pfDup">ทำสำเนา</button>
     <button id="pfDel" class="ghost danger">ลบ</button>
+    <span id="fbBox" class="fbbox" hidden><span id="fbWho" class="help"></span><button id="fbIn" class="primary" title="เข้าสู่ระบบด้วยบัญชี Google เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง">เข้าสู่ระบบ Google</button><button id="fbOut" class="ghost" hidden>ออกจากระบบ</button></span>
+    <button id="pfBackup" class="ghost" title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ สำรองข้อมูล</button>
+    <label class="btn ghost" title="นำเข้าไฟล์สำรอง .json จากเครื่องอื่น เข้าที่เก็บของหน้านี้">⤒ นำเข้าข้อมูลสำรอง<input type="file" id="pfRestore" accept=".json,application/json"></label>
     <span id="pfStatus" class="help pfstatus">กำลังโหลดโปรไฟล์…</span>
     <div class="pfwarn" id="pfWarn" hidden><span id="pfWarnText"></span><button id="pfWarnSave" class="primary">บันทึกก่อน</button><button id="pfWarnDiscard">ไม่บันทึก</button><button id="pfWarnCancel" class="ghost">ยกเลิก</button></div>
   </section>
@@ -442,7 +446,7 @@ function load(){
   return fromArrays(SAMPLE);
 }
 let saveT;
-function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem("rfb-state", JSON.stringify(state)); }catch(e){} pfStatus(); }, 300); }
+function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem("rfb-state", JSON.stringify(state)); localStorage.setItem("rfb-state-at", JSON.stringify(Date.now())); }catch(e){} pfStatus(); pfAuto(); }, 300); }
 function toast(msg, ms=3200){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, ms); }
 
 /* ---------- Info ---------- */
@@ -1811,16 +1815,40 @@ $("#btnDocx").addEventListener("click", e => busy(e.currentTarget, "กำลั
 }));
 
 /* ---------- Profiles (saved per person in the artifact store; browser fallback) ---------- */
-const PF = {mode:"local", col:null, list:[], cur:null, savedJSON:null, busy:false, ready:false};
+const PF = {mode:"local", col:null, list:[], cur:null, savedJSON:null, busy:false, ready:false, cloudAt:"", conflict:false, meta:null};
 const lsGet = (k, d=null) => { try{ const v=localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } };
 const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}), ms))]);
 const pfSnapshot = () => JSON.stringify({name:$("#pfName").value.trim(), state});
 const pfDirty = () => PF.cur ? pfSnapshot()!==PF.savedJSON : (state.rules.length+state.steps.length>0);
 const fmtTime = iso => { try{ return new Date(iso).toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"}); }catch(e){ return iso||""; } };
+/* Shared store outside Claude (GitHub Pages / SharePoint): Firebase (Google sign-in + Firestore), one private space per Google account */
+const FB_CONFIG = window.RFB_FIREBASE || {"apiKey": "AIzaSyDut_5IurnSTKxObWutO64b9jfsIzLtuH0", "authDomain": "func-flow.firebaseapp.com", "projectId": "func-flow", "storageBucket": "func-flow.firebasestorage.app", "messagingSenderId": "70311600764", "appId": "1:70311600764:web:a57d248c083c677fb11ff9"};
+const FB_V = "10.12.2";
+const loadJS = src => new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("โหลด "+src+" ไม่สำเร็จ")); document.head.appendChild(s); });
+function fbCol(fs, path){ // same shape as the Claude db collection; profile data stored as JSON text (Firestore cannot hold nested arrays)
+  const out=d=>{ if(!d) return d; const v={...d}; if (typeof v.dataJSON==="string"){ try{ v.data=JSON.parse(v.dataJSON); }catch(e){} delete v.dataJSON; } return v; };
+  const inn=v=>{ const o={...v}; if (o.data!==undefined){ o.dataJSON=JSON.stringify(o.data); delete o.data; } return JSON.parse(JSON.stringify(o)); };
+  const col=fs.collection(path);
+  return {get:async()=>{ const q=await col.get(); return {docs:q.docs.map(d=>({id:d.id, exists:d.exists, data:()=>out(d.data())}))}; },
+    doc:id=>{ const r=col.doc(id); return {get:async()=>{ const d=await r.get(); return {exists:d.exists, data:()=>out(d.data())}; }, set:v=>r.set(inn(v)), delete:()=>r.delete()}; }};
+}
+async function fbInit(){
+  if (!window.firebase?.firestore){ for (const m of ["app","auth","firestore"]) await loadJS(`https://cdn.jsdelivr.net/npm/firebase@${FB_V}/firebase-${m}-compat.js`); }
+  const app = firebase.apps?.length ? firebase.app() : firebase.initializeApp(FB_CONFIG);
+  const auth=firebase.auth(), fs=firebase.firestore();
+  $("#fbBox").hidden=false;
+  $("#fbIn").onclick=async ()=>{ const pr=new firebase.auth.GoogleAuthProvider(); try{ await auth.signInWithPopup(pr); }catch(e){ if (/popup/i.test(e?.code||"")) await auth.signInWithRedirect(pr); else toast("เข้าสู่ระบบไม่สำเร็จ: "+(e?.message||e), 6000); } };
+  $("#fbOut").onclick=async ()=>{ await auth.signOut(); toast("ออกจากระบบแล้ว ข้อมูลจะเก็บในเบราว์เซอร์นี้เท่านั้นจนกว่าจะเข้าสู่ระบบอีกครั้ง", 5000); };
+  return new Promise(res=>{ let first=true; auth.onAuthStateChanged(async u=>{
+    $("#fbIn").hidden=!!u; $("#fbOut").hidden=!u; $("#fbWho").textContent = u ? (u.email||u.displayName||"") : "ยังไม่ได้เข้าสู่ระบบ · ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น";
+    if (u){ PF.mode="cloud"; PF.col=fbCol(fs, `users/${u.uid}/rfb`); } else { PF.mode="local"; PF.col=null; PF.cur=null; }
+    if (first){ first=false; res(); } else { await pfRefresh(!!u); if (u) toast("เข้าสู่ระบบแล้ว ข้อมูลจะซิงก์ทุกเครื่องที่ใช้บัญชี Google นี้", 5000); } }); });
+}
 async function pfInit(){
   try{
-    if (window.claude?.use){
+    if (!window.claude?.use && FB_CONFIG) await fbInit();
+    else if (window.claude?.use){
       const [db,user] = await Promise.all([claude.use("db"), claude.use("user")]);
       const uid = user ? await user.id() : null;
       if (db && uid){ PF.mode="cloud"; PF.col = db.collection("data/users/"+uid); }
@@ -1833,12 +1861,19 @@ async function pfRefresh(first){
     if (PF.mode==="cloud"){
       const snap = await withTimeout(PF.col.get(), 10000);
       PF.list = snap.docs.filter(d=>d.exists && d.data()?.kind==="rfb-profile").map(d=>({id:d.id, ...d.data()}));
+      PF.meta = snap.docs.find(d=>d.exists && d.data()?.kind==="rfb-meta")?.data() || null;
     } else PF.list = lsGet("rfb-profiles", []);
   }catch(e){ console.warn(e); $("#pfStatus").textContent = "ยังเชื่อมต่อที่เก็บโปรไฟล์ไม่ได้ กรุณารีเฟรชหน้าอีกครั้ง"; }
   PF.list.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
   if (first){
-    const id = lsGet("rfb-profile"); const p = PF.list.find(x=>x.id===id);
-    if (p){ PF.cur=p.id; $("#pfName").value=p.name; PF.savedJSON=JSON.stringify({name:p.name, state:p.data}); }
+    // cloud: open the profile last used on any device; take the cloud copy when it is newer than this browser's copy
+    const id = lsGet("rfb-profile") || (PF.mode==="cloud" ? PF.meta?.cur : null); const p = PF.list.find(x=>x.id===id) || (PF.mode==="cloud" && PF.meta?.cur ? PF.list.find(x=>x.id===PF.meta.cur) : null);
+    if (p){ const localAt=+lsGet("rfb-state-at",0)||0, cloudAt=Date.parse(p.updatedAt)||0, same = lsGet("rfb-profile")===p.id;
+      if (PF.mode==="cloud" && (!same || cloudAt>localAt)){ PF.ready=true; pfApply(p); if (!same) toast(`เปิดโปรไฟล์ "${p.name}" จากที่เก็บกลางแล้ว`); }
+      else { PF.cur=p.id; $("#pfName").value=p.name; PF.savedJSON=JSON.stringify({name:p.name, state:p.data}); PF.cloudAt=p.updatedAt; } }
+  } else if (PF.mode==="cloud" && PF.cur){ // another device saved newer data
+    const p=PF.list.find(x=>x.id===PF.cur);
+    if (p && PF.cloudAt && p.updatedAt>PF.cloudAt){ if (!pfDirty()){ pfApply(p); toast("อัปเดตข้อมูลล่าสุดจากอีกเครื่องแล้ว", 4000); } else PF.conflict=true; }
   }
   PF.ready=true; renderPF();
 }
@@ -1850,28 +1885,71 @@ function renderPF(){
 }
 function pfStatus(){
   if (!PF.ready) return;
-  const where = PF.mode==="cloud" ? "บันทึกในบัญชี claude.ai ของคุณ (เปิดจากเครื่องอื่นได้)" : "บันทึกในเบราว์เซอร์นี้เท่านั้น";
+  const acct = window.claude?.use ? "claude.ai" : "Google";
+  const where = PF.mode==="cloud" ? (PF.cur ? `ซิงก์อัตโนมัติกับบัญชี ${acct} · ทุกเครื่องที่ล็อกอินบัญชีเดียวกันเห็นข้อมูลชุดนี้` : "กดบันทึกเป็นโปรไฟล์ เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง") : "บันทึกในเบราว์เซอร์นี้เท่านั้น (เครื่องอื่นจะไม่เห็น)";
   const p = PF.list.find(x=>x.id===PF.cur);
-  const st = pfDirty() ? `<b class="dirty">● มีการแก้ไขที่ยังไม่บันทึก</b>` : (p ? `<span class="ok">✓ บันทึกแล้ว ${esc(fmtTime(p.updatedAt))}</span>` : "");
+  const st = PF.conflict ? `<b class="dirty">⚠ อีกเครื่องบันทึกโปรไฟล์นี้ใหม่กว่า</b> <button data-pfc="theirs" class="primary">โหลดของอีกเครื่อง</button> <button data-pfc="mine">ใช้ของเครื่องนี้ (บันทึกทับ)</button>`
+    : pfDirty() ? `<b class="dirty">● ${PF.mode==="cloud"&&PF.cur?"กำลังรอซิงก์…":"มีการแก้ไขที่ยังไม่บันทึก"}</b>` : (p ? `<span class="ok">✓ ${PF.mode==="cloud"?"ซิงก์แล้ว":"บันทึกแล้ว"} ${esc(fmtTime(p.updatedAt))}</span>` : "");
   $("#pfStatus").innerHTML = [st, esc(where)].filter(Boolean).join(" · ");
 }
-async function pfSave(asNew){
+async function pfSave(asNew, silent){
   if (PF.busy) return; const name = $("#pfName").value.trim() || state.info.client || "ไม่มีชื่อ";
   const id = (!asNew && PF.cur) || ("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const body = {kind:"rfb-profile", name, client:state.info.client||"", updatedAt:new Date().toISOString(), data:JSON.parse(JSON.stringify(state))};
   if (JSON.stringify(body).length > 240000){ toast("โปรไฟล์นี้มีข้อมูลมากเกินไป (เกิน 240 KB) กรุณาแยกเป็นหลายโปรไฟล์", 5000); return; }
-  PF.busy=true; const btn=$("#pfSave"); btn.disabled=true; btn.textContent="กำลังบันทึก…";
+  PF.busy=true; const btn=$("#pfSave"); if (!silent){ btn.disabled=true; btn.textContent="กำลังบันทึก…"; }
   try{
-    if (PF.mode==="cloud") await withTimeout(PF.col.doc(id).set(body), 15000);
+    if (PF.mode==="cloud"){ await withTimeout(PF.col.doc(id).set(body), 15000); PF.col.doc("_meta").set({kind:"rfb-meta", cur:id, at:body.updatedAt}).catch(()=>{}); }
     else { const l=lsGet("rfb-profiles",[]).filter(x=>x.id!==id); l.push({id,...body}); lsSet("rfb-profiles", l); }
     PF.list = PF.list.filter(x=>x.id!==id); PF.list.unshift({id,...body});
-    PF.cur=id; $("#pfName").value=name; PF.savedJSON=pfSnapshot(); lsSet("rfb-profile", id); renderPF(); toast(`บันทึกโปรไฟล์ "${name}" แล้ว`);
+    PF.cur=id; $("#pfName").value=name; PF.savedJSON=pfSnapshot(); PF.cloudAt=body.updatedAt; PF.conflict=false; lsSet("rfb-profile", id); renderPF(); if (!silent) toast(`บันทึกโปรไฟล์ "${name}" แล้ว`);
     return true;
-  }catch(e){ console.error(e); toast(e?.code==="quota_exceeded" ? "พื้นที่จัดเก็บเต็ม กรุณาลบโปรไฟล์ที่ไม่ใช้แล้ว" : "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); return false; }
-  finally{ PF.busy=false; btn.disabled=false; btn.textContent="บันทึก"; }
+  }catch(e){ console.error(e); if (silent){ $("#pfStatus").innerHTML=`<b class="dirty">⚠ ซิงก์ไม่สำเร็จ จะลองใหม่อัตโนมัติ</b>`; setTimeout(pfAuto, 15000); return false; } toast(e?.code==="quota_exceeded" ? "พื้นที่จัดเก็บเต็ม กรุณาลบโปรไฟล์ที่ไม่ใช้แล้ว" : "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); return false; }
+  finally{ PF.busy=false; if (!silent){ btn.disabled=false; btn.textContent="บันทึก"; } }
 }
+/* cloud sync: save a moment after each edit; pull newer data when the page comes back into view */
+$("#pfStatus").addEventListener("click", async e=>{ const b=e.target.closest("[data-pfc]"); if(!b) return;
+  if (b.dataset.pfc==="mine"){ PF.conflict=false; await pfSave(false); }
+  else { await pfRefresh(false); const p=PF.list.find(x=>x.id===PF.cur); PF.conflict=false; if (p){ pfApply(p); toast("โหลดข้อมูลของอีกเครื่องแล้ว"); } } });
+/* backup / restore: move data between browsers, devices or hosting (GitHub Pages ↔ Claude link) */
+$("#pfBackup").addEventListener("click", e=>busy(e.currentTarget, "กำลังสร้าง…", async ()=>{
+  const d=new Date(Date.now()+7*3600e3).toISOString(); const stamp=d.slice(0,10).replace(/-/g,"")+"-"+d.slice(11,16).replace(":","");
+  const body={kind:"rfb-backup", at:new Date().toISOString(), cur:PF.cur, curName:$("#pfName").value.trim(), state, profiles:PF.list.map(p=>({id:p.id, kind:"rfb-profile", name:p.name, client:p.client||"", updatedAt:p.updatedAt, data:p.data}))};
+  await saveFile(`RulesFlow_Backup_${stamp}.json`, new Blob([JSON.stringify(body)], {type:"application/json"}));
+}));
+$("#pfRestore").addEventListener("change", async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  let b; try{ b=JSON.parse(await f.text()); }catch(err){ toast("อ่านไฟล์ไม่ได้ ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้"); return; }
+  if (b?.kind!=="rfb-backup"){ toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้"); return; }
+  const profs=(b.profiles||[]).filter(p=>p?.data?.rules && p?.data?.steps);
+  // data that was open but never saved as a profile becomes a profile of its own
+  const curSaved = b.cur && profs.some(p=>p.id===b.cur && JSON.stringify(p.data)===JSON.stringify(b.state));
+  if (b.state?.rules && b.state?.steps && !curSaved && (b.state.rules.length+b.state.steps.length))
+    profs.push({id:"p"+Date.now().toString(36)+"r", kind:"rfb-profile", name:(b.curName||"ข้อมูลจากเครื่องเดิม")+" (จากไฟล์สำรอง)", client:b.state.info?.client||"", updatedAt:b.at||new Date().toISOString(), data:b.state});
+  if (!profs.length){ toast("ไฟล์สำรองนี้ไม่มีข้อมูล"); return; }
+  const have=new Map(PF.list.map(p=>[p.id,p]));
+  const rows=profs.map(p=>{ const h=have.get(p.id); const act = !h ? "เพิ่มใหม่" : (p.updatedAt>h.updatedAt ? "แทนที่ (ไฟล์ใหม่กว่า)" : "ข้าม (ที่นี่ใหม่กว่าหรือเท่ากัน)"); return {p, act}; });
+  const where = PF.mode==="cloud" ? `ที่เก็บกลางในบัญชี ${window.claude?.use?"claude.ai":"Google"} (ทุกเครื่องที่ล็อกอินบัญชีเดียวกันจะเห็น)` : "เบราว์เซอร์นี้";
+  const md=modal({title:"นำเข้าข้อมูลสำรอง", body:`<p style="margin-top:0">นำเข้าไปที่ <b>${esc(where)}</b></p><ul style="padding-left:20px">${rows.map(x=>`<li><b>${esc(x.p.name)}</b> · ${esc(fmtTime(x.p.updatedAt))} → ${esc(x.act)}</li>`).join("")}</ul>`,
+    actions:[{label:"ยกเลิก", onClick:closeModal}, {label:"นำเข้า", cls:"primary", onClick:async ()=>{ closeModal(); let n=0;
+      try{ for (const x of rows){ if (x.act.startsWith("ข้าม")) continue; const {id,...body}=x.p;
+          if (PF.mode==="cloud") await withTimeout(PF.col.doc(id).set(body), 15000); else { const l=lsGet("rfb-profiles",[]).filter(y=>y.id!==id); l.push({id,...body}); lsSet("rfb-profiles", l); } n++; }
+        await pfRefresh(false); const last=rows.map(x=>x.p).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]; const p=PF.list.find(y=>y.id===last.id);
+        if (p) pfGuard(()=>pfApply(p), "เปิดโปรไฟล์ที่นำเข้า");
+        toast(`นำเข้าข้อมูลสำรองแล้ว ${n} โปรไฟล์`, 5000);
+      }catch(err){ console.error(err); toast("นำเข้าไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); } }}]});
+});
+let pfAutoT;
+function pfAuto(){ clearTimeout(pfAutoT); if (PF.mode!=="cloud" || !PF.cur || !PF.ready || PF.conflict) return;
+  pfAutoT=setTimeout(async ()=>{ if (PF.busy){ pfAuto(); return; } if (!pfDirty()) return;
+    try{ const d=await withTimeout(PF.col.doc(PF.cur).get(), 8000); const at=d?.exists ? d.data()?.updatedAt : null; if (at && PF.cloudAt && at>PF.cloudAt){ PF.conflict=true; pfStatus(); return; } }catch(e){}
+    pfSave(false, true); }, 2500); }
+async function pfPull(){ if (PF.mode!=="cloud" || !PF.ready || PF.busy || document.hidden) return; await pfRefresh(false); }
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) pfPull(); });
+window.addEventListener("focus", pfPull);
+setInterval(pfPull, 30000);
 function pfApply(p){
-  if (p){ state = JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); PF.cur=p.id; $("#pfName").value=p.name; lsSet("rfb-profile", p.id); }
+  PF.conflict=false;
+  if (p){ state = JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); PF.cur=p.id; PF.cloudAt=p.updatedAt; $("#pfName").value=p.name; lsSet("rfb-profile", p.id); if (PF.mode==="cloud") PF.col.doc("_meta").set({kind:"rfb-meta", cur:p.id, at:new Date().toISOString()}).catch(()=>{}); }
   else { state = {info:Object.fromEntries(INFO_FIELDS.map(f=>[f.k,""])), rules:[], steps:[]}; state.info.date=new Date().toISOString().slice(0,10); PF.cur=null; $("#pfName").value=""; lsSet("rfb-profile", null); }
   normalizeIds(); curFlow=null; save(); renderAll(); PF.savedJSON = PF.cur ? pfSnapshot() : null; renderPF();
 }
