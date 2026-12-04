@@ -254,7 +254,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-04 12:12</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-04 15:40</span></h1>
       <p>บันทึกเงื่อนไขเฉพาะลูกค้า (Business Rules) และขั้นตอนงาน แล้วสร้าง Flow Diagram และเอกสารอัตโนมัติ</p>
     </div>
     <div class="tools" role="toolbar" aria-label="เครื่องมือ">
@@ -338,6 +338,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
           <span class="grp"><button id="zOut" title="ซูมออก (Ctrl + เลื่อนลูกกลิ้ง)" aria-label="ซูมออก">−</button><span class="zpct" id="zPct">100%</span><button id="zIn" title="ซูมเข้า (Ctrl + เลื่อนลูกกลิ้ง)" aria-label="ซูมเข้า">＋</button><button id="zFit" title="ย่อให้พอดีความกว้าง">พอดีจอ</button><button id="z100" title="ขนาดจริง 100%">ขนาดจริง</button></span>
           <span class="grp"><button id="edEdit" aria-pressed="false" title="จัดแนวเส้น ย้ายต้นทาง/ปลายทาง หรือลากเส้นใหม่ระหว่างกล่อง">✎ แก้ไข Flow</button><button id="edReset" title="คืนเส้นทั้งหมดของ Flow นี้เป็นแบบอัตโนมัติ">↺ รีเซ็ตเส้น</button><button id="edDel" title="ลบการเชื่อมต่อที่เลือก (Delete)" hidden>🗑 ลบเส้น</button><button id="edUndo" title="ย้อนการเปลี่ยนการเชื่อมต่อ (Ctrl+Z)" disabled>↶ ย้อนกลับ</button></span>
           <button id="flowPdf" title="ส่งออกเฉพาะ Flow chart นี้เป็น PDF (ใช้เส้นที่จัดไว้)">⤓ Export PDF (Flow นี้)</button>
+          <button id="flowDrawio" title="ส่งออก Flow นี้เป็นไฟล์ draw.io (.drawio) แก้ไขต่อใน draw.io / diagrams.net ได้">⤓ Draw.io</button>
           <span class="hint" id="edHint"></span>
         </div>
         <div id="warnBox"></div>
@@ -963,7 +964,7 @@ function laneLayoutTD(g, boxes, back, portOf){
     routes.set(e.k, simplify(pts.map(p=>({x:+(+p.x).toFixed(1), y:+(+p.y).toFixed(1)}))));
   });
   let bands=""; cols.forEach((c,i)=>{ bands+=`<rect x="${c.x}" y="0" width="${c.w}" height="${H}" fill="${i%2?"#f3f6f9":"#fafbfc"}" stroke="#b9c6d0"/><rect x="${c.x}" y="0" width="${c.w}" height="${HEAD}" fill="#e3e9ee" stroke="#b9c6d0"/><text x="${c.x+c.w/2}" y="${HEAD/2+5}" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f3347">${esc(c.name)}</text>`; });
-  return {pos, routes, W, H, bands};
+  return {pos, routes, W, H, bands, lanes:cols.map(c=>({name:c.name, x:c.x, y:0, w:c.w, h:H, head:HEAD}))};
 }
 async function layoutFlow(steps, opt){
   const g = buildGraph(steps);
@@ -1053,7 +1054,9 @@ async function layoutFlow(steps, opt){
     out += `<text x="${p.x+p.w-2}" y="${p.y-3}" text-anchor="end" font-size="10" fill="#7a8a98">${esc(s.id)}</text></g>`;
   });
   out += `</svg>`;
-  return {svg:out, warns:g.warns, count:g.nodes.length, edges:edgeOut, W, H, pos, types:new Map(g.nodes.map(n=>[n.id,n.type]))};
+  const laneRects = SW ? SW.lanes : laneBoxes.map(b=>({name:lanes.find(l=>l.id===b.id)?.name||"", x:b.x, y:b.y, w:b.w, h:b.h, head:24}));
+  const backEdges = g.edges.filter((e,k)=>back.has(k));
+  return {svg:out, warns:g.warns, count:g.nodes.length, edges:edgeOut, W, H, pos, types:new Map(g.nodes.map(n=>[n.id,n.type])), laneRects, backEdges};
 }
 let diagT;
 function scheduleDiagram(){ clearTimeout(diagT); diagT=setTimeout(renderDiagram, 350); }
@@ -1242,6 +1245,41 @@ function startLinkDrag(e, svg, h){
     if (isNew) connect(h.dataset.from, over); else if (end==="t") retarget(ed, over); else resource(ed, over); };
   document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up);
 }
+/* draw.io export: same boxes, lanes and line routes as on screen, as editable mxGraph shapes */
+const DRAWIO_SHAPE = {stadium:"rounded=1;arcSize=50;", rect:"rounded=0;", diam:"rhombus;", "fr-rect":"shape=process;backgroundOutline=1;size=0.06;",
+  "trap-t":"shape=trapezoid;perimeter=trapezoidPerimeter;flipV=1;size=0.08;", "sl-rect":"shape=manualInput;size=10;", "lean-r":"shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=10;",
+  doc:"shape=document;boundedLbl=1;size=0.15;", cyl:"shape=cylinder3;boundedLbl=1;size=6;", delay:"shape=delay;", circle:"ellipse;aspect=fixed;"};
+function drawioXML(L, steps, flow){
+  const X = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\n/g,"&#10;");
+  const H = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const byId = new Map(steps.map(s=>[String(s.id||"").trim(), s])); let cells="", n=2; const cid=new Map();
+  (L.laneRects||[]).forEach((r,i)=>{ const id="lane"+i;
+    cells += `<mxCell id="${id}" value="${X(r.name)}" style="swimlane;html=1;startSize=${r.head||30};fillColor=#e3e9ee;swimlaneFillColor=${i%2?"#f3f6f9":"#fafbfc"};strokeColor=#b9c6d0;fontStyle=1;fontColor=#1f3347;horizontal=1;" vertex="1" parent="1"><mxGeometry x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" as="geometry"/></mxCell>`; });
+  const laneOfPos = p => (L.laneRects||[]).findIndex(r=>p.x>=r.x-1 && p.x+p.w<=r.x+r.w+1 && p.y>=r.y-1 && p.y+p.h<=r.y+r.h+1);
+  L.pos.forEach((p,id)=>{ const s=byId.get(id)||{}; const t=L.types.get(id)||"Process"; const st=TYPE_STYLE[t]||TYPE_STYLE.Process; const c="n"+(n++); cid.set(id,c);
+    const li=laneOfPos(p), parent = li>=0 ? "lane"+li : "1", r = li>=0 ? L.laneRects[li] : {x:0,y:0};
+    const label = H(s.name||id) + (s.rule ? `<br><font style="font-size:10px" color="#5a6b7a">⟨${H(s.rule)}⟩</font>` : "");
+    const tip = [id, s.lane&&("Lane: "+s.lane), s.system&&("System: "+s.system), s.rule&&("Rule: "+s.rule), s.desc].filter(Boolean).join("\n");
+    cells += `<UserObject id="${c}" label="${X(label)}" step_id="${X(id)}" rule="${X(s.rule)}" lane="${X(s.lane)}" system="${X(s.system)}" description="${X(s.desc)}" tooltip="${X(tip)}"><mxCell style="${DRAWIO_SHAPE[st.shape]||"rounded=0;"}whiteSpace=wrap;html=1;fillColor=${st.fill};strokeColor=${st.stroke};fontSize=12;fontColor=#1a1a1a;" vertex="1" parent="${parent}"><mxGeometry x="${p.x-r.x}" y="${p.y-r.y}" width="${p.w}" height="${p.h}" as="geometry"/></mxCell></UserObject>`;
+    cells += `<mxCell id="${c}t" value="${X(id)}" style="text;html=1;align=right;verticalAlign=bottom;fontSize=9;fontColor=#7a8a98;" vertex="1" parent="${parent}"><mxGeometry x="${p.x-r.x+p.w-70}" y="${p.y-r.y-16}" width="70" height="16" as="geometry"/></mxCell>`; });
+  const rel = (pt, p) => [Math.max(0,Math.min(1,(pt.x-p.x)/p.w)).toFixed(3), Math.max(0,Math.min(1,(pt.y-p.y)/p.h)).toFixed(3)];
+  (L.edges||[]).forEach((e,i)=>{ const a=L.pos.get(e.from), b=L.pos.get(e.to); if(!a||!b) return; const pts=e.pts;
+    const [ex,ey]=rel(pts[0],a), [nx,ny]=rel(pts[pts.length-1],b);
+    const mid = pts.slice(1,-1).map(q=>`<mxPoint x="${q.x}" y="${q.y}"/>`).join("");
+    cells += `<mxCell id="e${i}" value="${X(e.br)}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#33414e;fontSize=11;labelBackgroundColor=#ffffff;exitX=${ex};exitY=${ey};exitDx=0;exitDy=0;entryX=${nx};entryY=${ny};entryDx=0;entryDy=0;" edge="1" parent="1" source="${cid.get(e.from)}" target="${cid.get(e.to)}"><mxGeometry relative="1" as="geometry">${mid?`<Array as="points">${mid}</Array>`:""}</mxGeometry></mxCell>`; });
+  (L.backEdges||[]).forEach((e,i)=>{ if(!cid.get(e.from)||!cid.get(e.to)) return;
+    cells += `<mxCell id="b${i}" value="${X((e.label?e.label+" · ":"")+"↩ ไปที่ "+e.to)}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#b86e00;fontColor=#8a5200;fontSize=11;labelBackgroundColor=#fff6e6;" edge="1" parent="1" source="${cid.get(e.from)}" target="${cid.get(e.to)}"><mxGeometry relative="1" as="geometry"/></mxCell>`; });
+  const name = `${flow.id} ${flow.name}`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="Rules &amp; Flow Builder" type="device"><diagram id="${X(flow.id)}" name="${X(name.slice(0,60))}"><mxGraphModel dx="${L.W}" dy="${L.H}" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="${Math.ceil(L.W)}" pageHeight="${Math.ceil(L.H)}" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells}</root></mxGraphModel></diagram></mxfile>`;
+}
+$("#flowDrawio").addEventListener("click", e => busy(e.currentTarget, "กำลังสร้าง…", async () => {
+  const fl=flowList().find(f=>f.id===curFlow); if(!fl) throw new Error("ยังไม่ได้เลือก Flow");
+  const steps=curSteps().map(r=>r.s);
+  const L = await layoutFlow(steps, {dir:$("#optDir").value, lanes:$("#optLane").checked, flow:curFlow});
+  if (!L.count) throw new Error("Flow นี้ยังไม่มีขั้นตอน");
+  const safe = `${fl.id}_${fl.name}`.replace(/[\\/:*?"<>|]+/g,"_").replace(/\s+/g,"_").slice(0,80);
+  await saveFile(`${safe}.drawio`, new Blob([drawioXML(L, steps, fl)], {type:"application/xml"}));
+}));
 $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลังสร้าง PDF…", async () => {
   if (!window.jspdf) throw new Error("ตัวสร้าง PDF ยังโหลดไม่เสร็จ");
   const fl=flowList().find(f=>f.id===curFlow); if(!fl) throw new Error("ยังไม่ได้เลือก Flow");
