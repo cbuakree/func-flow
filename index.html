@@ -259,7 +259,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-05 15:06</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-05 15:18</span></h1>
       <p>บันทึกเงื่อนไขเฉพาะลูกค้า (Business Rules) และขั้นตอนงาน แล้วสร้าง Flow Diagram และเอกสารอัตโนมัติ</p>
     </div>
     <div class="tools" role="toolbar" aria-label="เครื่องมือ">
@@ -785,9 +785,19 @@ function scenPlan(pk, sizes){
 function scenParse(txt){
   return String(txt||"").split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean).map((x,i)=>{ const m=/^(.*?)[\s:=x×]*(\d+)\s*(ชิ้น|pcs)?$/i.exec(x); return m ? {id:(m[1].trim()||"P"+(i+1)), qty:+m[2]} : null; }).filter(p=>p && p.qty>0);
 }
+/* Rule-driven helpers: offered only when the loaded rules contain what they need (guide only) */
+function scenHelpers(){
+  const H={};
+  for (const r of state.rules){
+    const txt=[r.param, r.name, r.cond, r.action, r.implDetail].map(x=>String(x||"")).join("\n");
+    const m=/(?:กล่อง|box(?:es)?(?:\s*size)?)\s*[:=]?\s*((?:\d+\s*[\/,+]\s*)+\d+)/i.exec(txt);
+    if (m && /co|split|แบ่ง|แยก/i.test(txt+" "+(r.main||"")+" "+(r.sub||""))){ const sz=[...new Set(m[1].split(/[^\d]+/).map(Number).filter(x=>x>0))].sort((a,b)=>b-a); if (sz.length>=2){ H.calc={rule:r, sizes:sz}; break; } }
+  }
+  return H;
+}
 function scenModal(){
   const mains=[...new Set(state.rules.map(r=>String(r.main||"").trim()||"(ไม่ระบุ)"))], fl=flowList().filter(f=>!/^Scenario/i.test(f.name||""));
-  const done=new Set(); let tab=lsGet("rfb-scen-tab")||"manual", cur=null, ctl=null;
+  const done=new Set(), HP=scenHelpers(); let tab=lsGet("rfb-scen-tab")||"manual", cur=null, ctl=null; if (tab==="calc" && !HP.calc) tab="manual";
   const md=modal({title:"🧪 สร้าง Scenario", wide:true, body:`
     <div class="scstep"><b>1. เลือกหัวข้อ</b>
       <div style="display:grid;grid-template-columns:140px 1fr;gap:8px;align-items:center;margin-top:6px">
@@ -795,7 +805,8 @@ function scenModal(){
       </div><input type="hidden" id="scBase"></div>
     <div class="scstep" style="margin-top:12px"><b>2. เลือกวิธีสร้าง</b>
       <div class="sctabs" role="tablist" style="display:flex;gap:6px;margin-top:6px">
-        <button role="tab" data-sct="manual">✍ ใส่ขั้นตอนเอง</button><button role="tab" data-sct="ai">🤖 AI Scenario</button><button role="tab" data-sct="calc">📦 คำนวณแบ่ง CO</button></div></div>
+        <button role="tab" data-sct="manual">✍ ใส่ขั้นตอนเอง</button><button role="tab" data-sct="ai">🤖 AI Scenario</button>${HP.calc?`<button role="tab" data-sct="calc" title="ตัวช่วยจากกฎ ${esc(HP.calc.rule.id)} (เป็น Guide เท่านั้น)">📦 คำนวณแบ่ง CO</button>`:""}</div>
+      <p class="help" style="margin:6px 0 0">${HP.calc?`💡 ตัวช่วยที่แนะนำจากกฎในโปรไฟล์นี้: 📦 คำนวณแบ่ง CO (อ่านจาก ${esc(HP.calc.rule.id)} ${esc(HP.calc.rule.name||"")}) · เป็น Guide เท่านั้น จะหายไปเมื่อลบกฎนี้`:"ตัวช่วยเฉพาะเรื่อง (เช่น คำนวณแบ่ง CO) จะขึ้นเองเมื่อ Upload กฎที่เกี่ยวข้องเข้ามา"}</p></div>
     <div data-scp="manual" style="margin-top:10px">
       <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ชื่อ Scenario <input class="field" id="mnName" placeholder="เช่น Outbound: Order ถึง Picking"></label>
       <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch;margin-top:6px">ขั้นตอน (บรรทัดละ 1 ขั้น · Low/Level = ระดับหัวข้อ · ใส่ @ตามด้วย Lane ได้)
@@ -812,15 +823,15 @@ Step 3 = Low 3 : ส่งต่อเอกสารให้ Picker @Picker"><
       <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><label class="help">จำนวน <select class="field" id="aiN">${[3,5,8].map(n=>`<option${n===5?" selected":""}>${n}</option>`).join("")}</select></label><button class="primary" id="aiGo">✨ สร้าง Scenario</button><button id="aiStop" hidden>หยุด</button><span class="help" id="aiState"></span>${!window.claude?.use&&FB_CONFIG?`<span style="flex:1"></span><label class="help">รุ่น Gemini <input class="field" id="aiModel" value="${esc(gemModel())}" style="width:150px"></label>`:""}</div>
       <div id="aiOut" style="margin-top:10px"></div><div id="aiSaved"></div>
     </div>
-    <div data-scp="calc" style="margin-top:10px">
+    ${HP.calc?`<div data-scp="calc" style="margin-top:10px"><div class="mdinfo" style="margin-bottom:8px">Guide จากกฎ <b>${esc(HP.calc.rule.id)}</b> ${esc(HP.calc.rule.name||"")} · ขนาดกล่องตามกฎ: ${HP.calc.sizes.join(" / ")} (ใช้ดูตัวอย่างเท่านั้น ไม่แก้ไขกฎ)</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ชื่อ Scenario <input class="field" id="scName" value="1 Package 48 ชิ้น"></label>
-        <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ขนาดกล่อง (ชิ้น) <input class="field" id="scSz" value="32, 24, 16"><span class="help">ตัวอย่าง: 80 = 32+24+24 · 48 = 24+24 · 40 = 24+16</span></label>
+        <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ขนาดกล่อง (ชิ้น) <input class="field" id="scSz" value="${HP.calc?HP.calc.sizes.join(", "):""}"><span class="help">${HP.calc?"ตัวอย่าง: "+[40,48,80].map(q=>q+" = "+boxSplit(q,HP.calc.sizes).join("+")).join(" · "):""}</span></label>
         <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">Package และจำนวนชิ้น (บรรทัดละ 1 Package) <textarea class="field" id="scPk" rows="3" style="font-family:inherit">P1 48</textarea></label>
       </div>
       <div id="scOut" style="margin-top:10px"></div>
       <button class="primary" id="scGo" style="margin-top:8px">สร้างเป็น Flow</button>
-    </div>`,
+    </div>`:""}`,
     actions:[{label:"ปิด", onClick:closeModal}]});
   const $m=q=>md.querySelector(q), valBox=$m("#aiValBox");
   const topic=()=>{ const k=$m("#aiKind").value, sel=$m("#aiVal"); const val = k==="rule" ? [...(sel?.selectedOptions||[])].map(o=>o.value) : sel?.value;
@@ -880,7 +891,7 @@ Step 3 = Low 3 : ส่งต่อเอกสารให้ Picker @Picker"><
     }catch(err){ const c=err?.code||""; st.textContent = c==="not_granted"?"ไม่ได้รับอนุญาตให้ใช้ Claude": c==="aborted"?"หยุดแล้ว": c==="rate_limited"?"ใช้งานถี่เกินไป กรุณารอสักครู่แล้วลองใหม่": "สร้างไม่สำเร็จ: "+(err?.message||c||err)+(be.kind==="gemini"?" · ตรวจว่าเปิด Firebase AI Logic (Gemini Developer API) แล้ว หรือเปลี่ยนรุ่น Gemini":""); }
     finally{ go.disabled=false; stop.hidden=true; }
   });
-  drawVal(); drawManual(); drawCalc(); drawSaved(); setTab(tab);
+  drawVal(); drawManual(); if (HP.calc) drawCalc(); drawSaved(); setTab(tab);
 }
 /* Manual steps: "Step 2 = Low 2 : Allocate product @WMS" → outline numbers by level (1, 1.1, 1.1.1) */
 function manualParse(txt){
