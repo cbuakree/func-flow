@@ -259,7 +259,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-05 02:19</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-05 14:25</span></h1>
       <p>บันทึกเงื่อนไขเฉพาะลูกค้า (Business Rules) และขั้นตอนงาน แล้วสร้าง Flow Diagram และเอกสารอัตโนมัติ</p>
     </div>
     <div class="tools" role="toolbar" aria-label="เครื่องมือ">
@@ -322,7 +322,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
   <section id="pane-flow" role="tabpanel" aria-labelledby="tab-flow" hidden style="flex-direction:column;gap:12px">
     <div class="bar">
       <div class="flows" id="flowChips"></div>
-      <div class="right"><button id="addFlow">＋ เพิ่ม Flow</button></div>
+      <div class="right"><button id="addScen" title="สร้าง System flow ตามข้อมูลจริง เช่น Package 48 ชิ้น แยกเป็นกี่ CO และรอ Confirm ครบเมื่อไร">🧪 สร้าง Scenario</button><button id="addFlow">＋ เพิ่ม Flow</button></div>
     </div>
     <div class="flowhead" id="flowHead"></div>
     <div class="split">
@@ -766,6 +766,82 @@ $("#addFlow").addEventListener("click", () => {
   state.steps.push({...blankRow(STEP_COLS),flow:id,flowName:"Flow ใหม่",id:a,name:"เริ่มต้น",type:"Start",next:b},{...blankRow(STEP_COLS),flow:id,flowName:"Flow ใหม่",id:b,name:"สิ้นสุด",type:"End"});
   curFlow=id; $("#gSearch").value=""; save(); renderRules(); renderFlowAll(); $("#fh-name")?.select();
 });
+/* ---------- Scenario (system flow from real quantities) ---------- */
+function boxSplit(Q, sizes){
+  sizes=[...new Set(sizes.filter(x=>x>0))].sort((a,b)=>b-a); if (!(Q>0) || !sizes.length) return [];
+  const big=sizes[0], bx=Array(Math.ceil(Q/big)).fill(big); let spare=bx.length*big-Q;
+  for(;;){ let pick=-1, to=0;
+    bx.forEach((b,i)=>{ const k=sizes.indexOf(b), nx=sizes[k+1]; if (nx!=null && b-nx<=spare && (pick<0 || b>=bx[pick])){ pick=i; to=nx; } });
+    if (pick<0) break; spare-=bx[pick]-to; bx[pick]=to; }
+  return bx.sort((a,b)=>b-a);
+}
+function scenPlan(pk, sizes){
+  const tot=pk.reduce((a,p)=>a+p.qty,0), boxes=boxSplit(tot, sizes);
+  const cos=boxes.map((b,i)=>({co:"CO"+(i+1), box:b, items:[]})); let k=0, left=pk[0]?.qty||0;
+  cos.forEach(c=>{ let room=c.box; while(room>0 && k<pk.length){ const q=Math.min(room,left); if(q>0){ c.items.push({pkg:pk[k].id, qty:q}); room-=q; left-=q; } if(left<=0){ k++; left=pk[k]?.qty||0; } } });
+  const pkgs=pk.map(p=>{ const cs=cos.filter(c=>c.items.some(x=>x.pkg===p.id)); return {...p, cos:cs.map(c=>c.co), parts:cs.map(c=>`${c.co} ${c.items.filter(x=>x.pkg===p.id).reduce((a,x)=>a+x.qty,0)}`), first:cs[0]?.co||""}; });
+  return {tot, boxes, cos, pkgs};
+}
+function scenParse(txt){
+  return String(txt||"").split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean).map((x,i)=>{ const m=/^(.*?)[\s:=x×]*(\d+)\s*(ชิ้น|pcs)?$/i.exec(x); return m ? {id:(m[1].trim()||"P"+(i+1)), qty:+m[2]} : null; }).filter(p=>p && p.qty>0);
+}
+function scenModal(){
+  const done=new Set();
+  const flows=flowList().filter(f=>!/^Scenario/i.test(f.name||""));
+  const md=modal({title:"🧪 สร้าง Scenario (System flow ตามข้อมูลจริง)", wide:true, body:`
+    <p class="help" style="margin-top:0">ใส่ Package และจำนวนชิ้น ระบบจะคำนวณกล่องจาก QTY รวม (กล่องใหญ่ก่อน) 1 กล่อง = 1 CO เติมสินค้าตามลำดับ Package แล้วบอกว่าแต่ละ Package ต้องรอ Confirm CO ไหนบ้างจึงจะครบ</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ชื่อ Scenario <input class="field" id="scName" value="1 Package 48 ชิ้น"></label>
+      <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">อ้างอิง Flow ภาพใหญ่ <select class="field" id="scBase"><option value="">(ไม่ระบุ)</option>${flows.map(f=>`<option value="${esc(f.id)}"${f.id===curFlow?" selected":""}>${esc(f.id)} ${esc(f.name)}</option>`).join("")}</select></label>
+      <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">Package และจำนวนชิ้น (บรรทัดละ 1 Package) <textarea class="field" id="scPk" rows="4" style="font-family:inherit">P1 48</textarea></label>
+      <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ขนาดกล่อง (ชิ้น) <input class="field" id="scSz" value="32, 24, 16"><span class="help">ตัวอย่าง: 80 = 32+24+24 · 48 = 24+24 · 40 = 24+16</span></label>
+    </div>
+    <div id="scOut" style="margin-top:10px"></div>`,
+    actions:[{label:"ยกเลิก", onClick:closeModal},{label:"สร้างเป็น Flow", cls:"primary", onClick:()=>{ const r=scenBuild(md); if(r) closeModal(); }}]});
+  const draw=()=>{
+    const pk=scenParse(md.querySelector("#scPk").value), sz=md.querySelector("#scSz").value.split(/[^\d]+/).map(Number).filter(x=>x>0);
+    if (!pk.length){ md.querySelector("#scOut").innerHTML=`<p class="help">กรุณาใส่ Package เช่น P1 48</p>`; return; }
+    const P=scenPlan(pk, sz);
+    md.querySelector("#scOut").innerHTML=`<p style="margin:0 0 6px"><b>QTY รวม ${P.tot} ชิ้น</b> → กล่อง ${P.boxes.join(" + ")} = <b>${P.cos.length} CO</b></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <table class="tm"><thead><tr><th>Confirm แล้ว</th><th>CO</th><th>กล่อง</th><th>สินค้าใน CO</th></tr></thead><tbody>${P.cos.map(c=>`<tr><td><input type="checkbox" data-sc="${c.co}"${done.has(c.co)?" checked":""} aria-label="Confirm ${c.co}"></td><td class="mono">${c.co}</td><td>${c.box}</td><td>${c.items.map(x=>`${esc(x.pkg)} × ${x.qty}`).join(" + ")}</td></tr>`).join("")}</tbody></table>
+      <table class="tm"><thead><tr><th>Package</th><th>ชิ้น</th><th>ต้องรอ CO</th><th>สถานะ</th></tr></thead><tbody>${P.pkgs.map(p=>{ const wait=p.cos.filter(c=>!done.has(c)); return `<tr><td>${esc(p.id)}</td><td>${p.qty}</td><td>${p.parts.join(" + ")}</td><td>${wait.length?`<span class="dirty">⏳ รอ ${wait.join(", ")}</span>`:`<b style="color:#2e7d4f">✓ ครบ ${p.qty}/${p.qty} ชิ้น</b> (Tracking เบอร์แรก = ${p.first})`}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="help">ติ๊ก CO ที่ Confirm (Pack Completed) แล้ว เพื่อดูว่า Package ไหนครบ · Package ครบ ${P.pkgs.filter(p=>p.cos.every(c=>done.has(c))).length}/${P.pkgs.length} · CO Confirm ${P.cos.filter(c=>done.has(c.co)).length}/${P.cos.length}${P.cos.every(c=>done.has(c.co))?" → <b>ครบทุก CO: Goods Issue → Invoice → Ready to ship ราย Package</b>":" (ระบบยังรอ CO ที่เหลือ)"}</p>`;
+  };
+  md.addEventListener("input", e=>{ if (e.target.id==="scPk"||e.target.id==="scSz"){ done.clear(); draw(); } });
+  md.addEventListener("change", e=>{ const c=e.target.closest("[data-sc]"); if(c){ c.checked?done.add(c.dataset.sc):done.delete(c.dataset.sc); draw(); } });
+  draw();
+}
+function scenBuild(md){
+  const pk=scenParse(md.querySelector("#scPk").value), sz=md.querySelector("#scSz").value.split(/[^\d]+/).map(Number).filter(x=>x>0);
+  if (!pk.length){ toast("กรุณาใส่ Package และจำนวนชิ้น"); return false; }
+  const name=md.querySelector("#scName").value.trim()||pk.map(p=>`${p.id} ${p.qty}`).join(", "), base=md.querySelector("#scBase").value;
+  const P=scenPlan(pk, sz), fid=nextFlowId(new Set(flowList().map(f=>f.id))), fname="Scenario: "+name, used=allIds();
+  const rid=(...ks)=>ks.map(k=>state.rules.find(r=>(r.name||"").includes(k))?.id).filter(Boolean).join("; ");
+  const nid=()=>{ const x=nextStepId(fid,used); used.add(x); return x; };
+  const S0=nid(), S1=nid(), S2=nid(), CO=P.cos.map(c=>({...c, a:nid(), b:nid()})), PK=P.pkgs.map(p=>({...p, w:nid(), s:nid()})), SA=nid(), SI=nid(), SR=nid(), SD=nid(), SE=nid();
+  const row=(id,name,type,lane,system,next,rule,note)=>({...blankRow(STEP_COLS), flow:fid, flowName:fname, id, name, type, lane, system, next, rule, note});
+  const bl=base ? flowList().find(f=>f.id===base) : null;
+  const steps=[
+    row(S0, `Platform ส่ง Order: ${P.pkgs.map(p=>`${p.id} ${p.qty} ชิ้น`).join(", ")}`, "Start", "Platform", "Interface", S1, rid("รับ Sale Order"), `Scenario: ${name}${bl?`\nอ้างอิง Flow ภาพใหญ่: ${bl.id} ${bl.name}`:""}`),
+    row(S1, `คำนวณกล่องจาก QTY รวม ${P.tot} ชิ้น → ${P.boxes.join(" + ")}`, "System", "OMS", "OMS", S2, rid("คำนวณขนาดกล่อง"), `กล่อง ${[...new Set(sz)].sort((a,b)=>b-a).join(" / ")} · ใช้กล่องใหญ่ก่อน\nQTY ${P.tot} = ${P.boxes.join(" + ")} → ${P.cos.length} CO`),
+    row(S2, `สร้าง ${P.cos.length} CO และผูก CO กับ Package`, "System", "OMS", "OMS", CO.map(c=>c.a).join("; "), rid("สร้าง CO","ผูก CO กับ Package"), CO.map(c=>`${c.co} · กล่อง ${c.box} · ${c.items.map(x=>`${x.pkg}×${x.qty}`).join(" + ")}`).join("\n")),
+    ...CO.flatMap(c=>[
+      row(c.a, `${c.co}: Pick / Pack (${c.items.map(x=>`${x.pkg}×${x.qty}`).join(" + ")})`, "Process", "WMS", "WMS", c.b, rid("Pack 1 CO"), ""),
+      row(c.b, `Confirm ${c.co} (Pack Completed) ส่งกลับ OMS`, "Data", "WMS", "Interface", PK.filter(p=>p.cos.includes(c.co)).map(p=>p.w).join("; "), "", "")]),
+    ...PK.flatMap(p=>[
+      row(p.w, `${p.id} รอ Confirm ครบ: ${p.cos.join(", ")}`, "Delay", "OMS", "OMS", p.s, "", `${p.id} ${p.qty} ชิ้น = ${p.parts.join(" + ")}\nครบเมื่อ Confirm ครบทุก CO: ${p.cos.join(", ")}\nTracking เบอร์แรก = ${p.first}`),
+      row(p.s, `${p.id} สินค้าครบ ${p.qty}/${p.qty} ชิ้น (สถานะ Package = ครบ)`, "Process", "OMS", "OMS", SA, "", "")]),
+    row(SA, `รอ Confirm ครบทุก CO ของ Order (${P.cos.length} CO · ${P.pkgs.length} Package)`, "Delay", "OMS", "OMS", SI, rid("Goods Issue และ Invoice"), `ระบบรอจนทุก Package ครบ\n${PK.map(p=>`${p.id}: ${p.cos.join(", ")}`).join("\n")}`),
+    row(SI, "Goods Issue ทุก CO + ขอ Invoice / AR Invoice", "System", "OMS", "OMS", SR, rid("Goods Issue และ Invoice"), ""),
+    row(SR, `ส่ง Ready to ship ราย Package + Tracking เบอร์แรก`, "Data", "Platform", "Interface", SD, rid("Ready to ship ราย Package","Tracking เบอร์แรก"), PK.map(p=>`${p.id} → Tracking ของ ${p.first}`).join("\n")),
+    row(SD, `ส่ง Confirm ราย Package + Tracking เบอร์แรก (เมื่อได้ Delivery status)`, "Data", "Platform", "Interface", SE, rid("Confirm ราย Package","Tracking เบอร์แรก"), PK.map(p=>`${p.id} → Tracking ของ ${p.first}`).join("\n")),
+    row(SE, `Order เสร็จ: ทุก Package ครบ (${P.pkgs.length}/${P.pkgs.length})`, "End", "OMS", "OMS", "", "", "")
+  ];
+  state.steps.push(...steps); curFlow=fid; $("#gSearch").value=""; save(); renderRules(); renderFlowAll();
+  toast(`สร้าง ${fid} ${fname} แล้ว (${steps.length} ขั้นตอน) แก้ไขต่อ / Export PDF / draw.io ได้เหมือน Flow ปกติ`, 6000); return true;
+}
+$("#addScen").addEventListener("click", scenModal);
 const STEP_VIEW = STEP_COLS.filter(c => c.k!=="flow" && c.k!=="flowName");
 function curSteps(){ return state.steps.map((s,i)=>({s,i})).filter(({s})=>(s.flow||"(ไม่ระบุ)")===curFlow); }
 function renderSteps(){
