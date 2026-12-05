@@ -39,6 +39,7 @@ button:disabled{opacity:.55;cursor:progress}
 .pfname{flex:1 1 200px;max-width:320px;min-width:0}
 .pfstatus{flex-basis:100%}
 .fbbox{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+table.tm{width:100%;border-collapse:collapse}table.tm td,table.tm th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
 .pfstatus .dirty{color:var(--amber);font-weight:600}
 .pfstatus .ok{color:var(--ok)}
 .pfwarn{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--amber-soft);padding:8px 10px;border-radius:6px;font-size:13px}
@@ -258,7 +259,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-05 01:37</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-05 02:19</span></h1>
       <p>บันทึกเงื่อนไขเฉพาะลูกค้า (Business Rules) และขั้นตอนงาน แล้วสร้าง Flow Diagram และเอกสารอัตโนมัติ</p>
     </div>
     <div class="tools" role="toolbar" aria-label="เครื่องมือ">
@@ -282,7 +283,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
     <button id="pfNew">＋ โปรไฟล์ใหม่</button>
     <button id="pfDup">ทำสำเนา</button>
     <button id="pfDel" class="ghost danger">ลบ</button>
-    <span id="fbBox" class="fbbox" hidden><span id="fbWho" class="help"></span><button id="fbIn" class="primary" title="เข้าสู่ระบบด้วยบัญชี Google เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง">เข้าสู่ระบบ Google</button><button id="fbOut" class="ghost" hidden>ออกจากระบบ</button></span>
+    <span id="fbBox" class="fbbox" hidden><span id="wsBox" class="fbbox" hidden><select id="wsSel" class="field" aria-label="พื้นที่ทำงาน" title="พื้นที่ทำงาน: ส่วนตัว หรือ ทีม"></select><button id="wsTeam" title="สร้างทีม / เพิ่มสมาชิกด้วยอีเมล">👥 ทีม</button></span><span id="fbWho" class="help"></span><button id="fbIn" class="primary" title="เข้าสู่ระบบด้วยบัญชี Google เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง">เข้าสู่ระบบ Google</button><button id="fbOut" class="ghost" hidden>ออกจากระบบ</button></span>
     <button id="pfBackup" class="ghost" title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ สำรองข้อมูล</button>
     <label class="btn ghost" title="นำเข้าไฟล์สำรอง .json จากเครื่องอื่น เข้าที่เก็บของหน้านี้">⤒ นำเข้าข้อมูลสำรอง<input type="file" id="pfRestore" accept=".json,application/json"></label>
     <span id="pfStatus" class="help pfstatus">กำลังโหลดโปรไฟล์…</span>
@@ -1833,6 +1834,54 @@ function fbCol(fs, path){ // same shape as the Claude db collection; profile dat
   return {get:async()=>{ const q=await col.get(); return {docs:q.docs.map(d=>({id:d.id, exists:d.exists, data:()=>out(d.data())}))}; },
     doc:id=>{ const r=col.doc(id); return {get:async()=>{ const d=await r.get(); return {exists:d.exists, data:()=>out(d.data())}; }, set:v=>r.set(inn(v)), delete:()=>r.delete()}; }};
 }
+/* Team workspaces: teams/{ownerUid} = {owner, ownerEmail, name, members:[{email, role}], memberEmails, editorEmails}; data in teams/{ownerUid}/rfb */
+const FB = {fs:null, user:null, teams:[], ws:"me"};
+const myMail = () => String(FB.user?.email||"").toLowerCase();
+async function fbTeams(){
+  const fs=FB.fs, u=FB.user, out=[];
+  try{ const own=await fs.collection("teams").doc(u.uid).get(); if (own.exists) out.push({id:u.uid, ...own.data()}); }catch(e){ console.warn(e); }
+  try{ const q=await fs.collection("teams").where("memberEmails","array-contains",myMail()).get(); q.docs.forEach(d=>{ if (!out.some(t=>t.id===d.id)) out.push({id:d.id, ...d.data()}); }); }catch(e){ console.warn(e); }
+  FB.teams=out;
+}
+function fbRole(t){ if (!t) return "me"; if (t.owner===FB.user?.uid) return "owner"; return (t.editorEmails||[]).includes(myMail()) ? "editor" : "viewer"; }
+function fbUseWs(ws){
+  const t = ws!=="me" ? FB.teams.find(x=>x.id===ws) : null; if (!t) ws="me";
+  FB.ws=ws; PF.role=fbRole(t); PF.col = fbCol(FB.fs, t ? `teams/${t.id}/rfb` : `users/${FB.user.uid}/rfb`); lsSet("rfb-ws", ws);
+  const RL={owner:"เจ้าของ", editor:"แก้ไขได้", viewer:"ดูอย่างเดียว"};
+  $("#wsBox").hidden=false;
+  $("#wsSel").innerHTML = `<option value="me">ส่วนตัว (เห็นคนเดียว)</option>` + FB.teams.map(x=>`<option value="${esc(x.id)}">ทีม: ${esc(x.name||x.ownerEmail)} · ${RL[fbRole(x)]}</option>`).join("");
+  $("#wsSel").value=ws;
+}
+$("#wsSel")?.addEventListener("change", e=>{ const v=e.target.value; pfGuard(async ()=>{ fbUseWs(v); PF.cur=null; PF.cloudAt=""; PF.savedJSON=null; PF.conflict=false; lsSet("rfb-profile", null); await pfRefresh(true);
+  toast(v==="me" ? "เปลี่ยนเป็นพื้นที่ส่วนตัวแล้ว" : `เปลี่ยนเป็นพื้นที่ทีมแล้ว${PF.role==="viewer"?" (ดูอย่างเดียว)":""}${PF.list.length?"":" · ยังไม่มีโปรไฟล์ในทีม กดบันทึกเพื่อคัดลอกข้อมูลที่เปิดอยู่เข้าทีม"}`, 5000); }, "เปลี่ยนพื้นที่ทำงาน");
+  $("#wsSel").value=FB.ws; });
+function teamModal(){
+  const u=FB.user; if (!u) return; const own=FB.teams.find(t=>t.id===u.uid);
+  const cur=FB.teams.find(t=>t.id===FB.ws);
+  if (cur && cur.id!==u.uid){ // member: read-only view of the team
+    modal({title:`ทีม: ${esc(cur.name||"")}`, body:`<p style="margin-top:0">เจ้าของ: <b>${esc(cur.ownerEmail||"")}</b> · สิทธิ์ของคุณ: <b>${fbRole(cur)==="editor"?"แก้ไขได้":"ดูอย่างเดียว"}</b></p><ul>${(cur.members||[]).map(m=>`<li>${esc(m.email)} · ${m.role==="editor"?"แก้ไขได้":"ดูอย่างเดียว"}</li>`).join("")}</ul><p class="help">เฉพาะเจ้าของทีมเพิ่มหรือลบสมาชิกได้</p>`, actions:[{label:"ปิด", cls:"primary", onClick:closeModal}]}); return; }
+  const mem=(own?.members||[]).map(m=>({...m}));
+  const rows=()=>mem.map((m,i)=>`<tr><td>${esc(m.email)}</td><td><select data-tr="${i}" class="field"><option value="editor"${m.role==="editor"?" selected":""}>แก้ไขได้</option><option value="viewer"${m.role!=="editor"?" selected":""}>ดูอย่างเดียว</option></select></td><td><button class="ghost danger" data-tx="${i}" aria-label="ลบสมาชิก">✕</button></td></tr>`).join("") || `<tr><td colspan="3" class="help">ยังไม่มีสมาชิก</td></tr>`;
+  const md=modal({title:own?"จัดการทีม":"สร้างทีม", wide:true, body:`<label class="opt" style="color:inherit">ชื่อทีม <input class="field" id="tmName" value="${esc(own?.name||"")}" placeholder="เช่น ทีม Implementation"></label>
+    <p class="help">สมาชิกต้องเข้าสู่ระบบด้วยบัญชี Google ของอีเมลนี้ · <b>แก้ไขได้</b> = เพิ่ม/แก้/ลบข้อมูลของทีม · <b>ดูอย่างเดียว</b> = เปิดดูและ Export ได้ แต่บันทึกไม่ได้</p>
+    <table class="tm"><thead><tr><th>อีเมล</th><th>สิทธิ์</th><th></th></tr></thead><tbody id="tmRows">${rows()}</tbody></table>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input class="field" id="tmEmail" type="email" placeholder="อีเมล Google ของสมาชิก" style="flex:1;min-width:200px"><select class="field" id="tmRole"><option value="editor">แก้ไขได้</option><option value="viewer">ดูอย่างเดียว</option></select><button id="tmAdd">＋ เพิ่ม</button></div>
+    ${own?`<p class="help" style="margin-top:12px">ย้ายข้อมูลส่วนตัวเข้าทีม: เลือกพื้นที่ "ทีม" ที่ช่องพื้นที่ทำงาน แล้วกด บันทึก (ข้อมูลที่เปิดอยู่จะถูกคัดลอกเข้าทีม) หรือใช้ ⤓ สำรองข้อมูล / ⤒ นำเข้าข้อมูลสำรอง</p>`:""}`,
+    actions:[{label:"ยกเลิก", onClick:closeModal}, {label:own?"บันทึกทีม":"สร้างทีม", cls:"primary", onClick:async ()=>{
+      const name=md.querySelector("#tmName").value.trim()||"ทีมของ "+(u.email||"");
+      const members=mem.filter(m=>m.email && m.email!==myMail());
+      const doc={owner:u.uid, ownerEmail:myMail(), name, members, memberEmails:members.map(m=>m.email), editorEmails:members.filter(m=>m.role==="editor").map(m=>m.email), updatedAt:new Date().toISOString()};
+      try{ await withTimeout(FB.fs.collection("teams").doc(u.uid).set(doc), 15000); closeModal(); await fbTeams(); const was=FB.ws; fbUseWs(own?was:u.uid);
+        if (!own){ PF.cur=null; PF.cloudAt=""; PF.savedJSON=null; lsSet("rfb-profile", null); await pfRefresh(true); }
+        toast(own?"บันทึกสมาชิกทีมแล้ว":"สร้างทีมแล้ว และเปลี่ยนเป็นพื้นที่ทีม · กดบันทึกเพื่อคัดลอกข้อมูลที่เปิดอยู่เข้าทีม", 6000);
+      }catch(e){ console.error(e); toast("บันทึกทีมไม่สำเร็จ กรุณาตรวจว่าวาง Firestore Rules ชุดใหม่แล้ว ("+(e?.code||e?.message||e)+")", 8000); } }}]});
+  md.addEventListener("click", e=>{ const x=e.target.closest("[data-tx]"); if (x){ mem.splice(+x.dataset.tx,1); md.querySelector("#tmRows").innerHTML=rows(); }
+    if (e.target.id==="tmAdd"){ const em=md.querySelector("#tmEmail").value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return toast("กรุณาใส่อีเมลให้ถูกต้อง");
+      const ex=mem.find(m=>m.email===em); if (ex) ex.role=md.querySelector("#tmRole").value; else mem.push({email:em, role:md.querySelector("#tmRole").value});
+      md.querySelector("#tmEmail").value=""; md.querySelector("#tmRows").innerHTML=rows(); } });
+  md.addEventListener("change", e=>{ const sl=e.target.closest("[data-tr]"); if (sl) mem[+sl.dataset.tr].role=sl.value; });
+}
+$("#wsTeam")?.addEventListener("click", teamModal);
 async function fbInit(){
   if (!window.firebase?.firestore){ for (const m of ["app","auth","firestore"]) await loadJS(`https://cdn.jsdelivr.net/npm/firebase@${FB_V}/firebase-${m}-compat.js`); }
   const app = firebase.apps?.length ? firebase.app() : firebase.initializeApp(FB_CONFIG);
@@ -1842,7 +1891,8 @@ async function fbInit(){
   $("#fbOut").onclick=async ()=>{ await auth.signOut(); toast("ออกจากระบบแล้ว ข้อมูลจะเก็บในเบราว์เซอร์นี้เท่านั้นจนกว่าจะเข้าสู่ระบบอีกครั้ง", 5000); };
   return new Promise(res=>{ let first=true; auth.onAuthStateChanged(async u=>{
     $("#fbIn").hidden=!!u; $("#fbOut").hidden=!u; $("#fbWho").textContent = u ? (u.email||u.displayName||"") : "ยังไม่ได้เข้าสู่ระบบ · ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น";
-    if (u){ PF.mode="cloud"; PF.col=fbCol(fs, `users/${u.uid}/rfb`); } else { PF.mode="local"; PF.col=null; PF.cur=null; }
+    FB.fs=fs; FB.user=u||null;
+    if (u){ PF.mode="cloud"; await fbTeams(); fbUseWs(lsGet("rfb-ws")||"me"); } else { PF.mode="local"; PF.col=null; PF.cur=null; PF.role=""; $("#wsBox").hidden=true; }
     if (first){ first=false; res(); } else { await pfRefresh(!!u); if (u) toast("เข้าสู่ระบบแล้ว ข้อมูลจะซิงก์ทุกเครื่องที่ใช้บัญชี Google นี้", 5000); } }); });
 }
 async function pfInit(){
@@ -1885,14 +1935,17 @@ function renderPF(){
 }
 function pfStatus(){
   if (!PF.ready) return;
-  const acct = window.claude?.use ? "claude.ai" : "Google";
-  const where = PF.mode==="cloud" ? (PF.cur ? `ซิงก์อัตโนมัติกับบัญชี ${acct} · ทุกเครื่องที่ล็อกอินบัญชีเดียวกันเห็นข้อมูลชุดนี้` : "กดบันทึกเป็นโปรไฟล์ เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง") : "บันทึกในเบราว์เซอร์นี้เท่านั้น (เครื่องอื่นจะไม่เห็น)";
+  const tm = FB.ws!=="me" ? FB.teams.find(t=>t.id===FB.ws) : null;
+  if (PF.role==="viewer"){ $("#pfStatus").innerHTML = `<b class="dirty">👁 ดูอย่างเดียว</b> · ${esc(tm?.name||"")} · อัปเดตจากทีมอัตโนมัติ การแก้ไขในเครื่องนี้จะไม่ถูกบันทึก`; return; }
+  const acct = window.claude?.use ? "บัญชี claude.ai" : tm ? (/^ทีม/.test(tm.name||"")?"":"ทีม ")+(tm.name||"") : "บัญชี Google";
+  const where = PF.mode==="cloud" ? (PF.cur ? `ซิงก์อัตโนมัติกับ${acct} · ${tm?"สมาชิกทีมทุกคนเห็นข้อมูลชุดนี้":"ทุกเครื่องที่ล็อกอินบัญชีเดียวกันเห็นข้อมูลชุดนี้"}` : "กดบันทึกเป็นโปรไฟล์ เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง") : "บันทึกในเบราว์เซอร์นี้เท่านั้น (เครื่องอื่นจะไม่เห็น)";
   const p = PF.list.find(x=>x.id===PF.cur);
   const st = PF.conflict ? `<b class="dirty">⚠ อีกเครื่องบันทึกโปรไฟล์นี้ใหม่กว่า</b> <button data-pfc="theirs" class="primary">โหลดของอีกเครื่อง</button> <button data-pfc="mine">ใช้ของเครื่องนี้ (บันทึกทับ)</button>`
     : pfDirty() ? `<b class="dirty">● ${PF.mode==="cloud"&&PF.cur?"กำลังรอซิงก์…":"มีการแก้ไขที่ยังไม่บันทึก"}</b>` : (p ? `<span class="ok">✓ ${PF.mode==="cloud"?"ซิงก์แล้ว":"บันทึกแล้ว"} ${esc(fmtTime(p.updatedAt))}</span>` : "");
   $("#pfStatus").innerHTML = [st, esc(where)].filter(Boolean).join(" · ");
 }
 async function pfSave(asNew, silent){
+  if (PF.role==="viewer"){ if (!silent) toast("คุณมีสิทธิ์ดูอย่างเดียวในทีมนี้ บันทึกไม่ได้ (ใช้ Export ได้)", 5000); return false; }
   if (PF.busy) return; const name = $("#pfName").value.trim() || state.info.client || "ไม่มีชื่อ";
   const id = (!asNew && PF.cur) || ("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const body = {kind:"rfb-profile", name, client:state.info.client||"", updatedAt:new Date().toISOString(), data:JSON.parse(JSON.stringify(state))};
@@ -1928,7 +1981,8 @@ $("#pfRestore").addEventListener("change", async e=>{ const f=e.target.files[0];
   if (!profs.length){ toast("ไฟล์สำรองนี้ไม่มีข้อมูล"); return; }
   const have=new Map(PF.list.map(p=>[p.id,p]));
   const rows=profs.map(p=>{ const h=have.get(p.id); const act = !h ? "เพิ่มใหม่" : (p.updatedAt>h.updatedAt ? "แทนที่ (ไฟล์ใหม่กว่า)" : "ข้าม (ที่นี่ใหม่กว่าหรือเท่ากัน)"); return {p, act}; });
-  const where = PF.mode==="cloud" ? `ที่เก็บกลางในบัญชี ${window.claude?.use?"claude.ai":"Google"} (ทุกเครื่องที่ล็อกอินบัญชีเดียวกันจะเห็น)` : "เบราว์เซอร์นี้";
+  if (PF.role==="viewer"){ toast("คุณมีสิทธิ์ดูอย่างเดียวในทีมนี้ นำเข้าไม่ได้", 5000); return; }
+  const where = PF.mode==="cloud" ? (FB.ws!=="me" && !window.claude?.use ? "พื้นที่ทีม (สมาชิกทุกคนจะเห็น)" : `ที่เก็บกลางในบัญชี ${window.claude?.use?"claude.ai":"Google"} (ทุกเครื่องที่ล็อกอินบัญชีเดียวกันจะเห็น)`) : "เบราว์เซอร์นี้";
   const md=modal({title:"นำเข้าข้อมูลสำรอง", body:`<p style="margin-top:0">นำเข้าไปที่ <b>${esc(where)}</b></p><ul style="padding-left:20px">${rows.map(x=>`<li><b>${esc(x.p.name)}</b> · ${esc(fmtTime(x.p.updatedAt))} → ${esc(x.act)}</li>`).join("")}</ul>`,
     actions:[{label:"ยกเลิก", onClick:closeModal}, {label:"นำเข้า", cls:"primary", onClick:async ()=>{ closeModal(); let n=0;
       try{ for (const x of rows){ if (x.act.startsWith("ข้าม")) continue; const {id,...body}=x.p;
@@ -1939,7 +1993,7 @@ $("#pfRestore").addEventListener("change", async e=>{ const f=e.target.files[0];
       }catch(err){ console.error(err); toast("นำเข้าไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); } }}]});
 });
 let pfAutoT;
-function pfAuto(){ clearTimeout(pfAutoT); if (PF.mode!=="cloud" || !PF.cur || !PF.ready || PF.conflict) return;
+function pfAuto(){ clearTimeout(pfAutoT); if (PF.mode!=="cloud" || !PF.cur || !PF.ready || PF.conflict || PF.role==="viewer") return;
   pfAutoT=setTimeout(async ()=>{ if (PF.busy){ pfAuto(); return; } if (!pfDirty()) return;
     try{ const d=await withTimeout(PF.col.doc(PF.cur).get(), 8000); const at=d?.exists ? d.data()?.updatedAt : null; if (at && PF.cloudAt && at>PF.cloudAt){ PF.conflict=true; pfStatus(); return; } }catch(e){}
     pfSave(false, true); }, 2500); }
