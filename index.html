@@ -48,8 +48,8 @@ details.menu .msec{display:flex;flex-direction:column;gap:1px}
 .seg button{border:0;border-radius:0;padding:6px 12px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.split[data-view="table"] .diag{display:none}
-.split[data-view="diagram"]>:first-child{display:none}
+.split[data-view="table"] .diag{display:none!important}
+.split[data-view="diagram"]>:first-child{display:none!important}
 details.tip>summary{cursor:pointer;font-size:12px;color:var(--muted);list-style:none}
 details.tip>summary::-webkit-details-marker{display:none}
 details.tip p{margin:4px 0 0}
@@ -318,7 +318,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 <div class="wrap">
   <header class="appbar">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-06 02:48</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-06 03:12</span></h1>
       <p>บันทึกเงื่อนไขเฉพาะลูกค้า (Business Rules) และขั้นตอนงาน แล้วสร้าง Flow Diagram และเอกสารอัตโนมัติ</p>
     </div>
     <nav class="menus" aria-label="เมนูหลัก">
@@ -386,7 +386,6 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
       <div class="right"><span class="colbtns"><button data-bulkdel="rules" hidden title="ลบทุกแถวที่ติ๊กเลือก">🗑 ลบที่เลือก</button><details class="menu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมอง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="rules" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="rules" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="rules" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="rules" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details><details class="menu"><summary title="เครื่องมือจัดการกฎ">🛠 เครื่องมือ <span class="car">▾</span></summary><div class="pop"><button id="recodeBtn" title="เปลี่ยนรหัสกฎเดิม (เช่น R-001) เป็นตัวย่อกฎหลัก + เลข เช่น SPL-001 และแก้ Rule ใน Flow ให้ตรงกัน">🔤 จัดรหัสตามกฎหลัก (SPL-001)</button></div></details></span></div>
     </div>
     <div class="tablebox"><table class="grid" id="rulesTable"></table></div>
-    <p class="help"><b>Rule ID</b> สร้างให้อัตโนมัติ · ระบุขอบเขต เช่น Ship-to หรือกลุ่มสินค้า ไว้ในช่อง Condition · ระบุ <b>Basis</b> ของเงื่อนไข Shelf life ให้ชัดเจนเสมอ เช่น <code>Age from MFG date (days)</code> = อายุนับจากวันผลิต ≤ N วัน หรือ <code>Remaining shelf life (days)</code> = อายุคงเหลือก่อนหมดอายุ ≥ N วัน</p>
   </section>
 
   <section id="pane-flow" role="tabpanel" aria-labelledby="tab-flow" hidden style="flex-direction:column;gap:12px">
@@ -521,8 +520,10 @@ function fromArrays(data){
 }
 function load(){
   try { const s = JSON.parse(localStorage.getItem("rfb-state")||"null"); if (s && s.rules && s.steps) return s; } catch(e){}
-  return fromArrays(SAMPLE);
+  LOADED_SAMPLE=true; return sampleState();
 }
+let LOADED_SAMPLE=false;
+function sampleState(){ const keep=state; state=fromArrays(SAMPLE); recodeRules(); const out=state; state=keep; return out; }
 let saveT;
 function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem("rfb-state", JSON.stringify(state)); localStorage.setItem("rfb-state-at", JSON.stringify(Date.now())); }catch(e){} pfStatus(); pfAuto(); }, 300); }
 function toast(msg, ms=3200){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, ms); }
@@ -755,7 +756,12 @@ function renderRules(){
 $("#rulesTable").addEventListener("input", e => { const {k,i}=e.target.dataset; if(k==null) return; state.rules[+i][k]=e.target.value; save(); if(k==="status") renderRuleStatOnly(); });
 $("#rulesTable").addEventListener("change", e => { if(e.target.tagName==="SELECT") renderRuleStatOnly(); });
 function renderRuleStatOnly(){ const byStatus={}; state.rules.forEach(r=>{const s=r.status||"ไม่ระบุ";byStatus[s]=(byStatus[s]||0)+1;}); $("#ruleStat").textContent=Object.entries(byStatus).map(([k,v])=>`${k} ${v}`).join(" · "); }
-$("#rulesTable").addEventListener("click", e => { const d=e.target.closest("[data-del]"); if(!d) return; state.rules.splice(+d.dataset.del,1); save(); renderRules(); });
+$("#rulesTable").addEventListener("click", e => { const d=e.target.closest("[data-del]"); if(!d) return;
+  const i=+d.dataset.del, r=state.rules[i], doDel=()=>{ state.rules.splice(i,1); save(); renderRules(); renderFlowChips(); scheduleDiagram(); };
+  const used=[...new Set(state.steps.filter(s=>stepRuleIds(s).includes(r.id)).map(flowOf))];
+  if (!used.length) return doDel();
+  modal({title:"ลบกฎที่ Flow ใช้อยู่?", body:`<div class="mdwarn"><b>${esc(r.id)} ${esc(r.name||"")}</b> ถูกใช้ใน ${used.length} Flow: ${used.map(esc).join(", ")}<br>ถ้าลบ ขั้นตอนใน Flow เหล่านี้จะอ้างรหัสกฎที่ไม่มีอยู่ (มีคำเตือนในหน้า Flow)</div>`,
+    actions:[{label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},{label:"ลบกฎ", cls:"primary", onClick:()=>{ closeModal(); doDel(); }}]}); });
 $("#addRule").addEventListener("click", () => {
   const r = blankRow(RULE_COLS); const last = state.rules[state.rules.length-1];
   if (last){ r.client=last.client; r.main=last.main; } r.id = nextRuleId(new Set(state.rules.map(x=>x.id)), r.main);
@@ -767,10 +773,10 @@ $("#addRule").addEventListener("click", () => {
 function flowList(){
   const m = new Map();
   state.steps.forEach(s => { const f=s.flow||"(ไม่ระบุ)"; if(!m.has(f)) m.set(f,{id:f,name:s.flowName||"",main:(s.main||"").trim(),refs:[]}); const o=m.get(f); if(!o.name && s.flowName) o.name=s.flowName; if(!o.main && s.main) o.main=String(s.main).trim(); if(s.rule) o.refs.push(...String(s.rule).split(/[;,]+/).map(x=>x.trim()).filter(Boolean)); });
-  const rmain=new Map(); state.rules.forEach(r=>{ if(r.main){ rmain.set(r.id,String(r.main).trim()); if(r.name) rmain.set(String(r.name).trim().toLowerCase(),String(r.main).trim()); } });
+  const rmain=new Map(); state.rules.forEach(r=>{ if(r.main){ rmain.set(r.id,mainKey(r.main)); if(r.name) rmain.set(String(r.name).trim().toLowerCase(),mainKey(r.main)); } });
   return [...m.values()].map(o=>{ let main=o.main, auto=false;
     if(!main){ const cnt=new Map(); o.refs.forEach(x=>{ const v=rmain.get(x)||rmain.get(x.toLowerCase()); if(v) cnt.set(v,(cnt.get(v)||0)+1); }); const best=[...cnt].sort((a,b)=>b[1]-a[1])[0]; if(best){ main=best[0]; auto=true; } }
-    return {id:o.id,name:o.name,main:main||"",auto}; });
+    return {id:o.id,name:o.name,main:mainKey(main),auto}; });
 }
 function mainNames(){ return [...new Set([...state.rules.map(r=>String(r.main||"").trim()), ...state.steps.map(s=>String(s.main||"").trim())].filter(Boolean))]; }
 function renderFlowChips(){
@@ -869,8 +875,9 @@ function scenPlan(pk, sizes){
   const pkgs=pk.map(p=>{ const cs=cos.filter(c=>c.items.some(x=>x.pkg===p.id)); return {...p, cos:cs.map(c=>c.co), parts:cs.map(c=>`${c.co} ${c.items.filter(x=>x.pkg===p.id).reduce((a,x)=>a+x.qty,0)}`), first:cs[0]?.co||""}; });
   return {tot, boxes, cos, pkgs};
 }
+function scenBad(txt){ return String(txt||"").split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean).filter(x=>!scenParse(x).length); }
 function scenParse(txt){
-  return String(txt||"").split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean).map((x,i)=>{ const m=/^(.*?)[\s:=x×]*(\d+)\s*(ชิ้น|pcs)?$/i.exec(x); return m ? {id:(m[1].trim()||"P"+(i+1)), qty:+m[2]} : null; }).filter(p=>p && p.qty>0);
+  return String(txt||"").split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean).map((x,i)=>{ if (/-\s*\d+\s*(ชิ้น|pcs)?$/i.test(x)) return null; const m=/^(.*?)[\s:=x×]*(\d+)\s*(ชิ้น|pcs)?$/i.exec(x); return m ? {id:(m[1].replace(/[\s:=×-]+$/,"").trim()||"P"+(i+1)), qty:+m[2]} : null; }).filter(p=>p && p.qty>0);
 }
 /* Rule-driven helpers: offered only when the loaded rules contain what they need (guide only) */
 function scenHelpers(){
@@ -932,15 +939,16 @@ Step 3 = Low 3 : ส่งต่อเอกสารให้ Picker @Picker"><
   const syncBase=()=>{ const t=topic(); $m("#scBase").value = t.k==="flow" ? (t.val||"") : ""; };
   const setTab=t=>{ tab=t; lsSet("rfb-scen-tab", t); md.querySelectorAll("[data-sct]").forEach(b=>{ b.classList.toggle("primary", b.dataset.sct===t); b.setAttribute("aria-selected", b.dataset.sct===t); }); md.querySelectorAll("[data-scp]").forEach(p=>p.hidden=p.dataset.scp!==t); };
   // manual
-  const drawManual=()=>{ const P=manualParse($m("#mnText").value);
-    $m("#mnOut").innerHTML = !P.length ? `<p class="help">ยังไม่มีขั้นตอน พิมพ์ตามตัวอย่างในช่องด้านบน</p>` :
-      `<table class="tm"><thead><tr><th>หัวข้อ</th><th>Step</th><th>Level</th><th>ขั้นตอน</th><th>Lane</th></tr></thead><tbody>${P.map(x=>`<tr><td class="mono">${x.no}</td><td>${x.step??""}</td><td>${x.level}</td><td style="padding-left:${(x.level-1)*16+8}px">${esc(x.name)}</td><td>${esc(x.lane)}</td></tr>`).join("")}</tbody></table>`; };
+  const drawManual=()=>{ const P=manualParse($m("#mnText").value), lines=$m("#mnText").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),
+      bad=lines.filter(l=>!/^(step\s*\d+|low\s*\d+|level\s*\d+|lv\s*\d+|l\s*\d+)/i.test(l) || !/[:=.\-)]\s*\S/.test(l));
+    $m("#mnOut").innerHTML = (bad.length && P.length ? `<div class="mdwarn" style="margin-bottom:6px">⚠ ${bad.length} บรรทัดไม่ตรงรูปแบบ "Step 1 = Low 1 : ชื่อขั้นตอน @Lane" ระบบจะถือเป็นขั้นตอนระดับ 1 ตามลำดับ: ${bad.slice(0,5).map(esc).join(" · ")}${bad.length>5?" …":""}</div>` : "") + (!P.length ? `<p class="help">ยังไม่มีขั้นตอน พิมพ์ตามตัวอย่างในช่องด้านบน</p>` :
+      `<table class="tm"><thead><tr><th>หัวข้อ</th><th>Step</th><th>Level</th><th>ขั้นตอน</th><th>Lane</th></tr></thead><tbody>${P.map(x=>`<tr><td class="mono">${x.no}</td><td>${x.step??""}</td><td>${x.level}</td><td style="padding-left:${(x.level-1)*16+8}px">${esc(x.name)}</td><td>${esc(x.lane)}</td></tr>`).join("")}</tbody></table>`); };
   // calc
   const drawCalc=()=>{
     const pk=scenParse($m("#scPk").value), sz=$m("#scSz").value.split(/[^\d]+/).map(Number).filter(x=>x>0);
     if (!pk.length){ $m("#scOut").innerHTML=`<p class="help">กรุณาใส่ Package เช่น P1 48</p>`; return; }
-    const P=scenPlan(pk, sz);
-    $m("#scOut").innerHTML=`<p style="margin:0 0 6px"><b>QTY รวม ${P.tot} ชิ้น</b> → กล่อง ${P.boxes.join(" + ")} = <b>${P.cos.length} CO</b></p>
+    const P=scenPlan(pk, sz), bad=scenBad($m("#scPk").value);
+    $m("#scOut").innerHTML=(bad.length?`<div class="mdwarn" style="margin-bottom:6px">⚠ ข้ามบรรทัดที่อ่านไม่ได้ (ใส่เป็น ชื่อ Package ตามด้วยจำนวนชิ้นมากกว่า 0 เช่น P1 48): ${bad.map(esc).join(" · ")}</div>`:"")+`<p style="margin:0 0 6px"><b>QTY รวม ${P.tot} ชิ้น</b> → กล่อง ${P.boxes.join(" + ")} = <b>${P.cos.length} CO</b></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <table class="tm"><thead><tr><th>Confirm แล้ว</th><th>CO</th><th>กล่อง</th><th>สินค้าใน CO</th></tr></thead><tbody>${P.cos.map(c=>`<tr><td><input type="checkbox" data-sc="${c.co}"${done.has(c.co)?" checked":""} aria-label="Confirm ${c.co}"></td><td class="mono">${c.co}</td><td>${c.box}</td><td>${c.items.map(x=>`${esc(x.pkg)} × ${x.qty}`).join(" + ")}</td></tr>`).join("")}</tbody></table>
       <table class="tm"><thead><tr><th>Package</th><th>ชิ้น</th><th>ต้องรอ CO</th><th>สถานะ</th></tr></thead><tbody>${P.pkgs.map(p=>{ const wait=p.cos.filter(c=>!done.has(c)); return `<tr><td>${esc(p.id)}</td><td>${p.qty}</td><td>${p.parts.join(" + ")}</td><td>${wait.length?`<span class="dirty">⏳ รอ ${wait.join(", ")}</span>`:`<b style="color:#2e7d4f">✓ ครบ ${p.qty}/${p.qty} ชิ้น</b> (Tracking เบอร์แรก = ${p.first})`}</td></tr>`; }).join("")}</tbody></table></div>
@@ -1148,6 +1156,17 @@ function remapNext(flow, map){
     s.next = parseNext(s.next).map(o=>{ const t = resolveRef(flow, o.to, [...map.keys()]); const to = map.get(t) || o.to; return o.label ? `${o.label}:${to}` : to; }).join("; "); });
 }
 // "02" or "2" -> "F01-02" when that ID exists in the flow
+/* repair flows whose Next Steps still point at another code (e.g. F01-07 inside F02, from a file without Flow ID) */
+function repairNextRefs(){
+  let fixed=0; const byFlow=new Map(); state.steps.forEach(s=>{ const f=flowOf(s); if(!byFlow.has(f)) byFlow.set(f,[]); byFlow.get(f).push(s); });
+  byFlow.forEach((st,f)=>{ const own=new Set(st.map(s=>s.id)), bad=new Set();
+    st.forEach(s=>parseNext(s.next).forEach(o=>{ const t=o.to.trim(); if(!own.has(t) && !/^\d+$/.test(t)) bad.add(t); }));
+    if (!bad.size) return;
+    const map=new Map(); for (const t of bad){ const m=/^(.+)-(\d+)$/.exec(t); const c=m && st.find(s=>{ const q=/-(\d+)$/.exec(s.id); return q && +q[1]===+m[2] && s.id.startsWith(f+"-"); }); if(!c) return; map.set(t,c.id); }
+    st.forEach(s=>{ if(!s.next) return; const n=parseNext(s.next).map(o=>(o.label?o.label+":":"")+(map.get(o.to.trim())||o.to)).join("; "); if(n!==s.next){ s.next=n; fixed++; } });
+  });
+  return fixed;
+}
 function resolveRef(flow, ref, ids){
   if (ids.includes(ref)) return ref;
   if (/^\d+$/.test(ref)){ const hit = ids.find(x=>x.startsWith(flow+"-") && /^\d+$/.test(x.slice(flow.length+1)) && +x.slice(flow.length+1)===+ref); if (hit) return hit; }
@@ -1895,7 +1914,7 @@ $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลั
   const pdf=new jsPDF({orientation:land?"landscape":"portrait", unit:"mm", format:big?"a3":"a4"});
   const PW=pdf.internal.pageSize.getWidth(), PH=pdf.internal.pageSize.getHeight(), M=10, s=Math.min((PW-2*M)/c.width,(PH-2*M)/c.height);
   pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",(PW-c.width*s)/2,M,c.width*s,c.height*s);
-  await saveFile(`${fileBase()}_${fl.id.replace(/[^\p{L}\p{N}_-]+/gu,"_")}_Flow.pdf`, pdf.output("blob"));
+  await saveFile(`${fileBase()}_${fl.id.replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"_")}_Flow.pdf`, pdf.output("blob"));
 }));
 function renderLegend(){
   $("#legend").innerHTML = LEGEND_GROUPS.map(([th,en,types])=>`<section class="lg-group"><h4>${esc(th)} <span>${esc(en)}</span></h4>${types.map(t=>{
@@ -1920,10 +1939,10 @@ $("#tab-doc").addEventListener("click",()=>showTab("doc"));
 const specEx = () => new Set(state.docEx||[]);
 function specRules(){ const ex=specEx(); return state.rules.filter(r=>!ex.has(r.id)); }
 function specFlows(){ const ex=specEx(), all=flowList(); if(!ex.size) return all;
-  const SR=specRules(), inc=new Set(SR.map(r=>r.id)), incMain=new Set(SR.map(r=>String(r.main||"").trim()).filter(Boolean));
+  const SR=specRules(), inc=new Set(SR.map(r=>r.id)), incMain=new Set(SR.map(r=>mainKey(r.main)).filter(Boolean));
   return all.filter(f=>{ const ids=new Set(state.steps.filter(s=>flowOf(s)===f.id).flatMap(stepRuleIds));
     return [...ids].some(id=>inc.has(id)) || (!f.auto && f.main && incMain.has(f.main)); }); }
-function specSuffix(){ if(!specEx().size) return ""; const m=[...new Set(specRules().map(r=>String(r.main||"").trim()).filter(Boolean))]; return "_"+(m.length&&m.length<=3 ? m.join("+") : "Selected").replace(/[^\p{L}\p{N}+_-]+/gu,"_"); }
+function specSuffix(){ if(!specEx().size) return ""; const m=[...new Set(specRules().map(r=>mainKey(r.main)).filter(Boolean))]; return "_"+(m.length&&m.length<=3 ? m.join("+") : "Selected").replace(/[^\p{L}\p{M}\p{N}+_-]+/gu,"_"); }
 const docOpen=new Set();
 function renderDocOutline(){
   const NOM="(ยังไม่ระบุ Main Function)", ex=specEx(), GA=ruleGroups(), SR=specRules(), G=ruleGroups(SR), fl=specFlows(), allF=flowList();
@@ -1980,7 +1999,7 @@ async function saveFile(filename, data){
   if (api===null){ toast("ไม่สามารถบันทึกไฟล์ในมุมมองนี้ได้ กรุณาเปิดหน้านี้ใน claude.ai"); return; }
   const blob = data instanceof Blob ? data : new Blob([data]); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
 }
-const fileBase = () => (state.info.client||"Client").replace(/[^\p{L}\p{N}_-]+/gu,"_") + "_BusinessRules_v" + (state.info.ver||"1").replace(/[^\w.-]/g,"");
+const fileBase = () => (state.info.client||"Client").replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"_") + "_BusinessRules_v" + (state.info.ver||"1").replace(/[^\w.-]/g,"");
 async function busy(btn, label, fn){ const t=btn.textContent; btn.disabled=true; btn.textContent=label; try{ await fn(); } catch(e){ console.error(e); toast("เกิดข้อผิดพลาด: "+(e?.message||e)); } finally { btn.disabled=false; btn.textContent=t; } }
 
 /* ---------- Excel import (create vs update) / export ---------- */
@@ -2024,32 +2043,49 @@ function planImport(R, Sx, mode="add"){
   if (R){
     const hasId = R.present.has("id"); P.createRules = false;
     const exist = new Set(state.rules.map(r=>r.id)), used = new Set(exist), oldName=new Map(state.rules.map(r=>[r.id,r.name]));
+    const byName = new Map(state.rules.filter(r=>String(r.name||"").trim()).map(r=>[String(r.name).trim().toLowerCase(), r.id])), took=new Set();
     R.rows.forEach(row=>{
       if (row._shipto!=null){ const v=row._shipto; if (v && v.toUpperCase()!=="ALL" && !String(row.cond||"").includes(v)) row.cond=`Ship-to = ${v}`+(row.cond?"; "+row.cond:""); delete row._shipto; if(!R.present.has("cond")) R.present.add("cond"); }
       const fid = hasId ? String(row.id||"").trim() : "";
       const clash = fid && exist.has(fid) && row.name && oldName.get(fid) && !nmEq(oldName.get(fid), row.name);
       if (clash) P.conflicts.push({kind:"rule", id:fid, oldName:oldName.get(fid), newName:row.name});
-      let op, id; if (fid && exist.has(fid) && !(clash && mode==="add")){ op="update"; id=fid; } else { op="create"; id = fid && !used.has(fid) && !clash ? fid : nextRuleId(used, row.main); used.add(id); }
+      const nm = String(row.name||"").trim().toLowerCase(), same = !clash && nm && byName.get(nm);
+      let op, id, byNm=false;
+      if (fid && exist.has(fid) && !(clash && mode==="add")){ op="update"; id=fid; }
+      else if (same && !took.has(same) && !(fid && exist.has(fid))){ op="update"; id=same; byNm=true; }   /* no / unknown ID but same rule name ⇒ update that rule */
+      else { op="create"; const pfx=rulePrefix(row.main), legacy = fid && /^R-\d+$/i.test(fid) && pfx!=="R";
+        id = fid && !used.has(fid) && !clash && !legacy ? fid : nextRuleId(used, row.main); used.add(id); }
+      took.add(id);
       if (fid && id!==fid) P.remap.set(fid, id);
-      P.rules.push({op, id, row, clash}); if (row.name) P.nameMap.set(row.name.trim().toLowerCase(), id);
+      P.rules.push({op, id, row, clash, byNm}); if (row.name) P.nameMap.set(row.name.trim().toLowerCase(), id);
     });
     P.rulePresent = R.present;
   }
   if (Sx){
     P.createSteps = false;
     const groups = new Map(); Sx.rows.forEach(r=>{ const k=(r.flow||"").trim() || ("\u0000"+String(r.flowName||"").trim()); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(r); });
-    const existing = new Set(flowList().map(f=>f.id)), usedF = new Set(existing);
+    const existing = new Set(flowList().map(f=>f.id)), usedF = new Set(existing), usedNm = new Set();
     groups.forEach((rows,gk)=>{ const key = gk.startsWith("\u0000") ? "" : gk;
       const fname0 = rows.find(r=>r.flowName)?.flowName||"", oldF = flowList().find(f=>f.id===key)?.name||"";
       const clash = key && existing.has(key) && fname0 && oldF && !nmEq(fname0, oldF);
       if (clash) P.conflicts.push({kind:"flow", id:key, oldName:oldF, newName:fname0});
-      let op, fid; if (key && existing.has(key) && !(clash && mode==="add")){ op="update"; fid=key; } else { op="create"; fid = key && /^F\d+$/i.test(key) && !usedF.has(key) ? key.toUpperCase() : nextFlowId(usedF); } usedF.add(fid);
+      const sameF = !clash && fname0 && !(key && existing.has(key)) && flowList().find(f=>nmEq(f.name, fname0) && !usedNm.has(f.id));
+      let op, fid; if (key && existing.has(key) && !(clash && mode==="add")){ op="update"; fid=key; }
+      else if (sameF){ op="update"; fid=sameF.id; usedNm.add(fid); } else { op="create"; fid = key && /^F\d+$/i.test(key) && !usedF.has(key) ? key.toUpperCase() : nextFlowId(usedF); } usedF.add(fid);
       const name = fname0 || (op==="update" ? flowList().find(f=>f.id===fid)?.name : "") || "Flow ใหม่";
       const fmain = String(rows.find(r=>String(r.main||"").trim())?.main||"").trim() || (op==="update" ? (state.steps.find(s=>flowOf(s)===fid && s.main)?.main||"") : "");
-      const idMap = t => { t=String(t||"").trim(); if (key && key!==fid && t.startsWith(key+"-")) return fid+t.slice(key.length); return t; };
-      const ids = rows.map(r=>r.id ? idMap(r.id) : ""), taken = new Set(ids.filter(Boolean)); let nx=0;
+      /* the flow's own code in the file: Flow ID, or (when Flow ID is empty) the prefix its Step IDs / Next Steps use, e.g. F01 in F01-07 */
+      const pre = t => (/^(.+)-\d+$/.exec(String(t||"").trim())||[])[1];
+      let src = key; if (!src){ const c=new Map(); rows.forEach(r=>{ [r.id, ...parseNext(r.next).map(o=>o.to)].forEach(t=>{ const x=pre(t); if(x) c.set(x,(c.get(x)||0)+1); }); }); src=[...c].sort((a,b)=>b[1]-a[1])[0]?.[0]||""; }
+      const idMap = t => { t=String(t||"").trim(); if (src && src!==fid && t.startsWith(src+"-")) return fid+t.slice(src.length); return t; };
+      const orig = rows.map(r=>String(r.id||"").trim()), ids = orig.map(t=>t ? idMap(t) : ""), taken = new Set(); let nx=0;
+      ids.forEach((v,i)=>{ if (v && taken.has(v)) ids[i]=""; else if (v) taken.add(v); });
       ids.forEach((v,i)=>{ if (!v){ let c; do{ c=`${fid}-${String(++nx).padStart(2,"0")}`; }while(taken.has(c)); ids[i]=c; taken.add(c); } });
-      const ref = t => { t=t.trim(); if (/^\d+$/.test(t)) return ids[+t-1] || `${fid}-${String(+t).padStart(2,"0")}`; return idMap(t); };
+      const noIds = !orig.some(Boolean);
+      const ref = t => { t=t.trim(); if (/^\d+$/.test(t)) return ids[+t-1] || `${fid}-${String(+t).padStart(2,"0")}`;
+        const k=orig.indexOf(t); if (k>=0) return ids[k];
+        const m=/-(\d+)$/.exec(t); if (src && t.startsWith(src+"-") && m) return noIds ? (ids[+m[1]-1] || idMap(t)) : idMap(t);   /* no Step IDs in file: F01-07 = 7th row */
+        return idMap(t); };
       const steps = rows.map((r,i)=>{ const s={...blankRow(STEP_COLS), ...r, flow:fid, flowName:name, main:fmain};
         s.id = ids[i];
         s.next = parseNext(r.next).map(o=> (o.label?o.label+":":"") + ref(o.to)).join("; ");
@@ -2064,8 +2100,9 @@ function planImport(R, Sx, mode="add"){
 function applyImport(P, info){
   P.rules.forEach(({op,id,row})=>{
     const fields = Object.fromEntries(Object.entries(row).filter(([k])=>k!=="id" && P.rulePresent.has(k)));
+    if (!String(fields.status??"").trim()) delete fields.status;
     if (op==="update") Object.assign(state.rules.find(r=>r.id===id), fields);
-    else state.rules.push({...blankRow(RULE_COLS), status:"Draft", ...fields, id});
+    else state.rules.push({...blankRow(RULE_COLS), ...fields, status:fields.status||"Draft", id});
   });
   const ruleIds = new Set(state.rules.map(r=>r.id));
   const names = new Map(state.rules.filter(r=>r.name).map(r=>[r.name.trim().toLowerCase(), r.id])); P.nameMap.forEach((v,k)=>names.set(k,v));
@@ -2075,7 +2112,7 @@ function applyImport(P, info){
     else state.steps.push(...f.steps);
   });
   if (info) Object.assign(state.info, info);
-  normalizeIds(); normalizeRuleIds();
+  normalizeIds(); normalizeRuleIds(); repairNextRefs();
 }
 function mergeSites(SI, US){ ensureMeta();
   (SI?.rows||[]).filter(r=>r.code).forEach(r=>{ const x=state.sites.find(s=>s.code.toUpperCase()===r.code.toUpperCase()); const v=Object.fromEntries(SITE_COLS.map(c=>[c.k, r[c.k]??""])); x ? Object.assign(x, Object.fromEntries(Object.entries(v).filter(([k])=>SI.present.has(k)))) : state.sites.push(v); });
@@ -2109,28 +2146,33 @@ $("#fileIn").addEventListener("change", async e => {
       const m=new Map(); INFO_FIELDS.forEach(x=>{ m.set(x.en.toLowerCase(),x.k); m.set(x.th.toLowerCase(),x.k); });
       aoa.forEach(r=>{ const k=m.get(normH(r[0])); if(k && String(r[1]??"").trim()){ info=info||{}; info[k]=String(r[1]).trim(); } }); }
     let mode="over", P = planImport(R, Sx, mode);
+    /* every ID that matches has a different name ⇒ it's a different topic: default to "add as new" */
+    { const idHitsSame = P.rules.filter(x=>x.op==="update" && !x.clash && !x.byNm).length + P.flows.filter(f=>f.op==="update" && !f.clash && f.from===f.id).length;
+      if (P.conflicts.length && !idHitsSame){ mode="add"; P=planImport(R, Sx, mode); } }
+    const infoHas = INFO_FIELDS.some(x=>String(state.info?.[x.k]||"").trim() && x.k!=="date");
+    let infoOver = !infoHas;
     const draw = () => {
     const rc = P.rules.filter(x=>x.op==="create"), ru = P.rules.filter(x=>x.op==="update");
     const range = a => a.length ? ` (${esc(a[0].id)}${a.length>1?" – "+esc(a[a.length-1].id):""})` : "";
     const createOnly = (R && P.createRules) || (Sx && P.createSteps);
     const missing = [R && P.createRules ? "Rule ID" : "", Sx && P.createSteps ? "Step ID" : ""].filter(Boolean).join(" และ ");
     const body = `${createOnly ? `<div class="mdwarn"><b>⚠ ไฟล์นี้ไม่มีคอลัมน์ ${missing}</b><br>ระบบจะ<b>สร้างรายการใหม่ทั้งหมด</b>และออกรหัสใหม่ให้ ข้อมูลเดิมจะไม่ถูกแก้ไข หากต้องการอัปเดตข้อมูลเดิม ให้ใช้ไฟล์จากปุ่ม Export Excel ซึ่งมีคอลัมน์รหัส</div>` : `<div class="mdinfo">ไฟล์นี้มีคอลัมน์รหัส แถวที่รหัสตรงกับข้อมูลเดิมจะถูก<b>อัปเดต</b> แถวที่ไม่มีรหัสหรือรหัสใหม่จะถูก<b>สร้างใหม่</b> ข้อมูลที่ไม่อยู่ในไฟล์จะไม่ถูกเปลี่ยนแปลง</div>`}
-      <h4>กฎทางธุรกิจ</h4>${R ? `<ul class="sum"><li><span class="op c">สร้างใหม่</span> ${rc.length} กฎ${range(rc)}</li><li><span class="op u">อัปเดต</span> ${ru.length} กฎ</li></ul>` : `<p class="help">ไม่มีชีทกฎในไฟล์</p>`}
+      <h4>กฎทางธุรกิจ</h4>${R ? `<ul class="sum"><li><span class="op c">สร้างใหม่</span> ${rc.length} กฎ${range(rc)}</li><li><span class="op u">อัปเดต</span> ${ru.length} กฎ${ru.some(x=>x.byNm)?` <span class="help">(${ru.filter(x=>x.byNm).length} กฎจับคู่จากชื่อกฎที่ตรงกับของเดิม)</span>`:""}</li></ul>` : `<p class="help">ไม่มีชีทกฎในไฟล์</p>`}
       <h4>Flow</h4>${Sx ? `<ul class="sum">${P.flows.map(f=>`<li><span class="op ${f.op==="create"?"c":"u"}">${f.op==="create"?"สร้างใหม่":"อัปเดต"}</span> <span class="mono">${esc(f.id)}</span> ${esc(f.name)} · ${f.op==="update"?`${f.before} → `:""}${f.steps.length} ขั้นตอน</li>`).join("")}</ul>` : `<p class="help">ไม่มีชีทขั้นตอนในไฟล์</p>`}
       ${nSI||nUS ? `<h4>Site &amp; ผู้ใช้งาน</h4><p class="help">Site ${nSI} รายการ · ผู้ใช้ ${nUS} คน (รหัส Site / ชื่อผู้ใช้ที่ซ้ำกับของเดิมจะถูกอัปเดต)</p>` : ""}
-      ${info ? `<p class="help">ข้อมูลเอกสาร (หน้าปก) จะถูกอัปเดตตามไฟล์</p>` : ""}`;
+      ${info ? (infoHas ? `<label class="help" style="display:block;margin-top:6px"><input type="checkbox" id="impInfo"${infoOver?" checked":""}> แทนที่ข้อมูลเอกสาร (หน้าปก) ด้วยข้อมูลในไฟล์ <span class="m">(ถ้าไม่ติ๊ก จะเติมเฉพาะช่องที่ยังว่าง)</span></label>` : `<p class="help">ข้อมูลเอกสาร (หน้าปก) จะใช้ตามไฟล์</p>`) : ""}`;
     const cf = P.conflicts;
     const cbox = cf.length ? `<div class="mdwarn" style="margin-bottom:10px"><b>⚠ รหัสตรงกับของเดิม แต่ชื่อต่างกัน ${cf.length} รายการ</b> (อาจเป็นการแก้ชื่อ หรือเป็นคนละเรื่องที่บังเอิญใช้รหัสเดียวกัน)<ul style="margin:6px 0">${cf.slice(0,8).map(c=>`<li><span class="mono">${esc(c.id)}</span> ในระบบ: ${esc(c.oldName)} · ในไฟล์: ${esc(c.newName)}</li>`).join("")}${cf.length>8?`<li>… อีก ${cf.length-8} รายการ</li>`:""}</ul>
-      <label style="display:block"><input type="radio" name="impMode" value="over"${mode==="over"?" checked":""}> <b>อัปเดตของเดิมตามรหัส</b> (ค่าเริ่มต้น) ใช้ข้อมูลในไฟล์แทนของเดิมที่รหัสตรงกัน</label>
+      <label style="display:block"><input type="radio" name="impMode" value="over"${mode==="over"?" checked":""}> <b>อัปเดตของเดิมตามรหัส</b> ใช้ข้อมูลในไฟล์แทนของเดิมที่รหัสตรงกัน</label>
       <label style="display:block"><input type="radio" name="impMode" value="add"${mode==="add"?" checked":""}> เพิ่มเป็นรายการใหม่ ออกรหัสใหม่ให้ ของเดิมอยู่ครบ (เลือกเมื่อเป็นคนละเรื่อง เช่น ไฟล์ Packing ที่ใช้ F01 / R-001 ซ้ำกับ Split Order)</label></div>` : "";
     return `<div class="mdinfo" style="margin-bottom:10px">นำเข้าแบบ<b>เพิ่ม / อัปเดต</b>: รหัสที่มีอยู่แล้ว = อัปเดตของเดิม · รหัสใหม่ / ไม่มีรหัส = เพิ่มใหม่ · Flow และกฎที่ไม่อยู่ในไฟล์จะ<b>ไม่ถูกลบหรือเปลี่ยน</b> (ไฟล์มีเพียง 1 Flow ก็ได้)</div>` + cbox + body; };
     const createOnly = (R && P.createRules) || (Sx && P.createSteps);
     const md = modal({title:`นำเข้า ${esc(f.name)}`, body:draw(), wide:true, actions:[
       {label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},
-      {label: createOnly ? "ยอมรับและนำเข้า" : "นำเข้า", cls:"primary", onClick:()=>{ applyImport(P, info); mergeSites(SI, US); closeModal(); renderSiteSel(); curFlow = P.flows[0]?.id ?? curFlow; save(); renderAll();
+      {label: createOnly ? "ยอมรับและนำเข้า" : "นำเข้า", cls:"primary", onClick:()=>{ applyImport(P, info && (infoOver ? info : Object.fromEntries(Object.entries(info).filter(([k])=>!String(state.info?.[k]||"").trim())))); mergeSites(SI, US); closeModal(); renderSiteSel(); curFlow = P.flows[0]?.id ?? curFlow; save(); renderAll();
         const rc=P.rules.filter(x=>x.op==="create"), ru=P.rules.filter(x=>x.op==="update"); toast(`นำเข้าแล้ว: กฎสร้างใหม่ ${rc.length} อัปเดต ${ru.length} · Flow สร้างใหม่ ${P.flows.filter(f=>f.op==="create").length} อัปเดต ${P.flows.filter(f=>f.op==="update").length}`, 5000); }}
     ]});
-    md.addEventListener("change", ev=>{ if (ev.target.name==="impMode"){ mode=ev.target.value; P=planImport(R, Sx, mode); md.querySelector(".mdbody").innerHTML=draw(); } });
+    md.addEventListener("change", ev=>{ if (ev.target.id==="impInfo"){ infoOver=ev.target.checked; return; } if (ev.target.name==="impMode"){ mode=ev.target.value; P=planImport(R, Sx, mode); md.querySelector(".mdbody").innerHTML=draw(); } });
   } catch(err){ console.error(err); toast("อ่านไฟล์ไม่สำเร็จ: "+(err?.message||err), 5000); }
 });
 /* Export Template: blank create-file in English or Thai */
@@ -2166,8 +2208,9 @@ function exportXlsx(btn, L){ return busy(btn, "กำลังสร้าง…
 const RPT_RULE = [["id","Rule ID"],["sub","Sub Function (กฎย่อย)"],["name","Rule Name"],["system","System / Process"],["cond","Condition (IF)"],["action","Action (THEN)"],["param","Parameter / Basis"],["exception","Exception"],["impl","Implementation"],["status","Status"]];
 const RPT_STEP = [["id","Step ID"],["level","Level"],["name","ขั้นตอน"],["type","Type"],["lane","Lane"],["system","System"],["next","Next Step"],["rule","Rule"],["desc","รายละเอียด"]];
 /* Rules grouped Main Function → Sub Function (Specification chapters) */
+const mainKey = m => String(m||"").replace(/\s*\([A-Za-z]{2,5}\)\s*$/,"").trim();
 function ruleGroups(list=state.rules){
-  const g=new Map(); list.forEach(r=>{ const m=String(r.main||"").trim()||"(ยังไม่ระบุ Main Function)"; if(!g.has(m)) g.set(m,[]); g.get(m).push(r); });
+  const g=new Map(); list.forEach(r=>{ const m=mainKey(r.main)||"(ยังไม่ระบุ Main Function)"; if(!g.has(m)) g.set(m,[]); g.get(m).push(r); });
   return [...g].map(([main,rules])=>({main, rules:[...rules].sort((a,b)=>{ const sa=String(a.sub||""), sb=String(b.sub||""); const ia=rules.findIndex(x=>String(x.sub||"")===sa), ib=rules.findIndex(x=>String(x.sub||"")===sb); return ia-ib; }), subs:[...new Set(rules.map(r=>String(r.sub||"").trim()).filter(Boolean))].map(x=>({sub:x, n:rules.filter(r=>String(r.sub||"").trim()===x).length, ids:rules.filter(r=>String(r.sub||"").trim()===x).map(r=>r.id).join(", ")}))}));
 }
 const ruleCell = (r,k) => k==="impl" ? [r.impl, r.implDetail].filter(Boolean).join("\n") : k==="system" ? [r.system,r.process].filter(Boolean).join(" / ") : k==="param" ? [r.param,r.basis].filter(Boolean).join(" · ") : (r[k]||"");
@@ -2282,7 +2325,8 @@ const lsGet = (k, d=null) => { try{ const v=localStorage.getItem(k); return v==n
 const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}), ms))]);
 const pfSnapshot = () => JSON.stringify({name:$("#pfName").value.trim(), state});
-const pfDirty = () => PF.cur ? pfSnapshot()!==PF.savedJSON : (state.rules.length+state.steps.length>0);
+let PRISTINE=null;
+const pfDirty = () => PF.cur ? pfSnapshot()!==PF.savedJSON : (state.rules.length+state.steps.length>0 && JSON.stringify(state)!==PRISTINE);
 const fmtTime = iso => { try{ return new Date(iso).toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"}); }catch(e){ return iso||""; } };
 /* Shared store outside Claude (GitHub Pages / SharePoint): Firebase (Google sign-in + Firestore), one private space per Google account */
 const FB_CONFIG = window.RFB_FIREBASE || {"apiKey": "AIzaSyDut_5IurnSTKxObWutO64b9jfsIzLtuH0", "authDomain": "func-flow.firebaseapp.com", "projectId": "func-flow", "storageBucket": "func-flow.firebasestorage.app", "messagingSenderId": "70311600764", "appId": "1:70311600764:web:a57d248c083c677fb11ff9"};
@@ -2464,7 +2508,7 @@ window.addEventListener("focus", pfPull);
 setInterval(pfPull, 30000);
 function pfApply(p){
   PF.conflict=false;
-  if (p){ state = JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); PF.cur=p.id; PF.cloudAt=p.updatedAt; $("#pfName").value=p.name; lsSet("rfb-profile", p.id); if (PF.mode==="cloud") PF.col.doc("_meta").set({kind:"rfb-meta", cur:p.id, at:new Date().toISOString()}).catch(()=>{}); }
+  if (p){ state = JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); repairNextRefs(); PF.cur=p.id; PF.cloudAt=p.updatedAt; $("#pfName").value=p.name; lsSet("rfb-profile", p.id); if (PF.mode==="cloud") PF.col.doc("_meta").set({kind:"rfb-meta", cur:p.id, at:new Date().toISOString()}).catch(()=>{}); }
   else { state = {info:Object.fromEntries(INFO_FIELDS.map(f=>[f.k,""])), rules:[], steps:[]}; state.info.date=new Date().toISOString().slice(0,10); PF.cur=null; $("#pfName").value=""; lsSet("rfb-profile", null); }
   normalizeIds(); curFlow=null; save(); renderAll(); PF.savedJSON = PF.cur ? pfSnapshot() : null; renderPF();
 }
@@ -2496,7 +2540,7 @@ $("#pfName").addEventListener("input", pfStatus);
 document.addEventListener("keydown", e=>{ if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){ e.preventDefault(); pfSave(false); } });
 
 /* ---------- Reset / sample ---------- */
-$("#btnSample").addEventListener("click", ()=>{ state=fromArrays(SAMPLE); normalizeIds(); curFlow=null; save(); renderAll(); toast("โหลดข้อมูลตัวอย่างแล้ว"); });
+$("#btnSample").addEventListener("click", ()=>{ state=sampleState(); normalizeIds(); curFlow=null; save(); renderAll(); toast("โหลดข้อมูลตัวอย่างแล้ว"); });
 let clrArmed=false, clrT;
 $("#btnClear")?.addEventListener("click", e=>{
   const b=e.currentTarget;
@@ -2506,6 +2550,6 @@ $("#btnClear")?.addEventListener("click", e=>{
 });
 
 function renderAll(){ ensureMeta(); renderSiteSel(); renderInfo(); renderRules(); renderFlowChips(); renderSteps(); renderLegend(); renderDiagram(); if(!$("#pane-doc").hidden) renderDocOutline(); }
-state = load(); migrateRules(); normalizeIds(); normalizeRuleIds(); renderAll(); pfInit();
+state = load(); migrateRules(); normalizeIds(); normalizeRuleIds(); if (repairNextRefs()) save(); renderAll(); if (LOADED_SAMPLE) PRISTINE=JSON.stringify(state); pfInit();
 try{ const t=localStorage.getItem("rfb-tab"); if(t==="flow"||t==="doc") showTab(t); }catch(e){}
 </script>
