@@ -1,0 +1,123 @@
+# CLAUDE.md — func-flow (Rules & Flow Builder)
+
+Handoff from the claude.ai project "Functional spec & business rules" (worked on 2026-11-29 to 2026-12-07).
+This file carries the context of that project so Claude Code in VS Code can continue the same work.
+
+## Working with the user
+- The user is Thai. **Reply in formal Thai.** Keep code identifiers, column keys and file names in English.
+- The user designs WMS/OMS and ERP/POS interfaces with client-specific business rules
+  (e.g. "ship-to AA: stock age from MFG ≤ 900 days") and writes Functional Specs from them.
+- Ask before guessing a business rule. Mark open questions in rule text as `[รอยืนยัน]`.
+- Times are Asia/Bangkok (UTC+7) everywhere: file names, version stamps, commit messages.
+
+## What this repo is
+- `index.html` = the whole app: **Rules & Flow Builder**, one self-contained HTML file (~2,550 lines, plain JS, no build step).
+- Live at **https://cbuakree.github.io/func-flow/** (GitHub Pages, repo `cbuakree/func-flow`, public, branch `main`, served from root).
+- Plan: embed the page in the company SharePoint with the Embed web part (SharePoint account ≠ GitHub account).
+  If embedded, the SharePoint domain must be added to Firebase Authorized domains.
+- CDN libraries (pinned): elkjs 0.9.3 (flow layout), xlsx 0.18.5, jszip 3.10.1, html2canvas 1.4.1, jspdf 2.5.1,
+  Firebase compat SDK `FB_V = "10.12.2"`, Firebase AI Logic modular SDK 12.0.0 (gstatic).
+- `docs/` = working files (Excel templates, client rule files, draw.io flows, specs, guides). Not served by the app.
+  The repo is PUBLIC: `docs/clients/` and `docs/samples/` are in `.gitignore` (client data stays local). Never add client
+  files to git unless the user says so.
+
+## Version stamp (required on every change to index.html)
+- The header shows the build time: `<span class="ver" ...>Ver YYYY-MM-DD HH:MM</span>` inside `<h1>Rules &amp; Flow Builder …`.
+- On every change to `index.html`, update that stamp to the current Bangkok time and use the same text in the
+  commit message, e.g. `Ver 2026-12-07 16:05: <what changed>`.
+- With git, edit `index.html` directly. The old routine (write `github-upload/index_YYYYMMDD-HHMM.html`, user renames
+  to `index.html` and uploads by web) is no longer needed; git history replaces the dated copies.
+  Only write a dated copy if the user asks for one.
+- Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
+  (Bangkok build time). Never overwrite an older dated file.
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`).
+
+## Git rules
+- Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
+- Never push without the user saying so. Show the diff summary first, then commit and push when asked.
+- Never commit secrets. The Firebase web config inside `index.html` (`FB_CONFIG`, apiKey etc.) is public by design;
+  security comes from Firestore Rules. A page can override it with `window.RFB_FIREBASE`.
+
+## Firebase (project id `func-flow`)
+- Auth: Google sign-in. Authorized domain `cbuakree.github.io` (unchanged by moving to VS Code/git).
+- Firestore: personal data `users/{uid}/rfb` (field `dataJSON`); team mode `teams/{ownerUid}` (members with
+  แก้ไขได้ / ดูอย่างเดียว) and team data `teams/{ownerUid}/rfb`. Rules text: `docs/firebase/firestore-rules-team_20261205-0219.txt`.
+- AI on the GitHub page = Gemini via Firebase AI Logic (default model `gemini-2.5-flash`, override in localStorage
+  `rfb-gemini-model`; user must enable AI Logic in the console). On the old Claude artifact link AI = Claude.
+- Old Claude artifact (separate storage, not synced): https://claude.ai/artifact/Vv7Bk3geXBDX71PmgKDJFe.
+  Move data with ⤓ สำรองข้อมูลทั้งหมด (.json) → ⤒ นำเข้าข้อมูลสำรอง.
+
+## App features and design decisions (keep them)
+Data and profiles
+- Profiles + 💾 บันทึก (Ctrl+S). Sync per Google account; conflict prompt (load other device / keep this one).
+  localStorage fallback when signed out. Backup/restore whole data as .json.
+- Sites + Users: Site column on rules and steps; filter bar; Excel sheets Sites/Users.
+Rules
+- Columns include Rule ID, `Main Function (กฎหลัก)` (k=main), `Sub Function (กฎย่อย)` (k=sub), Condition (ship-to scope
+  goes here; there is no Ship-to column), Implementation (Static + Implementation Detail), Status (empty ⇒ Draft).
+- Rule IDs = 3-letter prefix from Main Function: Split Order → `SPL-001`, Packing → `PCK-001`; "(XXX)" in the Main name
+  forces the prefix; no Latin letters → `R-001`. "Packing (PAK)" groups with "Packing". Button 🔤 จัดรหัสตามกฎหลัก recodes old IDs + step refs.
+- Deleting a rule that flows use asks first. Rule ID/Basis hint text under the rules table was removed (user).
+Flows
+- Every Flow belongs to a Main Function (Steps column `Main Function / ฟังก์ชันหลัก (กฎหลัก)`, after Flow Name;
+  empty = inferred from the rules the flow uses).
+- Steps: Seq, Next Step (Seq numbers / step IDs), Rule (Rule ID or Rule Name), Lane, Level (outline 1/1.1/1.1.1),
+  `Flow Note` (k=note, yellow note box on chart/PDF/draw.io). 12 ISO flowchart symbols, elkjs layout.
+- Decision arrows leave the diamond in Next Step order (first = main line). No upward lines: loops become `↩ ไปที่` pills.
+  Lane + TD swimlanes. ✎ แก้ไข Flow = drag segments / re-link boxes (`state.routes`).
+- Draw.io export/import (layout kept in `state.dlayout[flow]`). Export PDF of one flow.
+- Flow ID is NOT required in an import file: the code used by Step IDs / Next Steps is the source prefix and is
+  remapped (no Step IDs ⇒ F01-07 = 7th row). `repairNextRefs()` fixes saved broken flows on load/profile open/import.
+Scenario / AI
+- 🧪 สร้าง Scenario (Flow tab): pick topic Flow / กฎหลัก / Rule; tabs ✍ manual ("Step 2 = Low 2 : text @Lane",
+  Low = Level, not yet confirmed by user), 🤖 AI (relevant:false ⇒ warning "เนื้อหาไม่สัมพันธ์"), 📦 CO calc.
+  AI scenarios saved in `state.aiGuides`; → Flow; Excel Test Scenarios.
+- Helper tabs are guides only, shown only when a matching rule exists (CO calc ← rule text "กล่อง 32 / 24 / 16"),
+  and vanish when that rule is deleted.
+Import / Export
+- Import is a MERGE, never a replace. Same ID ⇒ update that item; items not in the file stay untouched.
+  Empty/unknown ID ⇒ match by NAME ⇒ update (no duplicates); otherwise create with new IDs.
+  ID matches but name differs ⇒ modal warns and offers เพิ่มเป็นรายการใหม่ (new IDs, step refs remapped); when every
+  matching ID has a different name, the default is "add as new". Cover info fills only empty fields unless "replace" is ticked.
+- Templates are CREATE files: no ID columns needed, Steps Seq is a formula, headers matched by name (TH or EN, first line,
+  old 2-language headers also accepted). Orange Example sheets are never imported.
+- Export Excel asks TH or EN (single-language headers). PDF/Word: section 1 Function Summary + chapters per Main Function;
+  section 2 flows grouped 2.g Main → 2.g.m Flow. 📄 เอกสาร Spec tab: tick which Main Functions/rules go into the spec
+  (`state.docEx` = excluded rule IDs, saved with profile); flows using a chosen rule follow; file name gets `_<Main>` suffix.
+- Excel edits outside the app: change raw XML; openpyxl drops the x14 dropdowns.
+UI (20261206-0248 redesign, user wants less crowding, grouped functions, rounded corners, buttons in workflow order)
+- Dark theme default; exports stay light. Top menus 📁 ข้อมูล and ⚙ ตั้งค่า; profile bar (select, ✎ จัดการ, 💾 บันทึก,
+  team workspace, 👥 ทีม); pill tabs กฎ / Flow / 📄 เอกสาร Spec + search; per-table 👁 มุมมอง and 🛠 เครื่องมือ menus;
+  Flow view ตาราง / ทั้งคู่ / แผนภาพ; primary add buttons on the left.
+
+## Client: Crossmax (PRIME WMS) — keep rule sets separate
+Rule sets must not be mixed: Split Order, Packing and STO each live in their own file/profile.
+Split Order (SPL, 15 rules, flow "Platform → Fuze", file `docs/clients/crossmax/Business_Rules_Crossmax_SplitOrder_*`)
+- Delivery type: **Seller own fleet** / **Platform own fleet**. Only Seller own fleet sends order data to Fuze and gets
+  delivery status back; Platform own fleet uses the Platform tracking, creates CO 1:1 directly (never via Fuze), and OMS
+  polls Get status from the Platform until delivered.
+- Box split (CO calc): LARGEST box first. n = ceil(QTY/32), start with all 32; each 8 of spare turns 32→24 (then 24→16).
+  80 = 32+24+24, 64 = 32+32, 96 = 32+32+32. Boxes sorted big→small, filled in package order.
+- 1 Package = 1 Tracking. A CO can span packages; some COs share a package. Per Platform package send ONE tracking =
+  tracking of the lowest-seq CO containing it (RTS and Confirm); status goes back to the original Platform package.
+- CO goes to WMS as soon as it is created (no stock check). Cancel before Start Pick ⇒ Confirm Pick blocked; cancel
+  before/during Pack ⇒ Confirm Pack blocked. Pack Completed ⇒ GI per CO. Invoice request + AR Invoice only after ALL
+  COs of the Sale Order are Pack Completed, then RTS. Tracking fail = Delay, then continue (no loops).
+- Seller own fleet after RTS: Fuze pushes status to OMS, then Confirm to Platform.
+Packing (PCK, 10 rules + flow F01 26 steps; manual 4.3: Web / Web+Inventory / Pack Direct / Cancel Pack)
+STO (Stock Transfer Order)
+- "STO" = system allocates automatically: FEFO for expiry-controlled items, else FIFO by GR Date. "STO w Pick" = user picks manually.
+- STO To ≠ STO From, STO To required, QTY ≤ Stock. Status Draft → New (Submit) → Completed (after Pick & Pack).
+- Other flows from "WMS User Manual – Crossmax v2.7": INB/MOV/OUT/INV/PRD/INT (Master Data and Report not turned into flows).
+- `build_oms.py` (old claude.ai scratch script) is outdated; regenerate client xlsx with the app's Export Excel.
+
+## QA (headless)
+- Playwright + Chrome. cdn.jsdelivr.net may be blocked: install xlsx@0.18.5 elkjs@0.9.3 jszip@3.10.1 html2canvas@1.4.1
+  jspdf@2.5.1 locally and fulfil CDN URLs via `page.route`; serve with charset=utf-8. Firebase/AI can't be tested headless.
+- Headless Chrome renames Thai download names to "download" (test quirk, not an app bug).
+- Reports: `docs/qa/QA_Report_<build>_<YYYYMMDD-HHMM>.md`, formal Thai with repro steps.
+
+## Documentation
+- Functional Spec docs (Word/PDF) from rules/flows; Thai guide for GitHub Pages + Firebase, updated when hosting/Firebase changes.
+- Docs are named `<name>_YYYYMMDD-HHMM.docx/.pdf`; font Tahoma (matches `docs/samples/ตัวอย่าง_Export.docx`).
+  Generator: `docs/guides/src/build_guide_github_firebase.py` (python-docx; add a row to section 6 history on each update).

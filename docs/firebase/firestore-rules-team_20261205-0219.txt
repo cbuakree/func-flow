@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email; }
+    function team(owner) { return get(/databases/$(database)/documents/teams/$(owner)).data; }
+
+    // พื้นที่ส่วนตัว: เห็นเฉพาะเจ้าของบัญชี
+    match /users/{uid}/{document=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ข้อมูลทีม (รายชื่อสมาชิก): เจ้าของแก้ได้ สมาชิกอ่านได้
+    match /teams/{owner} {
+      allow read: if signedIn() && (request.auth.uid == owner || myEmail() in resource.data.memberEmails);
+      allow write: if signedIn() && request.auth.uid == owner;
+    }
+
+    // ข้อมูลโปรไฟล์ของทีม: สมาชิกทุกคนอ่านได้ เฉพาะเจ้าของ + "แก้ไขได้" บันทึกได้
+    match /teams/{owner}/rfb/{doc} {
+      allow read: if signedIn() && (request.auth.uid == owner || myEmail() in team(owner).memberEmails);
+      allow write: if signedIn() && (request.auth.uid == owner || myEmail() in team(owner).editorEmails);
+    }
+  }
+}

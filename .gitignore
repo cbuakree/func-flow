@@ -1,0 +1,7 @@
+# Client files stay on this computer only (repo is public for GitHub Pages)
+docs/clients/
+docs/samples/
+# OS / editor
+Thumbs.db
+.DS_Store
+~$*
