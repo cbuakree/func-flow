@@ -121,3 +121,23 @@ STO (Stock Transfer Order)
 - Functional Spec docs (Word/PDF) from rules/flows; Thai guide for GitHub Pages + Firebase, updated when hosting/Firebase changes.
 - Docs are named `<name>_YYYYMMDD-HHMM.docx/.pdf`; font Tahoma (matches `docs/samples/ตัวอย่าง_Export.docx`).
   Generator: `docs/guides/src/build_guide_github_firebase.py` (python-docx; add a row to section 6 history on each update).
+
+## Agents (team roles carried over from the claude.ai project)
+In the claude.ai project the user gave combined orders in one chat and a coordinator routed each part to a thread.
+Here the **main Claude Code session is the coordinator**: split the user's order into parts, send each part to the
+right subagent in `.claude/agents/`, run independent parts in parallel, then reply with one combined summary in formal Thai.
+Answer short questions yourself; delegate real work.
+
+| Agent | Role | May edit |
+|---|---|---|
+| `tool-dev` | Develops the tool: features, UI, bug fixes, Ver stamp, CLAUDE.md decisions | `index.html`, `CLAUDE.md` (the ONLY one that edits index.html) |
+| `docs-writer` | Functional Spec docs (Word/PDF) and Thai guides | `docs/guides/`, `docs/clients/` |
+| `qa-tester` | Tests builds headlessly, writes QA reports in formal Thai with repro steps | `docs/qa/`, `qa-work/` (never the tool) |
+| `system-qna` | Answers questions about the client systems, rules and the tool, citing files | nothing (read-only) |
+
+Typical routing
+- "แก้/เพิ่มฟีเจอร์ … แล้วทดสอบ" → `tool-dev`, then `qa-tester` on the new Ver; send QA failures back to `tool-dev`.
+- "ทำ Spec ของ …" → `docs-writer`. Hosting/Firebase/way-of-working changed → also `docs-writer` to update the guides.
+- "… ทำงานยังไง / กฎ … คืออะไร" → `system-qna`.
+- The user can also call one directly: "ใช้ agent tool-dev …" or type `@` and pick the agent.
+Only one agent edits `index.html` at a time. Nobody pushes unless the user says so.
