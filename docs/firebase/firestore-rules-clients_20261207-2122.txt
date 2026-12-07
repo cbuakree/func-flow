@@ -1,0 +1,89 @@
+rules_version = '2';
+// Rules & Flow Builder (func-flow) — สิทธิ์รายลูกค้า + คำเชิญ (Ver 2026-12-07 21:22)
+// แทนที่ชุดเดิม firestore-rules-team_20261205-0219.txt ทั้งหมด (วางใน Firebase console > Firestore Database > Rules แล้วกด Publish)
+//
+// โครงสร้างข้อมูล
+//   users/{uid}/rfb/{doc}                            พื้นที่ส่วนตัว (เห็นเฉพาะเจ้าของบัญชี) · path อื่นใต้ users/{uid} เขียนไม่ได้
+//   teams/{owner}                                    เอกสารของผู้ดูแล (owner) · รายชื่อสมาชิกทีมเดิมใช้เชิญเข้าลูกค้าเท่านั้น
+//   teams/{owner}/rfb/{doc}                          โปรไฟล์ทีมแบบเดิมที่ยังไม่ระบุลูกค้า: เฉพาะ owner จนกว่าจะย้ายเข้าลูกค้า
+//   teams/{owner}/clients/{cid}                      ลูกค้า {owner, ownerEmail, name}: เฉพาะ owner (ไม่มีรายชื่ออีเมลในเอกสารนี้)
+//   teams/{owner}/clients/{cid}/members/{email}      คำเชิญ / สิทธิ์ 1 เอกสารต่อ 1 อีเมล (id = อีเมลตัวพิมพ์เล็ก)
+//        {email, role: editor|viewer, status: pending|accepted|declined, clientName, owner, ownerEmail, invitedAt, respondedAt}
+//        อ่านได้เฉพาะ owner และเจ้าของอีเมลนั้น → สมาชิกไม่เห็นอีเมลของคนอื่น
+//   teams/{owner}/clients/{cid}/rfb/{doc}            โปรไฟล์ของลูกค้า: อ่าน = สมาชิกที่ "ยอมรับแล้ว" · เขียน = ยอมรับแล้ว + editor · owner ทำได้ทั้งหมด
+// อีเมลเก็บเป็นตัวพิมพ์เล็กเสมอ และเทียบกับอีเมลใน token ที่แปลงเป็นตัวพิมพ์เล็ก
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isOwner(owner) { return verified() && request.auth.uid == owner; }
+    function memberOf(owner, cid) { return get(/databases/$(database)/documents/teams/$(owner)/clients/$(cid)/members/$(myEmail())).data; }
+    function accepted(owner, cid) { return verified()
+      && exists(/databases/$(database)/documents/teams/$(owner)/clients/$(cid))
+      && exists(/databases/$(database)/documents/teams/$(owner)/clients/$(cid)/members/$(myEmail()))
+      && memberOf(owner, cid).status == 'accepted'; }
+    function validClient(owner) {
+      let d = request.resource.data;
+      return d.owner == owner && d.ownerEmail == myEmail()
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && !('memberEmails' in d) && !('editorEmails' in d) && !('viewerEmails' in d) && !('members' in d);
+    }
+    // คำเชิญที่ owner เขียน: ผู้ดูแลที่แสดงต่อผู้ถูกเชิญต้องเป็นอีเมลของผู้เขียนจริง
+    function validMember(owner, email) {
+      let d = request.resource.data;
+      return d.email == email && d.owner == owner && d.ownerEmail == myEmail()
+        && d.role in ['editor', 'viewer'] && d.status in ['pending', 'accepted', 'declined']
+        && d.clientName is string && d.clientName.size() <= 120;
+    }
+
+    // พื้นที่ส่วนตัว: เห็นเฉพาะเจ้าของบัญชี · เปิดเฉพาะ path ที่แอปใช้ (users/{uid}/rfb/{doc}) เพื่อไม่ให้ใครสร้าง collection อื่น
+    // เช่น "members" ปลอมในพื้นที่ของตัวเองแล้วให้ collection group query ของผู้อื่นค้นเจอ
+    match /users/{uid}/rfb/{doc} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // เอกสารของผู้ดูแล และโปรไฟล์ทีมแบบเดิม: เฉพาะเจ้าของ
+    match /teams/{owner} {
+      allow read, write: if isOwner(owner);
+    }
+    match /teams/{owner}/rfb/{doc} {
+      allow read, write: if isOwner(owner);
+    }
+
+    // ลูกค้า: เฉพาะเจ้าของ (สมาชิกได้ชื่อลูกค้าจากเอกสารคำเชิญของตัวเอง)
+    match /teams/{owner}/clients/{cid} {
+      allow read, delete: if isOwner(owner);
+      allow create, update: if isOwner(owner) && validClient(owner);
+    }
+
+    // คำเชิญ / สิทธิ์รายอีเมล
+    match /teams/{owner}/clients/{cid}/members/{email} {
+      allow read: if isOwner(owner) || (verified() && myEmail() == email);
+      // owner: เชิญใหม่ (pending) · เปลี่ยนสิทธิ์โดยคงสถานะเดิม · เชิญอีกครั้ง (กลับเป็น pending) · ปลอมสถานะ "ยอมรับแล้ว" ไม่ได้
+      allow create: if isOwner(owner) && validMember(owner, email) && request.resource.data.status == 'pending';
+      allow update: if (isOwner(owner) && validMember(owner, email)
+                         && (request.resource.data.status == resource.data.status || request.resource.data.status == 'pending'))
+                    // ผู้ถูกเชิญตอบได้ครั้งเดียวขณะ pending (ปฏิเสธแล้วเป็นที่สิ้นสุด จนกว่าผู้ดูแลจะเชิญอีกครั้ง)
+                    || (verified() && myEmail() == email && resource.data.status == 'pending'
+                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+                         && request.resource.data.status in ['accepted', 'declined']);
+      // ยกเลิกคำเชิญ / นำออก = ลบเอกสาร → ถอนสิทธิ์ทันที
+      allow delete: if isOwner(owner);
+    }
+
+    // ค้นหาคำเชิญของตัวเอง (collection group query: where email == <อีเมลของฉัน>)
+    // collection ชื่อ members สร้างได้เฉพาะใต้ teams/{owner}/clients/{cid} (โดยเจ้าของ) เพราะ path อื่นไม่มี rule ให้เขียน
+    // หน้าเว็บยังตรวจ path ของทุกผลลัพธ์ซ้ำ (ต้องเป็น teams/{owner}/clients/{cid}/members/{อีเมลของฉัน})
+    // query ที่ไม่ได้กรองด้วยอีเมลของตัวเองถูกปฏิเสธทั้งหมด จึงอ่านคำเชิญ / อีเมลของคนอื่นไม่ได้
+    match /{path=**}/members/{email} {
+      allow read: if verified() && resource.data.email == myEmail();
+    }
+
+    // ข้อมูล (โปรไฟล์) ของลูกค้า: ต้องยอมรับคำเชิญแล้ว และตรวจสิทธิ์ของผู้เรียกเอง
+    match /teams/{owner}/clients/{cid}/rfb/{doc} {
+      allow read: if isOwner(owner) || accepted(owner, cid);
+      allow write: if isOwner(owner) || (accepted(owner, cid) && memberOf(owner, cid).role == 'editor');
+    }
+  }
+}

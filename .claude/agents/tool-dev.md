@@ -14,8 +14,8 @@ How to work
   no upward lines, helper tabs only when a matching rule exists, dark theme with light exports, etc.). If a request conflicts
   with one, say so and ask before changing it.
 - On EVERY change to `index.html`, set the header stamp `<span class="ver" ...>Ver YYYY-MM-DD HH:MM</span>` to the current
-  Asia/Bangkok time (UTC+7). Get the time with PowerShell `(Get-Date).ToUniversalTime().AddHours(7).ToString('yyyy-MM-dd HH:mm')`
-  or bash `TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M'`.
+  Asia/Bangkok time (UTC+7). Get the time ONLY with PowerShell `(Get-Date).ToUniversalTime().AddHours(7).ToString('yyyy-MM-dd HH:mm')`.
+  Do NOT use bash `TZ=Asia/Bangkok date`: Git Bash on this machine ignores it and prints UTC (7 hours early).
 - Check the page in a browser (Live Server or Playwright) before reporting done; check the console for errors.
 - When the user confirms a new rule or design decision, add it to the right section of `CLAUDE.md` (short, English).
 - Suggest the commit message `Ver YYYY-MM-DD HH:MM: <what changed in Thai>`. Commit only when asked; never push unless the user says so; never force-push.

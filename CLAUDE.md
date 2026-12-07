@@ -9,6 +9,8 @@ This file carries the context of that project so Claude Code in VS Code can cont
   (e.g. "ship-to AA: stock age from MFG ≤ 900 days") and writes Functional Specs from them.
 - Ask before guessing a business rule. Mark open questions in rule text as `[รอยืนยัน]`.
 - Times are Asia/Bangkok (UTC+7) everywhere: file names, version stamps, commit messages.
+  Get the time with PowerShell `(Get-Date).ToUniversalTime().AddHours(7).ToString('yyyy-MM-dd HH:mm')`; Git Bash
+  `TZ=Asia/Bangkok date` returns UTC on this machine (caused Ver 2026-12-07 11:49 to be 7 hours early).
 
 ## What this repo is
 - `index.html` = the whole app: **Rules & Flow Builder**, one self-contained HTML file (~2,550 lines, plain JS, no build step).
@@ -21,6 +23,16 @@ This file carries the context of that project so Claude Code in VS Code can cont
   The repo is PUBLIC: `docs/clients/` and `docs/samples/` are in `.gitignore` (client data stays local). Never add client
   files to git unless the user says so.
 
+## Product goals (stated by the user 2026-12-07)
+- Input from two sources: external users upload prepared files; the owner generates flows to discuss with the Dev team.
+- Whole team uses it with Email login; each user sees ONLY the clients they are entitled to.
+- Rules + Flows; each flow step carries its rule(s).
+- Per Flow, generate test scenarios: AI suggestion, manual steps, or import a scenario file that the system checks
+  for basic conflicts with the Flow.
+- Documents can be exported for every function: scenarios, flows, functional spec.
+- Decisions 2026-12-07: login = Google sign-in only (for now). External users get their own account and upload in the app
+  themselves. Access is per client with two levels: ดูอย่างเดียว (view) / แก้ไขได้ (edit), enforced by Firestore Rules.
+
 ## Version stamp (required on every change to index.html)
 - The header shows the build time: `<span class="ver" ...>Ver YYYY-MM-DD HH:MM</span>` inside `<h1>Rules &amp; Flow Builder …`.
 - On every change to `index.html`, update that stamp to the current Bangkok time and use the same text in the
@@ -30,7 +42,7 @@ This file carries the context of that project so Claude Code in VS Code can cont
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-07 21:22** (per-client access with invitations + member privacy + import preview).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -40,8 +52,33 @@ This file carries the context of that project so Claude Code in VS Code can cont
 
 ## Firebase (project id `func-flow`)
 - Auth: Google sign-in. Authorized domain `cbuakree.github.io` (unchanged by moving to VS Code/git).
-- Firestore: personal data `users/{uid}/rfb` (field `dataJSON`); team mode `teams/{ownerUid}` (members with
-  แก้ไขได้ / ดูอย่างเดียว) and team data `teams/{ownerUid}/rfb`. Rules text: `docs/firebase/firestore-rules-team_20261205-0219.txt`.
+- Firestore (per-client access + invitations, Ver 2026-12-07 21:22; rules `docs/firebase/firestore-rules-clients_20261207-2122.txt`,
+  replaces `firestore-rules-team_20261205-0219.txt`; user decisions 2026-12-07):
+  - `users/{uid}/rfb/{doc}` personal (field `dataJSON`); rules allow ONLY this path under users/{uid} (no forged collections). `teams/{ownerUid}/clients/{cid}` = {owner, ownerEmail, name}, OWNER-ONLY
+    (no e-mail lists). `teams/{ownerUid}/clients/{cid}/members/{emailLower}` = one invite per e-mail {email, role editor|viewer,
+    status pending|accepted|declined, clientName, owner, ownerEmail}; readable only by the owner and that e-mail ⇒ members see
+    only their own e-mail/role, never other members. Data `teams/{ownerUid}/clients/{cid}/rfb`.
+  - Profiles: read = own member doc status accepted, write = accepted + role editor; owner = everything; `email_verified` required;
+    `ownerEmail == ` writer's lowercase e-mail (no spoofed admin). Admin = the owner only (no extra admin list).
+  - Invitations: adding an e-mail creates a pending invite; the invitee sees it on sign-in (client, role, invited by) and must
+    ยอมรับ / ปฏิเสธ (invitee may change only status + respondedAt). Owner sees รอตอบรับ / ยอมรับแล้ว / ปฏิเสธ, can cancel or
+    re-invite (→ pending), change role without re-accept, remove = delete doc = access revoked. Owner can't forge "accepted".
+    The invitee may answer only while status == pending (decline is final until the owner re-invites). Access also needs the
+    client doc to exist.
+  - Discovery: collectionGroup `members where email == <my email>` (needs a collection-group single-field index on members.email).
+    The app trusts only results whose path is exactly teams/{owner}/clients/{cid}/members/{my email}; owner/cid come from the path.
+  - Client docs from the first build (memberEmails arrays) are migrated by the owner's page into pending invites.
+  - Old team profiles `teams/{ownerUid}/rfb` are owner-only ("ข้อมูลทีมเดิม") until the owner moves them to a client
+    (👥 ลูกค้า & สิทธิ์ → ย้าย). Old team members can be invited into a client.
+  - UI: profile bar select "ลูกค้า" lists only entitled clients; ดูอย่างเดียว ⇒ `body.ro`: no edit, import, save
+    (controls hidden + click/change blocked + cells read-only). Viewers export ONLY via the app's exports (Excel / PDF / Word /
+    flow PDF / draw.io / Test Scenarios); no raw copy: ⤓ สำรองข้อมูลทั้งหมด (.json), ทำสำเนา and ⇢ คัดลอก are disabled.
+    Confirmed by the user 2026-12-07: no per-Main-Function export permission is needed.
+    Role is re-read on permission-denied
+    and every ~2 min; a downgraded editor switches to read-only with a message.
+  - Switching workspace cancels pending saves and always shows the NEW workspace (its last/newest profile or an empty
+    page); data on screen remembers its workspace (`rfb-state-ws`). Auto-save only updates an open profile, never creates one.
+    Copying a profile to another client/personal is only the explicit ✎ จัดการ → ⇢ คัดลอกไปพื้นที่อื่น (source → target confirmed).
 - AI on the GitHub page = Gemini via Firebase AI Logic (default model `gemini-2.5-flash`, override in localStorage
   `rfb-gemini-model`; user must enable AI Logic in the console). On the old Claude artifact link AI = Claude.
 - Old Claude artifact (separate storage, not synced): https://claude.ai/artifact/Vv7Bk3geXBDX71PmgKDJFe.
@@ -75,6 +112,10 @@ Scenario / AI
 - Helper tabs are guides only, shown only when a matching rule exists (CO calc ← rule text "กล่อง 32 / 24 / 16"),
   and vanish when that rule is deleted.
 Import / Export
+- Every import (Excel, draw.io) shows a PREVIEW first: target client + profile, per sheet added / updated (old → new) /
+  unchanged; nothing is written until ✓ ยืนยันนำเข้า, then merge + save (new profile if none open). View-only users can't import.
+  Empty Main Function = inferred value (not an update). draw.io import targets the OPEN flow (selectable in the preview, page
+  code F01 into F02 is matched F01-xx → F02-xx) and warns when the page code/name doesn't match the target.
 - Import is a MERGE, never a replace. Same ID ⇒ update that item; items not in the file stay untouched.
   Empty/unknown ID ⇒ match by NAME ⇒ update (no duplicates); otherwise create with new IDs.
   ID matches but name differs ⇒ modal warns and offers เพิ่มเป็นรายการใหม่ (new IDs, step refs remapped); when every
@@ -134,10 +175,13 @@ Answer short questions yourself; delegate real work.
 | `docs-writer` | Functional Spec docs (Word/PDF) and Thai guides | `docs/guides/`, `docs/clients/` |
 | `qa-tester` | Tests builds headlessly, writes QA reports in formal Thai with repro steps | `docs/qa/`, `qa-work/` (never the tool) |
 | `system-qna` | Answers questions about the client systems, rules and the tool, citing files | nothing (read-only) |
+| `ba-analyst` | Business Analyst: writes client rules and flows from requirements, checks consistency, makes import-ready Excel | `docs/clients/` |
 
 Typical routing
 - "แก้/เพิ่มฟีเจอร์ … แล้วทดสอบ" → `tool-dev`, then `qa-tester` on the new Ver; send QA failures back to `tool-dev`.
 - "ทำ Spec ของ …" → `docs-writer`. Hosting/Firebase/way-of-working changed → also `docs-writer` to update the guides.
 - "… ทำงานยังไง / กฎ … คืออะไร" → `system-qna`.
+- "เขียนกฎ / ออกแบบ Flow ของลูกค้า …" → `ba-analyst` (then the user imports the file into the app).
+- The user gives overall orders to the coordinator (decided 2026-12-07); they call an agent directly only for special work.
 - The user can also call one directly: "ใช้ agent tool-dev …" or type `@` and pick the agent.
 Only one agent edits `index.html` at a time. Nobody pushes unless the user says so.

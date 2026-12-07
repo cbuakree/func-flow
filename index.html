@@ -207,6 +207,21 @@ ul.sum .mono{font-family:var(--mono);font-size:12px;color:var(--accent)}
 .op{display:inline-block;font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px;margin-right:4px}
 .op.c{background:var(--accent-soft);color:var(--accent)}
 .op.u{background:var(--amber-soft);color:var(--amber)}
+.op.d{background:var(--danger-soft);color:var(--danger)}
+/* import preview (every import: preview first, write only on Confirm) */
+.imptgt{margin-bottom:10px}
+details.impsec{border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin-top:8px}
+details.impsec>summary{cursor:pointer;font-weight:600;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+details.impsec ul{margin:6px 0 2px;padding-left:20px;max-height:220px;overflow:auto}
+details.impsec li{margin:2px 0}
+.dchg{display:block;font-size:12px;color:var(--muted);padding-left:8px;overflow-wrap:anywhere}
+.dchg b{color:var(--ink);font-weight:600}
+.dchg s{color:var(--danger)}
+/* view-only client (ดูอย่างเดียว): editing controls are hidden; Firestore Rules enforce it on the server */
+body.ro [data-ro],body.ro [data-bulkdel],body.ro table.grid td.act button,body.ro #delFlow,body.ro #fmAdd,body.ro #aiGo,body.ro #scGo,body.ro #mnGo,body.ro [data-aiflow],body.ro [data-aidel],body.ro #btnClear{display:none!important}
+.cmhead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0 6px}
+.cmhead h4{margin:0}
+.cmact{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:480px){.langs{grid-template-columns:1fr}}
 .lang{flex-direction:column;align-items:flex-start;gap:4px;padding:14px;white-space:normal;text-align:left}
@@ -318,20 +333,20 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 <div class="wrap">
   <header class="appbar">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-06 03:12</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-07 21:22</span></h1>
       <p>บันทึกเงื่อนไขเฉพาะลูกค้า (Business Rules) และขั้นตอนงาน แล้วสร้าง Flow Diagram และเอกสารอัตโนมัติ</p>
     </div>
     <nav class="menus" aria-label="เมนูหลัก">
       <details class="menu" id="mData"><summary title="นำเข้า / ส่งออก / สำรองข้อมูล">📁 ข้อมูล <span class="car">▾</span></summary><div class="pop">
         <div class="mh">Excel</div>
-        <label class="btn" title="นำเข้าไฟล์ Excel ตามแม่แบบ (รวมกับข้อมูลเดิม ไม่แทนที่)">⤒ Import Excel<input type="file" id="fileIn" accept=".xlsx,.xls"></label>
+        <label class="btn" data-ro title="นำเข้าไฟล์ Excel ตามแม่แบบ (รวมกับข้อมูลเดิม ไม่แทนที่)">⤒ Import Excel<input type="file" id="fileIn" accept=".xlsx,.xls"></label>
         <button id="btnXlsx" title="ส่งออกข้อมูลปัจจุบันพร้อมคอลัมน์รหัส ใช้แก้ไขแล้ว Import กลับเพื่ออัปเดต">⤓ Export Excel (ข้อมูลปัจจุบัน)</button>
         <button id="btnTpl" title="ดาวน์โหลดแม่แบบเปล่าสำหรับสร้างข้อมูลใหม่ (เลือกภาษาได้)">⤓ Export Template (แม่แบบเปล่า)</button>
         <div class="mh">สำรองข้อมูล (.json)</div>
-        <button id="pfBackup" title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ สำรองข้อมูลทั้งหมด</button>
-        <label class="btn" title="นำเข้าไฟล์สำรอง .json จากเครื่องอื่น เข้าที่เก็บของหน้านี้">⤒ นำเข้าข้อมูลสำรอง<input type="file" id="pfRestore" accept=".json,application/json"></label>
+        <button id="pfBackup" data-ro title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ สำรองข้อมูลทั้งหมด</button>
+        <label class="btn" data-ro title="นำเข้าไฟล์สำรอง .json จากเครื่องอื่น เข้าที่เก็บของหน้านี้">⤒ นำเข้าข้อมูลสำรอง<input type="file" id="pfRestore" accept=".json,application/json"></label>
         <div class="mh">อื่น ๆ</div>
-        <button id="btnSample">โหลดตัวอย่าง</button>
+        <button id="btnSample" data-ro>โหลดตัวอย่าง</button>
       </div></details>
       <details class="menu" id="mSet"><summary title="Site ผู้ใช้ บัญชี และธีม">⚙ ตั้งค่า <span class="car">▾</span></summary><div class="pop">
         <div class="mh">ลูกค้า</div>
@@ -351,13 +366,14 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
   <section class="ctxbar panel" aria-label="โปรไฟล์">
     <label class="pflabel" for="pfSelect">โปรไฟล์</label>
     <select id="pfSelect" class="field pfsel"></select>
-    <details class="menu" id="mProfile"><summary class="ic" title="ตั้งชื่อ / สร้างใหม่ / ทำสำเนา / ลบ โปรไฟล์">✎ จัดการ <span class="car">▾</span></summary><div class="pop l pfpop">
+    <details class="menu" id="mProfile" data-ro><summary class="ic" title="ตั้งชื่อ / สร้างใหม่ / ทำสำเนา / ลบ โปรไฟล์">✎ จัดการ <span class="car">▾</span></summary><div class="pop l pfpop">
       <label class="mlabel">ชื่อโปรไฟล์<input id="pfName" class="field" placeholder="เช่น Client A · Outbound" aria-label="ชื่อโปรไฟล์"></label>
       <div class="mrow"><button id="pfNew" data-keep>＋ โปรไฟล์ใหม่</button><button id="pfDup" data-keep>ทำสำเนา</button><button id="pfDel" class="danger">ลบ</button></div>
+      <button id="pfCopy" hidden title="คัดลอกโปรไฟล์ที่เปิดอยู่ไปยังลูกค้าอื่นหรือพื้นที่ส่วนตัว (ต้องยืนยัน)">⇢ คัดลอกไปพื้นที่อื่น…</button>
       <div class="mnote">ตั้งชื่อแล้วกด 💾 บันทึก</div>
     </div></details>
-    <button id="pfSave" class="primary" title="บันทึก (Ctrl+S)">💾 บันทึก</button>
-    <span id="wsBox" class="fbbox" hidden><span class="sep" aria-hidden="true"></span><label class="pflabel" for="wsSel">พื้นที่</label><select id="wsSel" class="field" aria-label="พื้นที่ทำงาน" title="พื้นที่ทำงาน: ส่วนตัว หรือ ทีม"></select><button id="wsTeam" title="สร้างทีม / เพิ่มสมาชิกด้วยอีเมล">👥 ทีม</button></span>
+    <button id="pfSave" class="primary" data-ro title="บันทึก (Ctrl+S)">💾 บันทึก</button>
+    <span id="wsBox" class="fbbox" hidden><span class="sep" aria-hidden="true"></span><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select><button id="wsTeam" title="ลูกค้าและสิทธิ์: สร้างลูกค้า กำหนดอีเมลที่ดูได้ / แก้ไขได้">👥 ลูกค้า &amp; สิทธิ์</button></span>
     <button id="fbIn2" class="ghost" hidden title="เข้าสู่ระบบด้วยบัญชี Google เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง">🔑 เข้าสู่ระบบ Google</button>
     <span id="pfStatus" class="help pfstatus">กำลังโหลดโปรไฟล์…</span>
     <div class="pfwarn" id="pfWarn" hidden><span id="pfWarnText"></span><button id="pfWarnSave" class="primary">บันทึกก่อน</button><button id="pfWarnDiscard">ไม่บันทึก</button><button id="pfWarnCancel" class="ghost">ยกเลิก</button></div>
@@ -381,24 +397,24 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
   <section id="pane-rules" role="tabpanel" aria-labelledby="tab-rules" style="display:flex;flex-direction:column;gap:10px">
     <div class="bar">
       <div class="left">
-        <button id="addRule" class="primary">＋ เพิ่มกฎ</button><span class="help" id="ruleStat"></span><span class="help" data-cfstat="rules"></span>
+        <button id="addRule" class="primary" data-ro>＋ เพิ่มกฎ</button><span class="help" id="ruleStat"></span><span class="help" data-cfstat="rules"></span>
       </div>
-      <div class="right"><span class="colbtns"><button data-bulkdel="rules" hidden title="ลบทุกแถวที่ติ๊กเลือก">🗑 ลบที่เลือก</button><details class="menu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมอง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="rules" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="rules" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="rules" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="rules" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details><details class="menu"><summary title="เครื่องมือจัดการกฎ">🛠 เครื่องมือ <span class="car">▾</span></summary><div class="pop"><button id="recodeBtn" title="เปลี่ยนรหัสกฎเดิม (เช่น R-001) เป็นตัวย่อกฎหลัก + เลข เช่น SPL-001 และแก้ Rule ใน Flow ให้ตรงกัน">🔤 จัดรหัสตามกฎหลัก (SPL-001)</button></div></details></span></div>
+      <div class="right"><span class="colbtns"><button data-bulkdel="rules" hidden title="ลบทุกแถวที่ติ๊กเลือก">🗑 ลบที่เลือก</button><details class="menu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมอง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="rules" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="rules" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="rules" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="rules" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details><details class="menu" data-ro><summary title="เครื่องมือจัดการกฎ">🛠 เครื่องมือ <span class="car">▾</span></summary><div class="pop"><button id="recodeBtn" title="เปลี่ยนรหัสกฎเดิม (เช่น R-001) เป็นตัวย่อกฎหลัก + เลข เช่น SPL-001 และแก้ Rule ใน Flow ให้ตรงกัน">🔤 จัดรหัสตามกฎหลัก (SPL-001)</button></div></details></span></div>
     </div>
     <div class="tablebox"><table class="grid" id="rulesTable"></table></div>
   </section>
 
   <section id="pane-flow" role="tabpanel" aria-labelledby="tab-flow" hidden style="flex-direction:column;gap:12px">
     <div class="bar">
-      <div class="left"><div class="flows" id="flowChips"></div><button id="addFlow" class="primary">＋ เพิ่ม Flow</button></div>
+      <div class="left"><div class="flows" id="flowChips"></div><button id="addFlow" class="primary" data-ro>＋ เพิ่ม Flow</button></div>
       <div class="right"><button id="addScen" title="เลือก Flow หรือ Rule แล้วสร้าง Scenario: ใส่ขั้นตอนเอง / ให้ AI สร้าง / คำนวณแบ่ง CO">🧪 สร้าง Scenario / AI</button><span class="seg" role="group" aria-label="มุมมอง Flow"><button data-fview="table" aria-pressed="false" title="แสดงเฉพาะตารางขั้นตอน">▤ ตาราง</button><button data-fview="both" aria-pressed="true" title="แสดงตารางและแผนภาพ">▤+◇ ทั้งคู่</button><button data-fview="diagram" aria-pressed="false" title="แสดงเฉพาะแผนภาพ Flow">◇ แผนภาพ</button></span></div>
     </div>
     <div class="flowhead" id="flowHead"></div>
     <div class="split" id="flowSplit" data-view="both">
       <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
         <div class="bar">
-          <div class="left"><button id="addStep" class="primary">＋ เพิ่มขั้นตอน</button><span class="help" data-cfstat="steps"></span></div>
-          <div class="right"><span class="colbtns"><button data-bulkdel="steps" hidden title="ลบทุกแถวที่ติ๊กเลือก">🗑 ลบที่เลือก</button><details class="menu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมอง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="steps" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="steps" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="steps" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="steps" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details><details class="menu"><summary title="เครื่องมือจัดการขั้นตอน">🛠 เครื่องมือ <span class="car">▾</span></summary><div class="pop"><button id="renumber" title="เรียงรหัสใหม่ตามลำดับแถว และปรับช่อง Next Step ให้อัตโนมัติ">↻ เรียงรหัสตามลำดับ</button></div></details></span></div>
+          <div class="left"><button id="addStep" class="primary" data-ro>＋ เพิ่มขั้นตอน</button><span class="help" data-cfstat="steps"></span></div>
+          <div class="right"><span class="colbtns"><button data-bulkdel="steps" hidden title="ลบทุกแถวที่ติ๊กเลือก">🗑 ลบที่เลือก</button><details class="menu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมอง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="steps" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="steps" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="steps" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="steps" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details><details class="menu" data-ro><summary title="เครื่องมือจัดการขั้นตอน">🛠 เครื่องมือ <span class="car">▾</span></summary><div class="pop"><button id="renumber" title="เรียงรหัสใหม่ตามลำดับแถว และปรับช่อง Next Step ให้อัตโนมัติ">↻ เรียงรหัสตามลำดับ</button></div></details></span></div>
         </div>
         <div class="tablebox" style="max-height:48vh"><table class="grid" id="stepsTable"></table></div>
         <details class="tip"><summary>ⓘ วิธีใส่ Next Step</summary><p class="help"><b>Step ID</b> สร้างให้อัตโนมัติและไม่ซ้ำกัน · ช่อง <b>Next Step</b> ใส่ <code>F01-02</code> หรือเฉพาะเลข <code>02</code> · Decision ใส่ <code>ใช่:04; ไม่ใช่:07</code> · เว้นว่างสำหรับ End</p></details>
@@ -414,8 +430,8 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
         </div>
         <div class="dtools" role="toolbar" aria-label="เครื่องมือ Flow chart">
           <span class="grp"><button id="zOut" title="ซูมออก (Ctrl + เลื่อนลูกกลิ้ง)" aria-label="ซูมออก">−</button><span class="zpct" id="zPct">100%</span><button id="zIn" title="ซูมเข้า (Ctrl + เลื่อนลูกกลิ้ง)" aria-label="ซูมเข้า">＋</button><button id="zFit" title="ย่อให้พอดีความกว้าง">พอดีจอ</button><button id="z100" title="ขนาดจริง 100%">ขนาดจริง</button></span>
-          <span class="grp"><button id="edEdit" aria-pressed="false" title="จัดแนวเส้น ย้ายต้นทาง/ปลายทาง หรือลากเส้นใหม่ระหว่างกล่อง">✎ แก้ไข Flow</button><button id="edReset" title="คืนเส้นทั้งหมดของ Flow นี้เป็นแบบอัตโนมัติ">↺ รีเซ็ตเส้น</button><button id="edDel" title="ลบการเชื่อมต่อที่เลือก (Delete)" hidden>🗑 ลบเส้น</button><button id="edUndo" title="ย้อนการเปลี่ยนการเชื่อมต่อ (Ctrl+Z)" disabled>↶ ย้อนกลับ</button></span>
-          <details class="menu"><summary title="ส่งออก / นำเข้า Flow chart นี้">⇅ ไฟล์ Flow นี้ <span class="car">▾</span></summary><div class="pop"><button id="flowPdf" title="ส่งออกเฉพาะ Flow chart นี้เป็น PDF (ใช้เส้นที่จัดไว้)">⤓ Export PDF (Flow นี้)</button><button id="flowDrawio" title="ส่งออก Flow นี้เป็นไฟล์ draw.io (.drawio) แก้ไขต่อใน draw.io / diagrams.net ได้">⤓ Export Draw.io</button><label class="btn" title="นำเข้าไฟล์ draw.io ที่แก้ไขแล้วกลับเข้า Flow นี้ (กล่อง เส้น Lane Rule และตำแหน่ง)">⤒ Import Draw.io<input type="file" id="dioIn" accept=".drawio,.xml,.svg"></label></div></details>
+          <span class="grp" data-ro><button id="edEdit" aria-pressed="false" title="จัดแนวเส้น ย้ายต้นทาง/ปลายทาง หรือลากเส้นใหม่ระหว่างกล่อง">✎ แก้ไข Flow</button><button id="edReset" title="คืนเส้นทั้งหมดของ Flow นี้เป็นแบบอัตโนมัติ">↺ รีเซ็ตเส้น</button><button id="edDel" title="ลบการเชื่อมต่อที่เลือก (Delete)" hidden>🗑 ลบเส้น</button><button id="edUndo" title="ย้อนการเปลี่ยนการเชื่อมต่อ (Ctrl+Z)" disabled>↶ ย้อนกลับ</button></span>
+          <details class="menu"><summary title="ส่งออก / นำเข้า Flow chart นี้">⇅ ไฟล์ Flow นี้ <span class="car">▾</span></summary><div class="pop"><button id="flowPdf" title="ส่งออกเฉพาะ Flow chart นี้เป็น PDF (ใช้เส้นที่จัดไว้)">⤓ Export PDF (Flow นี้)</button><button id="flowDrawio" title="ส่งออก Flow นี้เป็นไฟล์ draw.io (.drawio) แก้ไขต่อใน draw.io / diagrams.net ได้">⤓ Export Draw.io</button><label class="btn" data-ro title="นำเข้าไฟล์ draw.io ที่แก้ไขแล้วกลับเข้า Flow นี้ (กล่อง เส้น Lane Rule และตำแหน่ง)">⤒ Import Draw.io<input type="file" id="dioIn" accept=".drawio,.xml,.svg"></label></div></details>
           <span class="hint" id="edHint"></span>
         </div>
         <div id="warnBox"></div>
@@ -525,7 +541,7 @@ function load(){
 let LOADED_SAMPLE=false;
 function sampleState(){ const keep=state; state=fromArrays(SAMPLE); recodeRules(); const out=state; state=keep; return out; }
 let saveT;
-function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem("rfb-state", JSON.stringify(state)); localStorage.setItem("rfb-state-at", JSON.stringify(Date.now())); }catch(e){} pfStatus(); pfAuto(); }, 300); }
+function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem("rfb-state", JSON.stringify(state)); localStorage.setItem("rfb-state-at", JSON.stringify(Date.now())); localStorage.setItem("rfb-state-ws", JSON.stringify(FB.ws)); }catch(e){} pfStatus(); pfAuto(); }, 300); }
 function toast(msg, ms=3200){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, ms); }
 
 /* ---------- Info ---------- */
@@ -724,6 +740,7 @@ function openSites(){
     <h4>Site ของลูกค้า</h4><div id="stBox">${stHTML()}</div><div><button class="ghost" data-add="sites">+ เพิ่ม Site</button></div>
     <h4>ผู้ใช้งาน และ Site ที่ทำงานได้</h4><div id="usBox">${usHTML()}</div><div><button class="ghost" data-add="users">+ เพิ่มผู้ใช้</button></div>
     <p class="help">เลือกชื่อผู้ใช้ที่ช่องตัวกรองด้านบน ระบบจะแสดงเฉพาะกฎและ Flow ของ Site ที่ผู้ใช้นั้นทำงานได้ (เป็นมุมมอง ไม่ใช่การล็อกสิทธิ์ เพราะหน้าเว็บนี้ไม่มีระบบ Login)</p>`;
+  if (isRO()) return modal({title:"Site &amp; ผู้ใช้งาน", body:`<div class="mdinfo" style="margin-bottom:10px">👁 ดูอย่างเดียว · แก้ไขไม่ได้</div><fieldset disabled style="border:0;padding:0;margin:0">${body}</fieldset>`, wide:true, actions:[{label:"ปิด", cls:"primary", onClick:()=>closeModal()}]});
   const md = modal({title:"Site &amp; ผู้ใช้งาน", body, wide:true, actions:[
     {label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},
     {label:"บันทึก", cls:"primary", onClick:()=>{
@@ -1847,42 +1864,63 @@ function dioParse(cells, flowSteps){
 }
 async function dioImport(file){
   const pages=await dioPages(await file.text());
-  const flows=flowList(); const fidOf=p=>flows.find(f=>f.id===p.id) || flows.find(f=>p.name && (p.name===f.id || p.name.startsWith(f.id+" ")));
-  const page=pages.find(p=>fidOf(p)?.id===curFlow) || pages.find(fidOf) || pages[0];
-  const fl=fidOf(page) || flows.find(f=>f.id===curFlow);
-  if (!fl) throw new Error("กรุณาเลือกหรือสร้าง Flow ก่อนนำเข้าไฟล์ draw.io");
-  const flowSteps=state.steps.filter(s=>flowOf(s)===fl.id);
-  const P=dioParse(dioCells(page.model), flowSteps);
-  if (!P.nodes.length) throw new Error("ไม่พบกล่องขั้นตอนในไฟล์ draw.io นี้");
-  // ids for new shapes, types from shapes
-  const used=allIds(); P.nodes.forEach(n=>{ if (n.id && !n.old && used.has(n.id)) n.id=""; n.isNew=!n.old; if (!n.id) n.id=nextStepId(fl.id, used); used.add(n.id); });
-  const inc=new Set(P.edges.map(e=>e.b.id)), outc=new Set(P.edges.map(e=>e.a.id));
-  P.nodes.forEach(n=>{ const ot=n.old && (TYPE_STYLE[n.old.type]?n.old.type:"Process");
-    n.type = ot && TYPE_STYLE[ot].shape===n.shape ? ot : n.shape==="stadium" ? (!inc.has(n.id) ? "Start" : !outc.has(n.id) ? "End" : "Process")
-      : Object.keys(TYPE_STYLE).find(t=>!TYPE_STYLE[t].same && TYPE_STYLE[t].shape===n.shape) || "Process"; });
-  // Next Step: keep the old order of branches (the first branch is the main line), new lines after, top to bottom
-  P.nodes.forEach(n=>{ const oldNext=n.old ? nextList(n.old) : []; const rank=e=>{ const i=oldNext.findIndex(o=>o.to===e.b.id); return i<0 ? 1e6+e.b.box.y*10+e.b.box.x/1000 : i; };
-    const outs=P.edges.filter(e=>e.a===n).sort((x,y)=>rank(x)-rank(y)); const seen=new Set();
-    n.next=outs.filter(e=>{ const k=e.b.id+"|"+e.label; if (seen.has(k)) return false; seen.add(k); return true; }).map(e=>e.label ? `${e.label}:${e.b.id}` : e.b.id).join("; "); });
-  const keep=new Set(P.nodes.map(n=>n.id)); const gone=flowSteps.filter(s=>!keep.has(String(s.id||"").trim()));
-  const F=["name","type","lane","system","rule","desc","next","note"];
-  const changed=P.nodes.filter(n=>n.old && F.some(k=>String(n.old[k]??"").trim()!==String(n[k]??"").trim()));
-  const added=P.nodes.filter(n=>n.isNew);
-  // layout, shifted so the drawing starts at the top-left corner
-  const xs=[], ys=[]; P.nodes.forEach(n=>{ xs.push(n.box.x); ys.push(n.box.y); if (n.noteBox){ xs.push(n.noteBox.x); ys.push(n.noteBox.y); } }); P.lanes.forEach(l=>{ xs.push(l.x); ys.push(l.y); }); P.edges.forEach(e=>e.pts.forEach(q=>{ xs.push(q.x); ys.push(q.y); }));
-  const pad=P.lanes.length ? 0 : 12, dx=pad-Math.min(...xs), dy=pad-Math.min(...ys)+(P.lanes.length?0:16), R=v=>Math.round(v*10)/10;
-  const DL={on:true, file:file.name, at:new Date().toISOString(), nodes:{}, lanes:P.lanes.map(l=>({name:l.name, x:R(l.x+dx), y:R(l.y+dy), w:R(l.w), h:R(l.h), head:l.head})), edges:{}};
-  P.nodes.forEach(n=>{ DL.nodes[n.id]={x:R(n.box.x+dx), y:R(n.box.y+dy), w:R(n.box.w), h:R(n.box.h)}; if (n.noteBox){ (DL.notes ||= {})[n.id]={x:R(n.noteBox.x+dx), y:R(n.noteBox.y+dy), w:R(n.noteBox.w), h:R(n.noteBox.h)}; } });
-  P.edges.forEach(e=>{ DL.edges[`${e.a.id}>${e.b.id}|${e.label}`]={pts:e.pts.map(q=>({x:R(q.x+dx), y:R(q.y+dy)})), ex:e.ex, ey:e.ey, nx:e.nx, ny:e.ny, dash:e.dash||undefined}; });
+  const flows=flowList(); if (!flows.length) throw new Error("กรุณาเลือกหรือสร้าง Flow ก่อนนำเข้าไฟล์ draw.io");
+  /* the code a page carries: its own id, or "F01" in a page name like "F01 Packing: …" */
+  const codeOf=p=>{ const c=flows.find(f=>f.id===p.id)?.id || (/^\s*([A-Za-z]+\d+)\b/.exec(p.name||"")||[])[1] || ""; return c; };
+  const titleOf=p=>String(p.name||"").replace(/^\s*[A-Za-z]+\d+\s*[:·\-–]?\s*/,"").trim();
+  // target = the flow open now (QA 2026-12-07); the page = the one for that flow, else the first page
+  let fl=flows.find(f=>f.id===curFlow) || flows[0];
+  let page=pages.find(p=>codeOf(p)===fl.id) || pages[0];
+  const plan=()=>{
+    const flowSteps=state.steps.filter(s=>flowOf(s)===fl.id), code=codeOf(page);
+    // a page coded F01 imported into F02: F01-07 in the file is matched to F02-07 here
+    const alias=new Map(); let src=flowSteps;
+    if (code && code!==fl.id) src=flowSteps.map(s=>{ const id=String(s.id||"").trim(); if (!id.startsWith(fl.id+"-")) return s; const a=code+id.slice(fl.id.length), px=new Proxy(s, {get:(t,k)=>k==="id"?a:t[k]}); alias.set(px, s); return px; });
+    const P=dioParse(dioCells(page.model), src);
+    if (!P.nodes.length) throw new Error("ไม่พบกล่องขั้นตอนในไฟล์ draw.io นี้");
+    P.nodes.forEach(n=>{ if (n.old && alias.has(n.old)){ n.old=alias.get(n.old); n.id=n.old.id; } });
+    // ids for new shapes, types from shapes
+    const used=allIds(); P.nodes.forEach(n=>{ if (n.id && !n.old && used.has(n.id)) n.id=""; if (n.id && !n.old && code && code!==fl.id && n.id.startsWith(code+"-")) n.id=""; n.isNew=!n.old; if (!n.id) n.id=nextStepId(fl.id, used); used.add(n.id); });
+    const inc=new Set(P.edges.map(e=>e.b.id)), outc=new Set(P.edges.map(e=>e.a.id));
+    P.nodes.forEach(n=>{ const ot=n.old && (TYPE_STYLE[n.old.type]?n.old.type:"Process");
+      n.type = ot && TYPE_STYLE[ot].shape===n.shape ? ot : n.shape==="stadium" ? (!inc.has(n.id) ? "Start" : !outc.has(n.id) ? "End" : "Process")
+        : Object.keys(TYPE_STYLE).find(t=>!TYPE_STYLE[t].same && TYPE_STYLE[t].shape===n.shape) || "Process"; });
+    // Next Step: keep the old order of branches (the first branch is the main line), new lines after, top to bottom
+    P.nodes.forEach(n=>{ const oldNext=n.old ? nextList(n.old) : []; const rank=e=>{ const i=oldNext.findIndex(o=>o.to===e.b.id); return i<0 ? 1e6+e.b.box.y*10+e.b.box.x/1000 : i; };
+      const outs=P.edges.filter(e=>e.a===n).sort((x,y)=>rank(x)-rank(y)); const seen=new Set();
+      n.next=outs.filter(e=>{ const k=e.b.id+"|"+e.label; if (seen.has(k)) return false; seen.add(k); return true; }).map(e=>e.label ? `${e.label}:${e.b.id}` : e.b.id).join("; "); });
+    const keep=new Set(P.nodes.map(n=>n.id)); const gone=flowSteps.filter(s=>!keep.has(String(s.id||"").trim()));
+    const changed=P.nodes.filter(n=>n.old && DIO_F.some(k=>String(n.old[k]??"").trim()!==String(n[k]??"").trim()));
+    const added=P.nodes.filter(n=>n.isNew);
+    // layout, shifted so the drawing starts at the top-left corner
+    const xs=[], ys=[]; P.nodes.forEach(n=>{ xs.push(n.box.x); ys.push(n.box.y); if (n.noteBox){ xs.push(n.noteBox.x); ys.push(n.noteBox.y); } }); P.lanes.forEach(l=>{ xs.push(l.x); ys.push(l.y); }); P.edges.forEach(e=>e.pts.forEach(q=>{ xs.push(q.x); ys.push(q.y); }));
+    const pad=P.lanes.length ? 0 : 12, dx=pad-Math.min(...xs), dy=pad-Math.min(...ys)+(P.lanes.length?0:16), R=v=>Math.round(v*10)/10;
+    const DL={on:true, file:file.name, at:new Date().toISOString(), nodes:{}, lanes:P.lanes.map(l=>({name:l.name, x:R(l.x+dx), y:R(l.y+dy), w:R(l.w), h:R(l.h), head:l.head})), edges:{}};
+    P.nodes.forEach(n=>{ DL.nodes[n.id]={x:R(n.box.x+dx), y:R(n.box.y+dy), w:R(n.box.w), h:R(n.box.h)}; if (n.noteBox){ (DL.notes ||= {})[n.id]={x:R(n.noteBox.x+dx), y:R(n.noteBox.y+dy), w:R(n.noteBox.w), h:R(n.noteBox.h)}; } });
+    P.edges.forEach(e=>{ DL.edges[`${e.a.id}>${e.b.id}|${e.label}`]={pts:e.pts.map(q=>({x:R(q.x+dx), y:R(q.y+dy)})), ex:e.ex, ey:e.ey, nx:e.nx, ny:e.ny, dash:e.dash||undefined}; });
+    return {P, flowSteps, gone, changed, added, DL, code};
+  };
+  let X=plan();
   const li=(arr,f)=>arr.length ? `<ul style="margin:4px 0 0;padding-left:20px;max-height:140px;overflow:auto">${arr.slice(0,40).map(x=>`<li>${f(x)}</li>`).join("")}${arr.length>40?`<li>และอีก ${arr.length-40} รายการ</li>`:""}</ul>` : "";
-  const body=`<p style="margin-top:0">ไฟล์ <b>${esc(file.name)}</b>${pages.length>1?` (หน้า "${esc(page.name)}" จาก ${pages.length} หน้า)`:""} → นำเข้าไปที่ <b>${esc(fl.id)} ${esc(fl.name)}</b></p>
+  const warnHTML=()=>{ const t=titleOf(page), w=[];
+    if (X.code && X.code!==fl.id){ const other=flows.find(f=>f.id===X.code); w.push(`หน้าในไฟล์เป็นรหัส <b>${esc(X.code)}</b>${t?` "${esc(t)}"`:""} แต่ปลายทางคือ <b>${esc(fl.id)} ${esc(fl.name)}</b>${other?` (ในระบบ ${esc(X.code)} คือ "${esc(other.name)}")`:""} · ระบบจับคู่ ${esc(X.code)}-xx กับ ${esc(fl.id)}-xx ให้`); }
+    else if (X.code && t && fl.name && !nmEq(t, fl.name) && !t.toLowerCase().includes(String(fl.name).toLowerCase()) && !String(fl.name).toLowerCase().includes(t.toLowerCase())) w.push(`รหัส <b>${esc(X.code)}</b> ตรงกัน แต่ชื่อต่างกัน · ในไฟล์: "${esc(t)}" · ในระบบ: "${esc(fl.name)}" (อาจเป็นคนละ Flow กรุณาตรวจปลายทาง)`);
+    if (X.gone.length && X.gone.length>=X.flowSteps.length/2 && X.flowSteps.length) w.push(`ขั้นตอนเดิมของ ${esc(fl.id)} จะถูกลบ ${X.gone.length} จาก ${X.flowSteps.length} ขั้นตอน`);
+    return w.length ? `<div class="mdwarn" style="margin-bottom:10px"><b>⚠ ตรวจปลายทางก่อนยืนยัน</b><ul style="margin:4px 0 0">${w.map(x=>`<li>${x}</li>`).join("")}</ul></div>` : ""; };
+  const draw=()=>{ const {P,changed,added,gone}=X, same=P.nodes.filter(n=>n.old).length-changed.length;
+    return impTarget()+warnHTML()+`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">ไฟล์ <b>${esc(file.name)}</b>
+      ${pages.length>1?`<label class="opt" style="color:inherit">หน้า <select class="field" id="dioPage" style="width:auto">${pages.map((p,i)=>`<option value="${i}"${p===page?" selected":""}>${esc(p.name||("หน้า "+(i+1)))}</option>`).join("")}</select></label>`:(page.name?`<span class="help">หน้า "${esc(page.name)}"</span>`:"")}
+      → <label class="opt" style="color:inherit">นำเข้าไปที่ Flow <select class="field" id="dioFlow" style="width:auto">${flows.map(f=>`<option value="${esc(f.id)}"${f.id===fl.id?" selected":""}>${esc(f.id)} ${esc(f.name)}${f.id===curFlow?" (เปิดอยู่)":""}</option>`).join("")}</select></label></div>
     <p><b>${P.nodes.length}</b> กล่อง · <b>${P.edges.length}</b> เส้น · <b>${P.lanes.length}</b> Lane</p>
-    <p>แก้ไข ${changed.length} ขั้นตอน${li(changed, n=>`${esc(n.id)} ${esc(n.name)} <span class="help">(${F.filter(k=>String(n.old[k]??"").trim()!==String(n[k]??"").trim()).join(", ")})</span>`)}</p>
+    <p>แก้ไข ${changed.length} ขั้นตอน <span class="help">(เดิม → ใหม่) · ไม่เปลี่ยน ${same} ขั้นตอน</span>${li(changed, n=>`${esc(n.id)} ${esc(n.name)}${impDiffHTML(impDiff(n.old, n, STEP_COLS.filter(c=>DIO_F.includes(c.k))))}`)}</p>
     <p>เพิ่มใหม่ ${added.length} ขั้นตอน${li(added, n=>`${esc(n.id)} ${esc(n.name)} <span class="help">(${esc(n.type)}${n.lane?" · "+esc(n.lane):""})</span>`)}</p>
     <p>ลบ ${gone.length} ขั้นตอน (ไม่มีในไฟล์ draw.io)${li(gone, s=>`${esc(s.id)} ${esc(s.name)}`)}</p>
     ${P.loose||P.skipped ? `<p class="help">ข้ามเส้นที่ไม่ได้ต่อกับกล่อง ${P.loose} เส้น และกล่องที่ไม่มีข้อความ ${P.skipped} กล่อง</p>`:""}
-    <label class="opt" style="color:inherit"><input type="checkbox" id="dioKeep" checked> ใช้ตำแหน่งกล่องและเส้นตามไฟล์ draw.io (Flow chart และ Export PDF จะออกมาตามที่จัดไว้)</label>`;
-  const md=modal({title:"นำเข้า Flow จาก draw.io", body, wide:true, actions:[{label:"ยกเลิก", onClick:closeModal}, {label:"นำเข้า", cls:"primary", onClick:()=>{
+    <label class="opt" style="color:inherit"><input type="checkbox" id="dioKeep"${keepL?" checked":""}> ใช้ตำแหน่งกล่องและเส้นตามไฟล์ draw.io (Flow chart และ Export PDF จะออกมาตามที่จัดไว้)</label>
+    <p class="help">ยังไม่มีอะไรถูกบันทึกจนกว่าจะกด ยืนยันนำเข้า</p>`; };
+  let keepL=true;
+  const md=modal({title:"นำเข้า Flow จาก draw.io", body:draw(), wide:true, actions:[{label:"ยกเลิก", onClick:closeModal}, {label:"✓ ยืนยันนำเข้า", cls:"primary", onClick:()=>{
+    const {P, flowSteps, gone, changed, added, DL}=X;
     const keepLayout=md.querySelector("#dioKeep").checked; closeModal(); pushUndo();
     const flowName=flowSteps[0]?.flowName || fl.name;
     P.nodes.forEach(n=>{ if (n.old) Object.assign(n.old, {name:n.name, type:n.type, lane:n.lane, system:n.system, rule:n.rule, desc:n.desc, next:n.next, note:n.note}); });
@@ -1891,10 +1929,18 @@ async function dioImport(file){
     added.sort((a,b)=>a.box.y-b.box.y || a.box.x-b.box.x).forEach(n=>{ state.steps.splice(at++, 0, {...blankRow(STEP_COLS), flow:fl.id, flowName, id:n.id, name:n.name, type:n.type, lane:n.lane, system:n.system, rule:n.rule, desc:n.desc, next:n.next, note:n.note}); });
     state.dlayout ||= {}; if (keepLayout) state.dlayout[fl.id]=DL; else delete state.dlayout[fl.id];
     if (state.routes) Object.keys(state.routes).forEach(k=>{ if (k.startsWith(fl.id+"|") && k.endsWith("|dio")) delete state.routes[k]; });
-    curFlow=fl.id; save(); renderFlowAll();
-    toast(`นำเข้าจาก draw.io แล้ว · แก้ไข ${changed.length} · เพิ่ม ${added.length} · ลบ ${gone.length} ขั้นตอน${keepLayout?" · ใช้ตำแหน่งตาม draw.io":""} (กด ↶ ย้อนกลับได้)`, 6000);
+    curFlow=fl.id; impCommit(); renderFlowAll();
+    toast(`นำเข้าจาก draw.io เข้า ${fl.id} แล้ว · แก้ไข ${changed.length} · เพิ่ม ${added.length} · ลบ ${gone.length} ขั้นตอน${keepLayout?" · ใช้ตำแหน่งตาม draw.io":""} (กด ↶ ย้อนกลับได้)`, 6000);
   }}]});
+  md.addEventListener("change", e=>{
+    if (e.target.id==="dioKeep"){ keepL=e.target.checked; return; }
+    if (e.target.id!=="dioFlow" && e.target.id!=="dioPage") return;
+    const f0=fl, p0=page;
+    if (e.target.id==="dioFlow") fl=flows.find(f=>f.id===e.target.value)||fl; else page=pages[+e.target.value]||page;
+    try{ X=plan(); }catch(err){ fl=f0; page=p0; toast(err?.message||String(err), 5000); }
+    md.querySelector(".mdbody").innerHTML=draw(); });
 }
+const DIO_F=["name","type","lane","system","rule","desc","next","note"];
 $("#dioIn").addEventListener("change", async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
   try{ await dioImport(f); }catch(err){ console.error(err); toast("นำเข้า draw.io ไม่สำเร็จ: "+(err?.message||err), 6000); } });
 $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลังสร้าง PDF…", async () => {
@@ -2038,6 +2084,49 @@ function nextFlowId(used){ let n=0; used.forEach(x=>{ const m=/^F(\d+)$/.exec(x)
 function normalizeRuleIds(){ const used=new Set(); const fix=[]; state.rules.forEach(r=>{ const id=String(r.id||"").trim(); if(id && !used.has(id)){ r.id=id; used.add(id); } else fix.push(r); }); fix.forEach(r=>{ r.id=nextRuleId(used, r.main); used.add(r.id); }); }
 function migrateRules(){ state.rules.forEach(r=>{ if (r.shipto!=null){ const v=String(r.shipto).trim(); if (v && v.toUpperCase()!=="ALL" && !String(r.cond||"").includes(v)) r.cond = `Ship-to = ${v}` + (r.cond ? "; "+r.cond : ""); delete r.shipto; } if (r.name==null) r.name=""; if (r.implDetail==null) r.implDetail=""; }); }
 const nmEq=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
+/* Import preview (decided 2026-12-07): every import shows what will be added / updated (old → new) / unchanged, and the target
+   client + profile; nothing is written until Confirm, then the merge is applied and saved */
+const impCut = v => { const t=String(v??"").replace(/\s+/g," ").trim(); return t.length>80 ? t.slice(0,80)+"…" : t; };
+const impDiff = (a, b, cols) => cols.filter(c=>String(a?.[c.k]??"").trim()!==String(b?.[c.k]??"").trim()).map(c=>({lbl:c.en||c.th||c.k, o:a?.[c.k], n:b?.[c.k]}));
+const impDiffHTML = d => d.map(x=>`<span class="dchg"><b>${esc(x.lbl)}</b>: <s>${esc(impCut(x.o))||"(ว่าง)"}</s> → ${esc(impCut(x.n))||"(ว่าง)"}</span>`).join("");
+function impTarget(){
+  const wi = PF.mode==="cloud" && !window.claude?.use ? fbWsInfo() : {kind:"me", name:""};
+  const where = PF.mode!=="cloud" ? "เบราว์เซอร์นี้ (ยังไม่ได้เข้าสู่ระบบ)" : window.claude?.use ? "บัญชี claude.ai" : wi.kind==="client" ? `ลูกค้า ${wi.name}` : wi.kind==="legacy" ? "ข้อมูลทีมเดิม (ยังไม่ระบุลูกค้า)" : "พื้นที่ส่วนตัว";
+  const nm = $("#pfName").value.trim() || state.info.client || "ไม่มีชื่อ";
+  const pf = PF.cur ? `โปรไฟล์ "${PF.list.find(p=>p.id===PF.cur)?.name||nm}"` : `โปรไฟล์ใหม่ "${nm}" (ยังไม่เคยบันทึก ระบบจะบันทึกเป็นโปรไฟล์ใหม่)`;
+  return `<div class="mdinfo imptgt">นำเข้าไปที่ <b>${esc(where)}</b> · <b>${esc(pf)}</b></div>`;
+}
+/* run the merge on a copy of the data, then compare item by item */
+function impSimulate(P, info, SI, US){ const keep=state; let after;
+  try{ state=JSON.parse(JSON.stringify(keep)); applyImport(structuredClone(P), info); mergeSites(structuredClone(SI||null), structuredClone(US||null)); after=state; } finally { state=keep; }
+  return after; }
+function impCompare(before, after, key, cols){
+  const k = x => String(key(x)??"").trim().toLowerCase(), B=new Map(before.map(x=>[k(x),x])), A=new Set(after.map(k));
+  const out={add:[], upd:[], same:0, del:before.filter(x=>!A.has(k(x)))};
+  after.forEach(x=>{ const o=B.get(k(x)); if (!o) out.add.push(x); else { const d=impDiff(o, x, cols); d.length ? out.upd.push({x, d}) : out.same++; } });
+  return out; }
+function impSecHTML(title, r, label, unit, delNote){
+  const n=r.add.length+r.upd.length+r.del.length, more=(a,m)=>a.length>m?`<li class="help">และอีก ${a.length-m} รายการ</li>`:"";
+  return `<details class="impsec"${n && n<=40?" open":""}><summary>${esc(title)} <span class="op c">เพิ่ม ${r.add.length}</span><span class="op u">อัปเดต ${r.upd.length}</span>${r.del.length?`<span class="op d">${esc(delNote?"ถูกแทนที่":"ลบ")} ${r.del.length}</span>`:""}<span class="help">ไม่เปลี่ยน ${r.same} ${esc(unit)}</span></summary>
+    ${r.add.length?`<b class="help">เพิ่มใหม่</b><ul>${r.add.slice(0,60).map(x=>`<li>${label(x)}</li>`).join("")}${more(r.add,60)}</ul>`:""}
+    ${r.upd.length?`<b class="help">อัปเดต (เดิม → ใหม่)</b><ul>${r.upd.slice(0,60).map(u=>`<li>${label(u.x)}${impDiffHTML(u.d)}</li>`).join("")}${more(r.upd,60)}</ul>`:""}
+    ${r.del.length?`<b class="help">${esc(delNote||"ลบ")}</b><ul>${r.del.slice(0,60).map(x=>`<li>${label(x)}</li>`).join("")}${more(r.del,60)}</ul>`:""}
+    ${!n?`<p class="help" style="margin:4px 0">ไม่มีการเปลี่ยนแปลง</p>`:""}</details>`; }
+function impDetailHTML(P, info, SI, US){
+  const after=impSimulate(P, info, SI, US), lb=(a,b)=>x=>`<span class="mono">${esc(x[a]||"")}</span> ${esc(x[b]||"")}`;
+  let h="";
+  if (P.rules.length) h+=impSecHTML("กฎทางธุรกิจ (Rules)", impCompare(state.rules, after.rules, r=>r.id, RULE_COLS.filter(c=>c.k!=="id")), lb("id","name"), "กฎ");
+  if (P.flows.length){ const fids=new Set(P.flows.map(f=>f.id)), inF=s=>fids.has(flowOf(s));
+    /* an empty Main Function equals the value inferred from the flow's rules (Export writes the inferred value) */
+    const eff=st=>{ const keep=state; let m; try{ state=st; m=new Map(flowList().map(f=>[f.id, f.main||""])); } finally { state=keep; } return s=>({...s, main:mainKey(String(s.main||"").trim()||m.get(flowOf(s))||"")}); };
+    const eB=eff(state), eA=eff(after);
+    h+=impSecHTML("ขั้นตอนงาน (Steps)", impCompare(state.steps.filter(inF).map(eB), after.steps.filter(inF).map(eA), s=>s.id, STEP_COLS.filter(c=>c.k!=="id")), s=>`<span class="mono">${esc(s.id)}</span> ${esc(s.name||"")} <span class="help">${esc(flowOf(s))}</span>`, "ขั้นตอน", "ขั้นตอนเดิมของ Flow นี้ที่ไม่อยู่ในไฟล์ (Flow ในไฟล์แทนที่ทั้ง Flow)"); }
+  if (SI?.rows?.some(r=>r.code)) h+=impSecHTML("Site", impCompare(state.sites||[], after.sites||[], x=>x.code, SITE_COLS), lb("code","name"), "Site");
+  if (US?.rows?.some(r=>r.name)) h+=impSecHTML("ผู้ใช้งาน (Users)", impCompare(state.users||[], after.users||[], x=>x.name, USER_COLS), x=>esc(x.name||""), "คน");
+  if (info){ const d=impDiff(state.info, after.info, INFO_FIELDS); h+=`<details class="impsec"><summary>ข้อมูลเอกสาร (หน้าปก) <span class="op u">เปลี่ยน ${d.length} ช่อง</span></summary>${d.length?impDiffHTML(d):`<p class="help" style="margin:4px 0">ไม่มีการเปลี่ยนแปลง</p>`}</details>`; }
+  return `<h4 style="margin:12px 0 0">ตัวอย่างการเปลี่ยนแปลง</h4>${h}`; }
+/* after Confirm: keep the merge in this browser and save it to the current profile (a new profile if none is open) */
+function impCommit(){ save(); if (PF.ready && PF.role!=="viewer") pfSave(!PF.cur, true); }
 function planImport(R, Sx, mode="add"){
   const P = {rules:[], flows:[], createRules:false, createSteps:false, nameMap:new Map(), remap:new Map(), conflicts:[]};
   if (R){
@@ -2151,6 +2240,7 @@ $("#fileIn").addEventListener("change", async e => {
       if (P.conflicts.length && !idHitsSame){ mode="add"; P=planImport(R, Sx, mode); } }
     const infoHas = INFO_FIELDS.some(x=>String(state.info?.[x.k]||"").trim() && x.k!=="date");
     let infoOver = !infoHas;
+    const infoArg = () => info && (infoOver ? info : Object.fromEntries(Object.entries(info).filter(([k])=>!String(state.info?.[k]||"").trim())));
     const draw = () => {
     const rc = P.rules.filter(x=>x.op==="create"), ru = P.rules.filter(x=>x.op==="update");
     const range = a => a.length ? ` (${esc(a[0].id)}${a.length>1?" – "+esc(a[a.length-1].id):""})` : "";
@@ -2165,14 +2255,14 @@ $("#fileIn").addEventListener("change", async e => {
     const cbox = cf.length ? `<div class="mdwarn" style="margin-bottom:10px"><b>⚠ รหัสตรงกับของเดิม แต่ชื่อต่างกัน ${cf.length} รายการ</b> (อาจเป็นการแก้ชื่อ หรือเป็นคนละเรื่องที่บังเอิญใช้รหัสเดียวกัน)<ul style="margin:6px 0">${cf.slice(0,8).map(c=>`<li><span class="mono">${esc(c.id)}</span> ในระบบ: ${esc(c.oldName)} · ในไฟล์: ${esc(c.newName)}</li>`).join("")}${cf.length>8?`<li>… อีก ${cf.length-8} รายการ</li>`:""}</ul>
       <label style="display:block"><input type="radio" name="impMode" value="over"${mode==="over"?" checked":""}> <b>อัปเดตของเดิมตามรหัส</b> ใช้ข้อมูลในไฟล์แทนของเดิมที่รหัสตรงกัน</label>
       <label style="display:block"><input type="radio" name="impMode" value="add"${mode==="add"?" checked":""}> เพิ่มเป็นรายการใหม่ ออกรหัสใหม่ให้ ของเดิมอยู่ครบ (เลือกเมื่อเป็นคนละเรื่อง เช่น ไฟล์ Packing ที่ใช้ F01 / R-001 ซ้ำกับ Split Order)</label></div>` : "";
-    return `<div class="mdinfo" style="margin-bottom:10px">นำเข้าแบบ<b>เพิ่ม / อัปเดต</b>: รหัสที่มีอยู่แล้ว = อัปเดตของเดิม · รหัสใหม่ / ไม่มีรหัส = เพิ่มใหม่ · Flow และกฎที่ไม่อยู่ในไฟล์จะ<b>ไม่ถูกลบหรือเปลี่ยน</b> (ไฟล์มีเพียง 1 Flow ก็ได้)</div>` + cbox + body; };
+    return impTarget() + `<div class="mdinfo" style="margin-bottom:10px">นำเข้าแบบ<b>เพิ่ม / อัปเดต</b>: รหัสที่มีอยู่แล้ว = อัปเดตของเดิม · รหัสใหม่ / ไม่มีรหัส = เพิ่มใหม่ · Flow และกฎที่ไม่อยู่ในไฟล์จะ<b>ไม่ถูกลบหรือเปลี่ยน</b> (ไฟล์มีเพียง 1 Flow ก็ได้) · ยังไม่มีอะไรถูกบันทึกจนกว่าจะกด <b>ยืนยันนำเข้า</b></div>` + cbox + body + impDetailHTML(P, infoArg(), SI, US); };
     const createOnly = (R && P.createRules) || (Sx && P.createSteps);
     const md = modal({title:`นำเข้า ${esc(f.name)}`, body:draw(), wide:true, actions:[
       {label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},
-      {label: createOnly ? "ยอมรับและนำเข้า" : "นำเข้า", cls:"primary", onClick:()=>{ applyImport(P, info && (infoOver ? info : Object.fromEntries(Object.entries(info).filter(([k])=>!String(state.info?.[k]||"").trim())))); mergeSites(SI, US); closeModal(); renderSiteSel(); curFlow = P.flows[0]?.id ?? curFlow; save(); renderAll();
+      {label: createOnly ? "✓ ยอมรับและยืนยันนำเข้า" : "✓ ยืนยันนำเข้า", cls:"primary", onClick:()=>{ applyImport(P, infoArg()); mergeSites(SI, US); closeModal(); renderSiteSel(); curFlow = P.flows[0]?.id ?? curFlow; impCommit(); renderAll();
         const rc=P.rules.filter(x=>x.op==="create"), ru=P.rules.filter(x=>x.op==="update"); toast(`นำเข้าแล้ว: กฎสร้างใหม่ ${rc.length} อัปเดต ${ru.length} · Flow สร้างใหม่ ${P.flows.filter(f=>f.op==="create").length} อัปเดต ${P.flows.filter(f=>f.op==="update").length}`, 5000); }}
     ]});
-    md.addEventListener("change", ev=>{ if (ev.target.id==="impInfo"){ infoOver=ev.target.checked; return; } if (ev.target.name==="impMode"){ mode=ev.target.value; P=planImport(R, Sx, mode); md.querySelector(".mdbody").innerHTML=draw(); } });
+    md.addEventListener("change", ev=>{ if (ev.target.id==="impInfo"){ infoOver=ev.target.checked; md.querySelector(".mdbody").innerHTML=draw(); return; } if (ev.target.name==="impMode"){ mode=ev.target.value; P=planImport(R, Sx, mode); md.querySelector(".mdbody").innerHTML=draw(); } });
   } catch(err){ console.error(err); toast("อ่านไฟล์ไม่สำเร็จ: "+(err?.message||err), 5000); }
 });
 /* Export Template: blank create-file in English or Thai */
@@ -2339,54 +2429,244 @@ function fbCol(fs, path){ // same shape as the Claude db collection; profile dat
   return {get:async()=>{ const q=await col.get(); return {docs:q.docs.map(d=>({id:d.id, exists:d.exists, data:()=>out(d.data())}))}; },
     doc:id=>{ const r=col.doc(id); return {get:async()=>{ const d=await r.get(); return {exists:d.exists, data:()=>out(d.data())}; }, set:v=>r.set(inn(v)), delete:()=>r.delete()}; }};
 }
-/* Team workspaces: teams/{ownerUid} = {owner, ownerEmail, name, members:[{email, role}], memberEmails, editorEmails}; data in teams/{ownerUid}/rfb */
-const FB = {fs:null, user:null, teams:[], ws:"me"};
+/* Per-client access with invitations (decided 2026-12-07). Firestore layout:
+   users/{uid}/rfb                                   personal space (only you)
+   teams/{ownerUid}                                  admin (owner) doc; old team members[] kept only to invite them into clients
+   teams/{ownerUid}/rfb                              OLD team profiles without a client: owner only, until moved to a client
+   teams/{ownerUid}/clients/{cid}                    client {owner, ownerEmail, name}: OWNER ONLY (no e-mail lists, so nobody else sees them)
+   teams/{ownerUid}/clients/{cid}/members/{email}    one doc per invited e-mail {email, role, status, clientName, owner, ownerEmail}
+                                                     readable only by the owner and by that e-mail; status pending → accepted / declined
+   teams/{ownerUid}/clients/{cid}/rfb                profiles: read = accepted member, write = accepted editor or owner (Firestore Rules)
+   Workspace keys: "me" | "legacy" | "c:<ownerUid>/<cid>" */
+const FB = {fs:null, user:null, clients:[], invites:[], legacy:false, oldTeam:null, ws:"me", cgErr:null};
 const myMail = () => String(FB.user?.email||"").toLowerCase();
-async function fbTeams(){
-  const fs=FB.fs, u=FB.user, out=[];
-  try{ const own=await fs.collection("teams").doc(u.uid).get(); if (own.exists) out.push({id:u.uid, ...own.data()}); }catch(e){ console.warn(e); }
-  try{ const q=await fs.collection("teams").where("memberEmails","array-contains",myMail()).get(); q.docs.forEach(d=>{ if (!out.some(t=>t.id===d.id)) out.push({id:d.id, ...d.data()}); }); }catch(e){ console.warn(e); }
-  FB.teams=out;
+const RL = {owner:"ผู้ดูแล", editor:"แก้ไขได้", viewer:"ดูอย่างเดียว"};
+const ST = {pending:"รอตอบรับ", accepted:"ยอมรับแล้ว", declined:"ปฏิเสธ"};
+const cKey = c => `c:${c.owner}/${c.cid}`;
+const cPath = c => `teams/${c.owner}/clients/${c.cid}`;
+const memCol = c => FB.fs.collection(cPath(c)+"/members");
+/* clients made by the first build (e-mail arrays on the client doc): turn each e-mail into an invitation, strip the arrays */
+async function fbMigrateClient(c){
+  const list=(c.members||[]).filter(m=>m?.email).map(m=>({email:String(m.email).toLowerCase(), role:m.role==="editor"?"editor":"viewer"}));
+  for (const m of list){ const r=memCol(c).doc(m.email); const d=await r.get(); if (!d.exists) await r.set({email:m.email, role:m.role, status:"pending", clientName:c.name||"", owner:c.owner, ownerEmail:myMail(), invitedAt:new Date().toISOString()}); }
+  await FB.fs.collection("teams").doc(c.owner).collection("clients").doc(c.cid).set({owner:c.owner, ownerEmail:myMail(), name:c.name||c.cid, updatedAt:new Date().toISOString()});
 }
-function fbRole(t){ if (!t) return "me"; if (t.owner===FB.user?.uid) return "owner"; return (t.editorEmails||[]).includes(myMail()) ? "editor" : "viewer"; }
+async function fbClients(){
+  const fs=FB.fs, u=FB.user, out=[], inv=[];
+  try{ const q=await fs.collection("teams").doc(u.uid).collection("clients").get();
+    for (const d of q.docs){ const c={...d.data(), owner:u.uid, cid:d.id};
+      if (Array.isArray(c.memberEmails) || Array.isArray(c.members)){ try{ await fbMigrateClient(c); }catch(e){ console.warn(e); } }
+      try{ const m=await memCol(c).get(); c.mem=m.docs.map(x=>({email:x.id, ...x.data()})); }catch(e){ console.warn(e); c.mem=[]; }
+      out.push({owner:u.uid, cid:d.id, name:c.name||d.id, ownerEmail:c.ownerEmail||myMail(), mem:c.mem}); } }
+  catch(e){ console.warn(e); }
+  FB.cgErr=null;   // my own invitations: the query is constrained to my e-mail so the rules can check it
+  try{ const q=await fs.collectionGroup("members").where("email","==",myMail()).get();
+    q.docs.forEach(d=>{ const m=d.data()||{};
+      /* trust only real invitations: path must be exactly teams/{owner}/clients/{cid}/members/{my e-mail}; owner and cid come from
+         the path, never from fields (QA 2026-12-07: forged "members" docs elsewhere must be ignored) */
+      const seg=String(d.ref?.path||"").split("/"); if (seg.length!==6 || seg[0]!=="teams" || seg[2]!=="clients" || seg[4]!=="members" || seg[5]!==myMail()) return;
+      const owner=seg[1], cid=seg[3]; if (owner===u.uid || m.email!==myMail() || (m.owner && m.owner!==owner)) return;
+      const c={owner, cid, name:m.clientName||cid, ownerEmail:m.ownerEmail||"", myRole:m.role==="editor"?"editor":"viewer", status:m.status||"pending"};
+      if (c.status==="accepted"){ if (!out.some(x=>x.owner===owner && x.cid===cid)) out.push(c); } else if (c.status==="pending") inv.push(c); }); }
+  catch(e){ console.warn(e); FB.cgErr=e; }
+  try{ const t=await fs.collection("teams").doc(u.uid).get(); FB.oldTeam=t.exists ? t.data() : null; }catch(e){ FB.oldTeam=null; }
+  try{ const q=await fs.collection("teams").doc(u.uid).collection("rfb").get(); FB.legacy=q.docs.some(d=>d.data()?.kind==="rfb-profile"); }catch(e){ FB.legacy=false; }
+  out.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"th"));
+  FB.clients=out; FB.invites=inv;
+  const b=$("#wsTeam"); if (b) b.textContent = "👥 ลูกค้า & สิทธิ์" + (inv.length ? ` · คำเชิญ ${inv.length}` : "");
+}
+function fbRole(c){ if (!c) return "me"; if (c.owner===FB.user?.uid) return "owner"; return c.myRole==="editor" ? "editor" : "viewer"; }
+/* answer an invitation: only status + respondedAt change (the rules allow nothing else for the invitee) */
+async function fbAnswer(c, ok){
+  const r=memCol(c).doc(myMail()); const d=await r.get(); if (!d.exists) throw new Error("คำเชิญนี้ถูกยกเลิกแล้ว");
+  await withTimeout(r.set({...d.data(), status:ok?"accepted":"declined", respondedAt:new Date().toISOString()}), 15000);
+}
+let invShown="";
+function inviteModal(force){
+  const L=FB.invites; if (!L.length) return; const sig=L.map(cKey).join(","); if (!force && (invShown===sig || $("#mdBack"))) return; invShown=sig;
+  const rows=()=>FB.invites.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${RL[c.myRole]}</td><td>${esc(c.ownerEmail)}</td><td class="cmact"><button class="primary" data-inv="1" data-k="${esc(cKey(c))}">ยอมรับ</button><button class="ghost" data-inv="0" data-k="${esc(cKey(c))}">ปฏิเสธ</button></td></tr>`).join("") || `<tr><td colspan="4" class="help">ไม่มีคำเชิญค้างแล้ว</td></tr>`;
+  const md=modal({title:"คำเชิญเข้าใช้ข้อมูลลูกค้า", wide:true, body:`<p class="help" style="margin-top:0">ผู้ดูแลเชิญอีเมล <b>${esc(myMail())}</b> ให้เข้าถึงข้อมูลของลูกค้าต่อไปนี้ · จะเห็นข้อมูลก็ต่อเมื่อกดยอมรับ</p>
+    <table class="tm"><thead><tr><th>ลูกค้า</th><th>สิทธิ์</th><th>เชิญโดย</th><th></th></tr></thead><tbody id="invRows">${rows()}</tbody></table>`, actions:[{label:"ไว้ทีหลัง", onClick:closeModal}]});
+  md.addEventListener("click", async e=>{ const b=e.target.closest("[data-inv]"); if (!b) return; const c=FB.invites.find(x=>cKey(x)===b.dataset.k); if (!c) return;
+    b.disabled=true; const ok=b.dataset.inv==="1";
+    try{ await fbAnswer(c, ok); await fbClients(); fbUseWs(FB.ws); md.querySelector("#invRows").innerHTML=rows(); toast(ok?`ยอมรับแล้ว · เลือก "${c.name}" ที่ช่อง ลูกค้า เพื่อเปิดข้อมูล`:`ปฏิเสธคำเชิญของ "${c.name}" แล้ว`, 5000); }
+    catch(err){ console.error(err); b.disabled=false; toast("ตอบคำเชิญไม่สำเร็จ ("+(err?.code||err?.message||err)+")", 6000); } });
+}
+function fbWsInfo(ws=FB.ws){
+  if (ws==="legacy") return {kind:"legacy", name:"ข้อมูลทีมเดิม (ยังไม่ระบุลูกค้า)"};
+  const c=FB.clients.find(x=>cKey(x)===ws); return c ? {kind:"client", name:c.name||c.cid, c} : {kind:"me", name:""};
+}
 function fbUseWs(ws){
-  const t = ws!=="me" ? FB.teams.find(x=>x.id===ws) : null; if (!t) ws="me";
-  FB.ws=ws; PF.role=fbRole(t); PF.col = fbCol(FB.fs, t ? `teams/${t.id}/rfb` : `users/${FB.user.uid}/rfb`); lsSet("rfb-ws", ws);
-  const RL={owner:"เจ้าของ", editor:"แก้ไขได้", viewer:"ดูอย่างเดียว"};
-  $("#wsBox").hidden=false;
-  $("#wsSel").innerHTML = `<option value="me">ส่วนตัว (เห็นคนเดียว)</option>` + FB.teams.map(x=>`<option value="${esc(x.id)}">ทีม: ${esc(x.name||x.ownerEmail)} · ${RL[fbRole(x)]}</option>`).join("");
-  $("#wsSel").value=ws;
+  let info=fbWsInfo(ws); if (info.kind==="legacy" && !FB.legacy) info={kind:"me"}; if (info.kind==="me") ws="me";
+  FB.ws=ws; PF.role = info.kind==="client" ? fbRole(info.c) : info.kind==="legacy" ? "owner" : "me";
+  PF.col = fbCol(FB.fs, info.kind==="client" ? cPath(info.c)+"/rfb" : info.kind==="legacy" ? `teams/${FB.user.uid}/rfb` : `users/${FB.user.uid}/rfb`); lsSet("rfb-ws", ws);
+  $("#wsBox").hidden=false; $("#pfCopy").hidden=false;
+  $("#wsSel").innerHTML = `<option value="me">ส่วนตัว (เห็นคนเดียว)</option>`
+    + (FB.clients.length ? `<optgroup label="ลูกค้าที่คุณมีสิทธิ์">${FB.clients.map(c=>`<option value="${esc(cKey(c))}">${esc(c.name||c.cid)} · ${RL[fbRole(c)]}</option>`).join("")}</optgroup>` : "")
+    + (FB.legacy ? `<option value="legacy">ข้อมูลทีมเดิม · ยังไม่ระบุลูกค้า (เห็นเฉพาะคุณ)</option>` : "");
+  $("#wsSel").value=ws; roApply();
 }
-$("#wsSel")?.addEventListener("change", e=>{ const v=e.target.value; pfGuard(async ()=>{ fbUseWs(v); PF.cur=null; PF.cloudAt=""; PF.savedJSON=null; PF.conflict=false; lsSet("rfb-profile", null); await pfRefresh(true);
-  toast(v==="me" ? "เปลี่ยนเป็นพื้นที่ส่วนตัวแล้ว" : `เปลี่ยนเป็นพื้นที่ทีมแล้ว${PF.role==="viewer"?" (ดูอย่างเดียว)":""}${PF.list.length?"":" · ยังไม่มีโปรไฟล์ในทีม กดบันทึกเพื่อคัดลอกข้อมูลที่เปิดอยู่เข้าทีม"}`, 5000); }, "เปลี่ยนพื้นที่ทำงาน");
+/* switching workspace: pending saves are cancelled and the screen always shows the NEW workspace (its last / newest
+   profile, or an empty page) so data never travels to another client by Ctrl+S, import or auto-save (QA 2026-12-07) */
+async function wsSwitch(v){
+  clearTimeout(pfAutoT); clearTimeout(saveT);
+  fbUseWs(v); PF.cur=null; PF.cloudAt=""; PF.savedJSON=null; PF.conflict=false; lsSet("rfb-profile", null);
+  await pfRefresh(true);
+  if (!PF.cur) pfApply(PF.list[0]||null);
+}
+$("#wsSel")?.addEventListener("change", e=>{ const v=e.target.value; pfGuard(async ()=>{ await wsSwitch(v);
+  const wi=fbWsInfo(); toast(wi.kind==="me" ? "เปลี่ยนเป็นพื้นที่ส่วนตัวแล้ว" : wi.kind==="legacy" ? "เปิดข้อมูลทีมเดิมแล้ว (เห็นเฉพาะคุณ) · ย้ายเข้าลูกค้าได้ที่ 👥 ลูกค้า & สิทธิ์"
+    : `เปลี่ยนเป็นลูกค้า ${wi.name} แล้ว · สิทธิ์ของคุณ: ${RL[PF.role]}${PF.role!=="viewer" && !PF.list.length?" · ยังไม่มีโปรไฟล์ เริ่มกรอกหรือนำเข้าไฟล์ แล้วกดบันทึก":""}`, 5000); }, "เปลี่ยนลูกค้า");
   $("#wsSel").value=FB.ws; });
-function teamModal(){
-  const u=FB.user; if (!u) return; const own=FB.teams.find(t=>t.id===u.uid);
-  const cur=FB.teams.find(t=>t.id===FB.ws);
-  if (cur && cur.id!==u.uid){ // member: read-only view of the team
-    modal({title:`ทีม: ${esc(cur.name||"")}`, body:`<p style="margin-top:0">เจ้าของ: <b>${esc(cur.ownerEmail||"")}</b> · สิทธิ์ของคุณ: <b>${fbRole(cur)==="editor"?"แก้ไขได้":"ดูอย่างเดียว"}</b></p><ul>${(cur.members||[]).map(m=>`<li>${esc(m.email)} · ${m.role==="editor"?"แก้ไขได้":"ดูอย่างเดียว"}</li>`).join("")}</ul><p class="help">เฉพาะเจ้าของทีมเพิ่มหรือลบสมาชิกได้</p>`, actions:[{label:"ปิด", cls:"primary", onClick:closeModal}]}); return; }
-  const mem=(own?.members||[]).map(m=>({...m}));
-  const rows=()=>mem.map((m,i)=>`<tr><td>${esc(m.email)}</td><td><select data-tr="${i}" class="field"><option value="editor"${m.role==="editor"?" selected":""}>แก้ไขได้</option><option value="viewer"${m.role!=="editor"?" selected":""}>ดูอย่างเดียว</option></select></td><td><button class="ghost danger" data-tx="${i}" aria-label="ลบสมาชิก">✕</button></td></tr>`).join("") || `<tr><td colspan="3" class="help">ยังไม่มีสมาชิก</td></tr>`;
-  const md=modal({title:own?"จัดการทีม":"สร้างทีม", wide:true, body:`<label class="opt" style="color:inherit">ชื่อทีม <input class="field" id="tmName" value="${esc(own?.name||"")}" placeholder="เช่น ทีม Implementation"></label>
-    <p class="help">สมาชิกต้องเข้าสู่ระบบด้วยบัญชี Google ของอีเมลนี้ · <b>แก้ไขได้</b> = เพิ่ม/แก้/ลบข้อมูลของทีม · <b>ดูอย่างเดียว</b> = เปิดดูและ Export ได้ แต่บันทึกไม่ได้</p>
-    <table class="tm"><thead><tr><th>อีเมล</th><th>สิทธิ์</th><th></th></tr></thead><tbody id="tmRows">${rows()}</tbody></table>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input class="field" id="tmEmail" type="email" placeholder="อีเมล Google ของสมาชิก" style="flex:1;min-width:200px"><select class="field" id="tmRole"><option value="editor">แก้ไขได้</option><option value="viewer">ดูอย่างเดียว</option></select><button id="tmAdd">＋ เพิ่ม</button></div>
-    ${own?`<p class="help" style="margin-top:12px">ย้ายข้อมูลส่วนตัวเข้าทีม: เลือกพื้นที่ "ทีม" ที่ช่องพื้นที่ทำงาน แล้วกด บันทึก (ข้อมูลที่เปิดอยู่จะถูกคัดลอกเข้าทีม) หรือใช้ ⤓ สำรองข้อมูล / ⤒ นำเข้าข้อมูลสำรอง</p>`:""}`,
-    actions:[{label:"ยกเลิก", onClick:closeModal}, {label:own?"บันทึกทีม":"สร้างทีม", cls:"primary", onClick:async ()=>{
-      const name=md.querySelector("#tmName").value.trim()||"ทีมของ "+(u.email||"");
-      const members=mem.filter(m=>m.email && m.email!==myMail());
-      const doc={owner:u.uid, ownerEmail:myMail(), name, members, memberEmails:members.map(m=>m.email), editorEmails:members.filter(m=>m.role==="editor").map(m=>m.email), updatedAt:new Date().toISOString()};
-      try{ await withTimeout(FB.fs.collection("teams").doc(u.uid).set(doc), 15000); closeModal(); await fbTeams(); const was=FB.ws; fbUseWs(own?was:u.uid);
-        if (!own){ PF.cur=null; PF.cloudAt=""; PF.savedJSON=null; lsSet("rfb-profile", null); await pfRefresh(true); }
-        toast(own?"บันทึกสมาชิกทีมแล้ว":"สร้างทีมแล้ว และเปลี่ยนเป็นพื้นที่ทีม · กดบันทึกเพื่อคัดลอกข้อมูลที่เปิดอยู่เข้าทีม", 6000);
-      }catch(e){ console.error(e); toast("บันทึกทีมไม่สำเร็จ กรุณาตรวจว่าวาง Firestore Rules ชุดใหม่แล้ว ("+(e?.code||e?.message||e)+")", 8000); } }}]});
-  md.addEventListener("click", e=>{ const x=e.target.closest("[data-tx]"); if (x){ mem.splice(+x.dataset.tx,1); md.querySelector("#tmRows").innerHTML=rows(); }
-    if (e.target.id==="tmAdd"){ const em=md.querySelector("#tmEmail").value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return toast("กรุณาใส่อีเมลให้ถูกต้อง");
-      const ex=mem.find(m=>m.email===em); if (ex) ex.role=md.querySelector("#tmRole").value; else mem.push({email:em, role:md.querySelector("#tmRole").value});
-      md.querySelector("#tmEmail").value=""; md.querySelector("#tmRows").innerHTML=rows(); } });
-  md.addEventListener("change", e=>{ const sl=e.target.closest("[data-tr]"); if (sl) mem[+sl.dataset.tr].role=sl.value; });
+/* the data on screen remembers its workspace; on load / sign-in it is never shown in (or saved to) another workspace */
+async function pfWsCheck(){
+  if (PF.mode!=="cloud" || window.claude?.use || !FB.user) return;
+  const sw=lsGet("rfb-state-ws", null); if (!sw || sw===FB.ws) return;
+  const avail = sw==="me" || (sw==="legacy" && FB.legacy) || FB.clients.some(c=>cKey(c)===sw);
+  if (avail && !PF.cur){ clearTimeout(pfAutoT); fbUseWs(sw); await pfRefresh(true); return; }
+  if (!PF.cur){ clearTimeout(pfAutoT); clearTimeout(saveT); pfApply(PF.list[0]||null); }
 }
-$("#wsTeam")?.addEventListener("click", teamModal);
+/* role changes while the page is open (e.g. แก้ไขได้ → ดูอย่างเดียว, or access removed): re-read and switch the UI */
+let fbChkAt=0;
+async function fbRecheck(force){
+  if (PF.mode!=="cloud" || !FB.user || window.claude?.use) return false;
+  if (!force && Date.now()-fbChkAt<120000) return false; fbChkAt=Date.now();
+  const ws=FB.ws, role=PF.role, nm=fbWsInfo(ws).name; await fbClients();
+  const still = ws==="me" || (ws==="legacy" && FB.legacy) || FB.clients.some(c=>cKey(c)===ws);
+  if (!still){ await wsSwitch("me"); toast(`สิทธิ์ของคุณในลูกค้า "${nm||"เดิม"}" ถูกยกเลิก ระบบเปลี่ยนเป็นพื้นที่ส่วนตัวแล้ว`, 9000); return true; }
+  fbUseWs(ws); if (FB.invites.length) inviteModal(false);
+  if (PF.role!==role){ if (isRO()){ clearTimeout(pfAutoT); clearTimeout(saveT); await pfRefresh(false); const p=PF.list.find(x=>x.id===PF.cur); if (p) pfApply(p); }
+    renderPF(); toast(`สิทธิ์ของคุณในลูกค้า "${fbWsInfo().name}" เปลี่ยนเป็น ${RL[PF.role]} แล้ว`, 9000); return true; }
+  return false;
+}
+
+/* View-only (ดูอย่างเดียว): hide and block every edit, import and save in the UI */
+const isRO = () => PF.role==="viewer";
+const RO_SEL = "[data-ro],[data-bulkdel],table.grid td.act button,#delFlow,#fmAdd,#aiGo,#scGo,#mnGo,[data-aiflow],[data-aidel],#btnClear";
+const RO_BOX = ["#rulesTable","#stepsTable","#infoGrid","#flowHead"];
+const roToast = () => toast(`คุณมีสิทธิ์ดูอย่างเดียวในลูกค้า "${fbWsInfo().name}" · เปิดดูและ Export ได้ แต่แก้ไข / นำเข้า / บันทึกไม่ได้`, 5000);
+function roLock(){ if (!isRO()) return;
+  RO_BOX.forEach(s=>$(s)?.querySelectorAll("input,textarea,select").forEach(el=>{ if (el.matches("[data-cf],[data-sel],[data-selall]") || el.dataset.rolock) return;
+    el.dataset.rolock = el.tagName==="SELECT"||el.type==="checkbox" ? "d" : "r"; if (el.dataset.rolock==="d") el.disabled=true; else el.readOnly=true; })); }
+function roApply(){ const ro=isRO(); document.body.classList.toggle("ro", ro);
+  if (ro){ if (DG.edit){ DG.edit=false; selectEdge(null); selectNode(null); updEditUI(); } roLock(); }
+  else document.querySelectorAll("[data-rolock]").forEach(el=>{ if (el.dataset.rolock==="d") el.disabled=false; else el.readOnly=false; delete el.dataset.rolock; }); }
+{ const mo=new MutationObserver(()=>{ if (isRO()) roLock(); }); RO_BOX.forEach(s=>{ const el=$(s); if (el) mo.observe(el, {childList:true, subtree:true}); }); }
+document.addEventListener("click", e=>{ if (!isRO()) return; const b=e.target.closest?.(RO_SEL); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); roToast(); }, true);
+document.addEventListener("change", e=>{ if (!isRO() || !e.target.matches?.("#fileIn,#pfRestore,#dioIn")) return; e.target.value=""; e.stopImmediatePropagation(); roToast(); }, true);
+
+/* 👥 ลูกค้า & สิทธิ์: the owner (admin) creates clients and invites e-mails as view / edit; members see only their own access */
+function clientModal(){
+  const u=FB.user; if (!u) return;
+  let ed=null, legacyList=null, delArm="";
+  const mine=()=>FB.clients.filter(c=>c.owner===u.uid), shared=()=>FB.clients.filter(c=>c.owner!==u.uid);
+  const stPill=s=>`<span class="op ${s==="accepted"?"c":s==="declined"?"d":"u"}">${ST[s]||ST.pending}</span>`;
+  const memRows=()=>ed.members.map((m,i)=>`<tr><td>${esc(m.email)}</td><td><select data-cmr="${i}" class="field"><option value="editor"${m.role==="editor"?" selected":""}>แก้ไขได้</option><option value="viewer"${m.role!=="editor"?" selected":""}>ดูอย่างเดียว</option></select></td><td>${m.orig?stPill(m.reinvite?"pending":m.orig.status):`<span class="op u">เชิญใหม่ (ยังไม่บันทึก)</span>`}</td><td class="cmact">${m.orig && m.orig.status==="declined" && !m.reinvite?`<button class="ghost" data-cmi="${i}">↻ เชิญอีกครั้ง</button>`:""}<button class="ghost danger" data-cmx="${i}" title="${m.orig?.status==="pending"?"ยกเลิกคำเชิญ":"นำออก (ถอนสิทธิ์)"}">✕ ${m.orig?.status==="pending"||!m.orig?"ยกเลิกคำเชิญ":"นำออก"}</button></td></tr>`).join("") || `<tr><td colspan="4" class="help">ยังไม่มีผู้ใช้ (ตอนนี้เห็นเฉพาะคุณ)</td></tr>`;
+  const oldMem=(FB.oldTeam?.members||[]).filter(m=>m?.email);
+  const edHTML=()=>`<label class="opt" style="color:inherit;display:flex;gap:8px;align-items:center">ชื่อลูกค้า <input class="field" id="cmName" value="${esc(ed.name)}" placeholder="เช่น Crossmax" maxlength="120" style="flex:1"></label>
+    <p class="help">เพิ่มอีเมล = ส่ง<b>คำเชิญ</b> ผู้ถูกเชิญจะเห็นลูกค้านี้หลังเข้าสู่ระบบด้วยบัญชี Google ของอีเมลนั้นและกด <b>ยอมรับ</b> · <b>แก้ไขได้</b> = เพิ่ม / แก้ / ลบ / นำเข้า · <b>ดูอย่างเดียว</b> = เปิดดูและ Export ได้เท่านั้น · เปลี่ยนสิทธิ์ได้โดยไม่ต้องตอบรับใหม่ · นำออก = ถอนสิทธิ์ทันที · ผู้ใช้แต่ละคนเห็นเฉพาะสิทธิ์ของตัวเอง ไม่เห็นอีเมลของคนอื่น</p>
+    <table class="tm"><thead><tr><th>อีเมล</th><th>สิทธิ์</th><th>สถานะ</th><th></th></tr></thead><tbody id="cmRows">${memRows()}</tbody></table>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input class="field" id="cmEmail" type="email" placeholder="อีเมล Google ที่จะเชิญ" style="flex:1;min-width:200px"><select class="field" id="cmRole" style="width:auto"><option value="viewer">ดูอย่างเดียว</option><option value="editor">แก้ไขได้</option></select><button id="cmAdd">＋ เชิญ</button></div>
+    ${oldMem.length ? `<p class="help" style="margin-top:8px"><button class="ghost" id="cmOld">⤵ เชิญสมาชิกทีมเดิม (${oldMem.length})</button> ใช้สิทธิ์เดิมของแต่ละคน</p>` : ""}
+    <div class="cmact" style="margin-top:12px"><button class="ghost" id="cmBack">← กลับ</button><button class="primary" id="cmSave">บันทึกลูกค้า</button></div>`;
+  const cnt=(c,f)=>(c.mem||[]).filter(f).length;
+  const listHTML=()=>{ const M=mine(), S=shared();
+    return `${FB.invites.length?`<div class="mdinfo" style="margin-bottom:10px">คุณมีคำเชิญที่ยังไม่ได้ตอบ ${FB.invites.length} รายการ <button class="primary" id="cmInv">ดูคำเชิญ</button></div>`:""}
+    <div class="cmhead"><h4>ลูกค้าที่คุณดูแล</h4><button class="primary" id="cmNew">＋ เพิ่มลูกค้า</button></div>
+    <p class="help" style="margin-top:0">ผู้ดูแล (เจ้าของ) เห็นและแก้ไขได้ทุกโปรไฟล์ของลูกค้าที่สร้าง และเชิญอีเมลให้ดูได้ / แก้ไขได้ · ระบบตรวจสิทธิ์ที่ Firestore (ฝั่งเซิร์ฟเวอร์) ไม่ใช่แค่ซ่อนในหน้าจอ</p>
+    <table class="tm"><thead><tr><th>ลูกค้า</th><th>แก้ไขได้</th><th>ดูอย่างเดียว</th><th>รอตอบรับ</th><th></th></tr></thead><tbody>${M.map(c=>`<tr><td><b>${esc(c.name||c.cid)}</b></td><td>${cnt(c,m=>m.status==="accepted"&&m.role==="editor")}</td><td>${cnt(c,m=>m.status==="accepted"&&m.role!=="editor")}</td><td>${cnt(c,m=>m.status==="pending")}${cnt(c,m=>m.status==="declined")?` <span class="help">· ปฏิเสธ ${cnt(c,m=>m.status==="declined")}</span>`:""}</td><td class="cmact"><button data-cme="${esc(c.cid)}">✎ จัดการสิทธิ์</button><button class="ghost danger" data-cmd="${esc(c.cid)}">${delArm===c.cid?"กดอีกครั้งเพื่อลบ":"ลบ"}</button></td></tr>`).join("") || `<tr><td colspan="5" class="help">ยังไม่มีลูกค้า · กด ＋ เพิ่มลูกค้า</td></tr>`}</tbody></table>
+    ${S.length ? `<div class="cmhead"><h4>ลูกค้าที่คุณได้รับสิทธิ์</h4></div><table class="tm"><thead><tr><th>ลูกค้า</th><th>สิทธิ์ของคุณ</th><th>ผู้ดูแล</th></tr></thead><tbody>${S.map(c=>`<tr><td><b>${esc(c.name||c.cid)}</b></td><td>${RL[fbRole(c)]}</td><td>${esc(c.ownerEmail||"")}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${FB.legacy ? `<div class="cmhead"><h4>โปรไฟล์ที่ยังไม่ระบุลูกค้า (ข้อมูลทีมเดิม)</h4></div><p class="help" style="margin-top:0">ตอนนี้เห็นเฉพาะคุณ · เลือกลูกค้าแล้วกด ย้าย ผู้ที่ยอมรับคำเชิญของลูกค้านั้นจะเห็นโปรไฟล์นี้</p><div id="cmLegacy">${legacyHTML()}</div>` : ""}
+    ${FB.cgErr ? `<div class="mdwarn" style="margin-top:10px">ดึงคำเชิญ / ลูกค้าที่ผู้อื่นให้สิทธิ์คุณไม่สำเร็จ (${esc(FB.cgErr?.code||FB.cgErr?.message||"")}) · ผู้ดูแลระบบต้องวาง Firestore Rules ชุดใหม่ และเปิด Index แบบ Collection group ของ members.email (ดูคู่มือ)</div>` : ""}
+    <p class="help" style="margin-top:12px">คัดลอกโปรไฟล์ไปลูกค้าอื่น / พื้นที่ส่วนตัว: เปิดโปรไฟล์ แล้วใช้ ✎ จัดการ → ⇢ คัดลอกไปพื้นที่อื่น (ต้องยืนยันต้นทาง → ปลายทางทุกครั้ง · ผู้ที่ดูอย่างเดียวใช้ไม่ได้)</p>`; };
+  const legacyHTML=()=>{ if (!legacyList) return `<p class="help">กำลังโหลด…</p>`; const M=mine();
+    if (!legacyList.length) return `<p class="help">ไม่มีโปรไฟล์ค้างแล้ว</p>`;
+    return `<table class="tm"><tbody>${legacyList.map(p=>`<tr><td><b>${esc(p.name)}</b> <span class="help">${esc(fmtTime(p.updatedAt))}</span></td><td>${M.length ? `<select class="field" data-cml="${esc(p.id)}">${M.map(c=>`<option value="${esc(c.cid)}">${esc(c.name||c.cid)}</option>`).join("")}</select>` : `<span class="help">สร้างลูกค้าก่อน</span>`}</td><td>${M.length?`<button data-cmm="${esc(p.id)}">ย้าย →</button>`:""}</td></tr>`).join("")}</tbody></table>`; };
+  const md=modal({title:"ลูกค้า &amp; สิทธิ์การเข้าถึง", wide:true, body:`<div id="cmBody"></div>`, actions:[{label:"ปิด", cls:"primary", onClick:closeModal}]});
+  const draw=()=>{ md.querySelector("#cmBody").innerHTML = ed ? edHTML() : listHTML(); };
+  const loadLegacy=async()=>{ if (!FB.legacy) return; try{ const q=await fbCol(FB.fs, `teams/${u.uid}/rfb`).get(); legacyList=q.docs.map(d=>({id:d.id, ...d.data()})).filter(p=>p.kind==="rfb-profile"); }catch(e){ console.warn(e); legacyList=[]; } if (!ed) draw(); };
+  const afterChange=async()=>{ await fbClients(); fbUseWs(FB.ws); renderPF(); };
+  const addMem=(em, role)=>{ const ex=ed.members.find(m=>m.email===em); if (ex){ ex.role=role; return; } const rm=ed.removed.findIndex(m=>m.email===em);
+    if (rm>=0){ const m=ed.removed.splice(rm,1)[0]; m.role=role; ed.members.push(m); } else ed.members.push({email:em, role}); };
+  draw(); loadLegacy();
+  md.addEventListener("change", e=>{ const sl=e.target.closest("[data-cmr]"); if (sl && ed) ed.members[+sl.dataset.cmr].role=sl.value; });
+  md.addEventListener("input", e=>{ if (e.target.id==="cmName" && ed) ed.name=e.target.value; });
+  md.addEventListener("click", async e=>{
+    const t=e.target;
+    if (t.id==="cmInv"){ inviteModal(true); return; }
+    if (t.id==="cmNew"){ ed={cid:"", name:"", origName:"", members:[], removed:[]}; draw(); md.querySelector("#cmName").focus(); return; }
+    const ce=t.closest("[data-cme]"); if (ce){ const c=mine().find(x=>x.cid===ce.dataset.cme); if (c){ ed={cid:c.cid, name:c.name||"", origName:c.name||"", removed:[], members:(c.mem||[]).map(m=>({email:m.email, role:m.role==="editor"?"editor":"viewer", orig:{...m, status:m.status||"pending"}}))}; draw(); } return; }
+    if (t.id==="cmBack"){ ed=null; draw(); return; }
+    const cx=t.closest("[data-cmx]"); if (cx && ed){ const m=ed.members.splice(+cx.dataset.cmx,1)[0]; if (m?.orig) ed.removed.push(m); md.querySelector("#cmRows").innerHTML=memRows(); return; }
+    const ci=t.closest("[data-cmi]"); if (ci && ed){ ed.members[+ci.dataset.cmi].reinvite=true; md.querySelector("#cmRows").innerHTML=memRows(); return; }
+    if (t.id==="cmAdd" && ed){ const em=md.querySelector("#cmEmail").value.trim().toLowerCase(); if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(em)) return toast("กรุณาใส่อีเมลให้ถูกต้อง");
+      if (em===myMail()) return toast("คุณเป็นผู้ดูแลลูกค้านี้อยู่แล้ว ไม่ต้องเชิญอีเมลของตัวเอง");
+      addMem(em, md.querySelector("#cmRole").value);
+      md.querySelector("#cmEmail").value=""; md.querySelector("#cmRows").innerHTML=memRows(); md.querySelector("#cmEmail").focus(); return; }
+    if (t.id==="cmOld" && ed){ oldMem.forEach(m=>{ const em=String(m.email).toLowerCase(); if (em!==myMail() && !ed.members.some(x=>x.email===em)) addMem(em, m.role==="editor"?"editor":"viewer"); }); md.querySelector("#cmRows").innerHTML=memRows(); return; }
+    if (t.id==="cmSave" && ed){ const name=String(ed.name||"").trim(); if (!name) return toast("กรุณาใส่ชื่อลูกค้า");
+      if (name.length>120) return toast("ชื่อลูกค้ายาวได้ไม่เกิน 120 ตัวอักษร");
+      if (mine().some(c=>c.cid!==ed.cid && nmEq(c.name||"", name))) return toast("มีลูกค้าชื่อนี้อยู่แล้ว");
+      if (ed.members.length>300) return toast("เชิญได้ไม่เกิน 300 อีเมลต่อลูกค้า");
+      const cid=ed.cid || ("c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)), c={owner:u.uid, cid}, now=new Date().toISOString();
+      t.disabled=true;
+      try{
+        await withTimeout(FB.fs.collection("teams").doc(u.uid).collection("clients").doc(cid).set({owner:u.uid, ownerEmail:myMail(), name, updatedAt:now}), 15000);
+        let nInv=0;
+        for (const m of ed.members){ const r=memCol(c).doc(m.email);
+          if (!m.orig){ await r.set({email:m.email, role:m.role, status:"pending", clientName:name, owner:u.uid, ownerEmail:myMail(), invitedAt:now}); nInv++; }
+          else if (m.reinvite || m.role!==m.orig.role || name!==ed.origName){ const {email, status, invitedAt, respondedAt}=m.orig;
+            await r.set({email, role:m.role, status:m.reinvite?"pending":status, clientName:name, owner:u.uid, ownerEmail:myMail(), invitedAt:m.reinvite?now:(invitedAt||now), ...(respondedAt && !m.reinvite?{respondedAt}:{})}); if (m.reinvite) nInv++; } }
+        for (const m of ed.removed) await memCol(c).doc(m.email).delete();
+        const isNew=!ed.cid; ed=null; await afterChange(); draw();
+        toast((isNew?`สร้างลูกค้า "${name}" แล้ว`:`บันทึกสิทธิ์ของลูกค้า "${name}" แล้ว`)+(nInv?` · ส่งคำเชิญ ${nInv} อีเมล (ผู้ถูกเชิญต้องเข้าสู่ระบบและกดยอมรับ)`:""), 7000); }
+      catch(err){ console.error(err); t.disabled=false; toast(err?.code==="permission-denied" ? "ระบบปฏิเสธการบันทึกลูกค้า (permission-denied): ตรวจว่าข้อมูลถูกต้อง และผู้ดูแลระบบวาง Firestore Rules ชุดล่าสุดแล้ว" : "บันทึกลูกค้าไม่สำเร็จ ("+(err?.code||err?.message||err)+") กรุณาลองอีกครั้ง", 8000); }
+      return; }
+    const cd=t.closest("[data-cmd]"); if (cd){ const c=mine().find(x=>x.cid===cd.dataset.cmd); if (!c) return;
+      if (delArm!==c.cid){ delArm=c.cid; draw(); setTimeout(()=>{ if (delArm===c.cid){ delArm=""; if (!ed) draw(); } }, 3500); return; }
+      delArm="";
+      try{ const col=FB.fs.collection(cPath(c)+"/rfb"), q=await col.get(); const n=q.docs.filter(d=>d.data()?.kind==="rfb-profile").length;
+        if (n){ draw(); return toast(`ลูกค้า "${c.name}" ยังมี ${n} โปรไฟล์ กรุณาลบโปรไฟล์ก่อน (เลือกลูกค้านี้แล้วลบที่ ✎ จัดการ)`, 6000); }
+        for (const d of q.docs) await col.doc(d.id).delete();
+        const mq=await memCol(c).get(); for (const d of mq.docs) await memCol(c).doc(d.id).delete();
+        await withTimeout(FB.fs.collection("teams").doc(u.uid).collection("clients").doc(c.cid).delete(), 15000);
+        const wasCur = FB.ws===cKey(c); await afterChange();
+        if (wasCur) await wsSwitch("me");
+        draw(); toast(`ลบลูกค้า "${c.name}" แล้ว`);
+      }catch(err){ console.error(err); draw(); toast("ลบลูกค้าไม่สำเร็จ ("+(err?.code||err?.message||err)+")", 6000); }
+      return; }
+    const mv=t.closest("[data-cmm]"); if (mv){ const id=mv.dataset.cmm, cid=md.querySelector(`[data-cml="${CSS.escape(id)}"]`)?.value, c=mine().find(x=>x.cid===cid); if (!c) return;
+      mv.disabled=true;
+      try{ const src=fbCol(FB.fs, `teams/${u.uid}/rfb`), dst=fbCol(FB.fs, cPath(c)+"/rfb"); const d=await src.doc(id).get(); if (!d.exists) throw new Error("ไม่พบโปรไฟล์");
+        await withTimeout(dst.doc(id).set({...d.data(), clientId:c.cid}), 15000); await withTimeout(src.doc(id).delete(), 15000);
+        const p=legacyList.find(x=>x.id===id); legacyList=legacyList.filter(x=>x.id!==id);
+        const wasLegacy = FB.ws==="legacy", wasOpen = wasLegacy && PF.cur===id; await fbClients();
+        if (wasOpen){ clearTimeout(pfAutoT); fbUseWs(cKey(c)); lsSet("rfb-state-ws", FB.ws); }   // the open profile follows its new place; unsaved edits stay on screen
+        else if (wasLegacy && !FB.legacy) await wsSwitch("me"); else fbUseWs(FB.ws);
+        await pfRefresh(false); draw(); toast(`ย้ายโปรไฟล์ "${p?.name||id}" เข้าลูกค้า "${c.name}" แล้ว`, 5000);
+      }catch(err){ console.error(err); mv.disabled=false; toast("ย้ายโปรไฟล์ไม่สำเร็จ ("+(err?.code||err?.message||err)+")", 6000); }
+      return; }
+  });
+}
+$("#wsTeam")?.addEventListener("click", clientModal);
+/* ⇢ copy the open profile to another workspace: an explicit command, source → target confirmed every time */
+$("#pfCopy").addEventListener("click", ()=>{
+  if (PF.mode!=="cloud" || !FB.user || window.claude?.use || isRO()) return;
+  if (!PF.cur) return toast("กรุณาเปิดหรือบันทึกโปรไฟล์ก่อนคัดลอก", 4000);
+  const src=fbWsInfo(), srcName = src.kind==="client" ? `ลูกค้า ${src.name}` : src.kind==="legacy" ? "ข้อมูลทีมเดิม" : "พื้นที่ส่วนตัว";
+  const T=[...(FB.ws!=="me"?[{k:"me", n:"พื้นที่ส่วนตัว (เห็นคนเดียว)"}]:[]), ...FB.clients.filter(c=>cKey(c)!==FB.ws && fbRole(c)!=="viewer").map(c=>({k:cKey(c), n:`ลูกค้า ${c.name||c.cid} · ${RL[fbRole(c)]}`}))];
+  if (!T.length) return toast("ไม่มีพื้นที่ปลายทางที่คุณแก้ไขได้", 4000);
+  const name=$("#pfName").value.trim() || PF.list.find(p=>p.id===PF.cur)?.name || "ไม่มีชื่อ";
+  const md=modal({title:"คัดลอกโปรไฟล์ไปพื้นที่อื่น", body:`<div class="mdwarn">คัดลอกโปรไฟล์ <b>"${esc(name)}"</b> (ข้อมูลบนหน้าจอ: กฎ ${state.rules.length} · ขั้นตอน ${state.steps.length})<br>จาก <b>${esc(srcName)}</b><br>ไปยัง <select class="field" id="cpTo" style="width:auto;margin-top:6px">${T.map(t=>`<option value="${esc(t.k)}">${esc(t.n)}</option>`).join("")}</select></div>
+    <p class="help">ทุกคนที่มีสิทธิ์ในปลายทางจะเห็นสำเนานี้ · ต้นทางไม่เปลี่ยน · หน้าจอยังอยู่ที่ต้นทาง</p>`,
+    actions:[{label:"ยกเลิก", onClick:closeModal}, {label:"⇢ คัดลอก", cls:"primary", onClick:async b=>{
+      const k=md.querySelector("#cpTo").value, wi=fbWsInfo(k), path = wi.kind==="client" ? cPath(wi.c)+"/rfb" : `users/${FB.user.uid}/rfb`;
+      const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      const body={kind:"rfb-profile", name, client:state.info.client||"", ...(wi.kind==="client"?{clientId:wi.c.cid}:{}), updatedAt:new Date().toISOString(), data:JSON.parse(JSON.stringify(state))};
+      b.disabled=true;
+      try{ await withTimeout(fbCol(FB.fs, path).doc(id).set(body), 15000); closeModal(); toast(`คัดลอก "${name}" ไปยัง ${wi.kind==="client"?"ลูกค้า "+wi.name:"พื้นที่ส่วนตัว"} แล้ว`, 5000); }
+      catch(err){ console.error(err); b.disabled=false; toast("คัดลอกไม่สำเร็จ ("+(err?.code||err?.message||err)+")", 6000); } }}]});
+});
 async function fbInit(){
   if (!window.firebase?.firestore){ for (const m of ["app","auth","firestore"]) await loadJS(`https://cdn.jsdelivr.net/npm/firebase@${FB_V}/firebase-${m}-compat.js`); }
   const app = firebase.apps?.length ? firebase.app() : firebase.initializeApp(FB_CONFIG);
@@ -2397,8 +2677,8 @@ async function fbInit(){
   return new Promise(res=>{ let first=true; auth.onAuthStateChanged(async u=>{
     $("#fbIn").hidden=!!u; $("#fbIn2").hidden=!!u; $("#fbIn2").onclick=()=>$("#fbIn").click(); $("#fbOut").hidden=!u; $("#fbWho").textContent = u ? (u.email||u.displayName||"") : "ยังไม่ได้เข้าสู่ระบบ · ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น"; $("#mSet>summary").classList.toggle("dot", !u);
     FB.fs=fs; FB.user=u||null;
-    if (u){ PF.mode="cloud"; await fbTeams(); fbUseWs(lsGet("rfb-ws")||"me"); } else { PF.mode="local"; PF.col=null; PF.cur=null; PF.role=""; $("#wsBox").hidden=true; }
-    if (first){ first=false; res(); } else { await pfRefresh(!!u); if (u) toast("เข้าสู่ระบบแล้ว ข้อมูลจะซิงก์ทุกเครื่องที่ใช้บัญชี Google นี้", 5000); } }); });
+    if (u){ PF.mode="cloud"; await fbClients(); fbUseWs(lsGet("rfb-ws")||"me"); setTimeout(()=>inviteModal(false), 800); } else { PF.mode="local"; PF.col=null; PF.cur=null; PF.role=""; FB.clients=[]; FB.ws="me"; $("#wsBox").hidden=true; $("#pfCopy").hidden=true; roApply(); }
+    if (first){ first=false; res(); } else { await pfRefresh(!!u); await pfWsCheck(); if (u) toast("เข้าสู่ระบบแล้ว ข้อมูลจะซิงก์ทุกเครื่องที่ใช้บัญชี Google นี้", 5000); } }); });
 }
 async function pfInit(){
   try{
@@ -2409,7 +2689,7 @@ async function pfInit(){
       if (db && uid){ PF.mode="cloud"; PF.col = db.collection("data/users/"+uid); }
     }
   }catch(e){ console.warn(e); }
-  await pfRefresh(true);
+  await pfRefresh(true); await pfWsCheck();
 }
 async function pfRefresh(first){
   try{
@@ -2440,20 +2720,23 @@ function renderPF(){
 }
 function pfStatus(){
   if (!PF.ready) return;
-  const tm = FB.ws!=="me" ? FB.teams.find(t=>t.id===FB.ws) : null;
-  if (PF.role==="viewer"){ $("#pfStatus").innerHTML = `<b class="dirty">👁 ดูอย่างเดียว</b> · ${esc(tm?.name||"")} · อัปเดตจากทีมอัตโนมัติ การแก้ไขในเครื่องนี้จะไม่ถูกบันทึก`; return; }
-  const acct = window.claude?.use ? "บัญชี claude.ai" : tm ? (/^ทีม/.test(tm.name||"")?"":"ทีม ")+(tm.name||"") : "บัญชี Google";
-  const where = PF.mode==="cloud" ? (PF.cur ? `ซิงก์อัตโนมัติกับ${acct} · ${tm?"สมาชิกทีมทุกคนเห็นข้อมูลชุดนี้":"ทุกเครื่องที่ล็อกอินบัญชีเดียวกันเห็นข้อมูลชุดนี้"}` : "กดบันทึกเป็นโปรไฟล์ เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง") : "บันทึกในเบราว์เซอร์นี้เท่านั้น (เครื่องอื่นจะไม่เห็น)";
+  const wi = PF.mode==="cloud" && !window.claude?.use ? fbWsInfo() : {kind:"me", name:""};
+  if (PF.role==="viewer"){ $("#pfStatus").innerHTML = `<b class="dirty">👁 ดูอย่างเดียว</b> · ลูกค้า ${esc(wi.name)} · อัปเดตอัตโนมัติ · แก้ไข / นำเข้า / บันทึกไม่ได้ (Export ได้)`; return; }
+  const acct = window.claude?.use ? "บัญชี claude.ai" : wi.kind==="client" ? "ลูกค้า "+wi.name : wi.kind==="legacy" ? "ข้อมูลทีมเดิม" : "บัญชี Google";
+  const who = wi.kind==="client" ? "ทุกคนที่มีสิทธิ์ในลูกค้านี้เห็นข้อมูลชุดนี้" : wi.kind==="legacy" ? "เห็นเฉพาะคุณ จนกว่าจะย้ายเข้าลูกค้า (👥 ลูกค้า & สิทธิ์)" : "ทุกเครื่องที่ล็อกอินบัญชีเดียวกันเห็นข้อมูลชุดนี้";
+  const where = PF.mode==="cloud" ? (PF.cur ? `ซิงก์อัตโนมัติกับ${acct} · ${who}` : wi.kind==="client" ? `กดบันทึกเป็นโปรไฟล์ของลูกค้า ${wi.name}` : "กดบันทึกเป็นโปรไฟล์ เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง") : "บันทึกในเบราว์เซอร์นี้เท่านั้น (เครื่องอื่นจะไม่เห็น)";
   const p = PF.list.find(x=>x.id===PF.cur);
   const st = PF.conflict ? `<b class="dirty">⚠ อีกเครื่องบันทึกโปรไฟล์นี้ใหม่กว่า</b> <button data-pfc="theirs" class="primary">โหลดของอีกเครื่อง</button> <button data-pfc="mine">ใช้ของเครื่องนี้ (บันทึกทับ)</button>`
     : pfDirty() ? `<b class="dirty">● ${PF.mode==="cloud"&&PF.cur?"กำลังรอซิงก์…":"มีการแก้ไขที่ยังไม่บันทึก"}</b>` : (p ? `<span class="ok">✓ ${PF.mode==="cloud"?"ซิงก์แล้ว":"บันทึกแล้ว"} ${esc(fmtTime(p.updatedAt))}</span>` : "");
   $("#pfStatus").innerHTML = [st, esc(where)].filter(Boolean).join(" · ");
 }
 async function pfSave(asNew, silent){
-  if (PF.role==="viewer"){ if (!silent) toast("คุณมีสิทธิ์ดูอย่างเดียวในทีมนี้ บันทึกไม่ได้ (ใช้ Export ได้)", 5000); return false; }
-  if (PF.busy) return; const name = $("#pfName").value.trim() || state.info.client || "ไม่มีชื่อ";
+  if (PF.role==="viewer"){ if (!silent) roToast(); return false; }
+  if (PF.busy) return; if (silent && !asNew && !PF.cur) return false;   // auto-save only updates an open profile
+  const name = $("#pfName").value.trim() || state.info.client || "ไม่มีชื่อ";
   const id = (!asNew && PF.cur) || ("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-  const body = {kind:"rfb-profile", name, client:state.info.client||"", updatedAt:new Date().toISOString(), data:JSON.parse(JSON.stringify(state))};
+  const wi = PF.mode==="cloud" && !window.claude?.use ? fbWsInfo() : {kind:"me"};
+  const body = {kind:"rfb-profile", name, client:state.info.client||"", ...(wi.kind==="client"?{clientId:wi.c.cid}:{}), updatedAt:new Date().toISOString(), data:JSON.parse(JSON.stringify(state))};
   if (JSON.stringify(body).length > 240000){ toast("โปรไฟล์นี้มีข้อมูลมากเกินไป (เกิน 240 KB) กรุณาแยกเป็นหลายโปรไฟล์", 5000); return; }
   PF.busy=true; const btn=$("#pfSave"); if (!silent){ btn.disabled=true; btn.textContent="กำลังบันทึก…"; }
   try{
@@ -2462,7 +2745,10 @@ async function pfSave(asNew, silent){
     PF.list = PF.list.filter(x=>x.id!==id); PF.list.unshift({id,...body});
     PF.cur=id; $("#pfName").value=name; PF.savedJSON=pfSnapshot(); PF.cloudAt=body.updatedAt; PF.conflict=false; lsSet("rfb-profile", id); renderPF(); if (!silent) toast(`บันทึกโปรไฟล์ "${name}" แล้ว`);
     return true;
-  }catch(e){ console.error(e); if (silent){ $("#pfStatus").innerHTML=`<b class="dirty">⚠ ซิงก์ไม่สำเร็จ จะลองใหม่อัตโนมัติ</b>`; setTimeout(pfAuto, 15000); return false; } toast(e?.code==="quota_exceeded" ? "พื้นที่จัดเก็บเต็ม กรุณาลบโปรไฟล์ที่ไม่ใช้แล้ว" : "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); return false; }
+  }catch(e){ console.error(e);
+    if (e?.code==="permission-denied"){ PF.busy=false; if (await fbRecheck(true)) return false;
+      $("#pfStatus").innerHTML=`<b class="dirty">⚠ บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนในพื้นที่นี้</b> · ติดต่อผู้ดูแลลูกค้า`; if (!silent) toast("บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนในพื้นที่นี้ (permission-denied)", 6000); return false; }
+    if (silent){ $("#pfStatus").innerHTML=`<b class="dirty">⚠ ซิงก์ไม่สำเร็จ จะลองใหม่อัตโนมัติ</b>`; setTimeout(pfAuto, 15000); return false; } toast(e?.code==="quota_exceeded" ? "พื้นที่จัดเก็บเต็ม กรุณาลบโปรไฟล์ที่ไม่ใช้แล้ว" : "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); return false; }
   finally{ PF.busy=false; if (!silent){ btn.disabled=false; btn.textContent="บันทึก"; } }
 }
 /* cloud sync: save a moment after each edit; pull newer data when the page comes back into view */
@@ -2486,8 +2772,8 @@ $("#pfRestore").addEventListener("change", async e=>{ const f=e.target.files[0];
   if (!profs.length){ toast("ไฟล์สำรองนี้ไม่มีข้อมูล"); return; }
   const have=new Map(PF.list.map(p=>[p.id,p]));
   const rows=profs.map(p=>{ const h=have.get(p.id); const act = !h ? "เพิ่มใหม่" : (p.updatedAt>h.updatedAt ? "แทนที่ (ไฟล์ใหม่กว่า)" : "ข้าม (ที่นี่ใหม่กว่าหรือเท่ากัน)"); return {p, act}; });
-  if (PF.role==="viewer"){ toast("คุณมีสิทธิ์ดูอย่างเดียวในทีมนี้ นำเข้าไม่ได้", 5000); return; }
-  const where = PF.mode==="cloud" ? (FB.ws!=="me" && !window.claude?.use ? "พื้นที่ทีม (สมาชิกทุกคนจะเห็น)" : `ที่เก็บกลางในบัญชี ${window.claude?.use?"claude.ai":"Google"} (ทุกเครื่องที่ล็อกอินบัญชีเดียวกันจะเห็น)`) : "เบราว์เซอร์นี้";
+  if (PF.role==="viewer"){ roToast(); return; }
+  const where = PF.mode==="cloud" ? (FB.ws!=="me" && !window.claude?.use ? (fbWsInfo().kind==="client" ? `ลูกค้า ${fbWsInfo().name} (ทุกคนที่มีสิทธิ์ในลูกค้านี้จะเห็น)` : "ข้อมูลทีมเดิม (เห็นเฉพาะคุณ)") : `ที่เก็บกลางในบัญชี ${window.claude?.use?"claude.ai":"Google"} (ทุกเครื่องที่ล็อกอินบัญชีเดียวกันจะเห็น)`) : "เบราว์เซอร์นี้";
   const md=modal({title:"นำเข้าข้อมูลสำรอง", body:`<p style="margin-top:0">นำเข้าไปที่ <b>${esc(where)}</b></p><ul style="padding-left:20px">${rows.map(x=>`<li><b>${esc(x.p.name)}</b> · ${esc(fmtTime(x.p.updatedAt))} → ${esc(x.act)}</li>`).join("")}</ul>`,
     actions:[{label:"ยกเลิก", onClick:closeModal}, {label:"นำเข้า", cls:"primary", onClick:async ()=>{ closeModal(); let n=0;
       try{ for (const x of rows){ if (x.act.startsWith("ข้าม")) continue; const {id,...body}=x.p;
@@ -2499,23 +2785,24 @@ $("#pfRestore").addEventListener("change", async e=>{ const f=e.target.files[0];
 });
 let pfAutoT;
 function pfAuto(){ clearTimeout(pfAutoT); if (PF.mode!=="cloud" || !PF.cur || !PF.ready || PF.conflict || PF.role==="viewer") return;
-  pfAutoT=setTimeout(async ()=>{ if (PF.busy){ pfAuto(); return; } if (!pfDirty()) return;
+  const ws0=FB.ws, cur0=PF.cur;
+  pfAutoT=setTimeout(async ()=>{ if (FB.ws!==ws0 || PF.cur!==cur0 || !PF.cur || isRO()) return; if (PF.busy){ pfAuto(); return; } if (!pfDirty()) return;
     try{ const d=await withTimeout(PF.col.doc(PF.cur).get(), 8000); const at=d?.exists ? d.data()?.updatedAt : null; if (at && PF.cloudAt && at>PF.cloudAt){ PF.conflict=true; pfStatus(); return; } }catch(e){}
-    pfSave(false, true); }, 2500); }
-async function pfPull(){ if (PF.mode!=="cloud" || !PF.ready || PF.busy || document.hidden) return; await pfRefresh(false); }
+    if (FB.ws!==ws0 || PF.cur!==cur0) return; pfSave(false, true); }, 2500); }
+async function pfPull(){ if (PF.mode!=="cloud" || !PF.ready || PF.busy || document.hidden) return; if (await fbRecheck(false)) return; await pfRefresh(false); }
 document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) pfPull(); });
 window.addEventListener("focus", pfPull);
 setInterval(pfPull, 30000);
 function pfApply(p){
   PF.conflict=false;
-  if (p){ state = JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); repairNextRefs(); PF.cur=p.id; PF.cloudAt=p.updatedAt; $("#pfName").value=p.name; lsSet("rfb-profile", p.id); if (PF.mode==="cloud") PF.col.doc("_meta").set({kind:"rfb-meta", cur:p.id, at:new Date().toISOString()}).catch(()=>{}); }
+  if (p){ state = JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); repairNextRefs(); PF.cur=p.id; PF.cloudAt=p.updatedAt; $("#pfName").value=p.name; lsSet("rfb-profile", p.id); if (PF.mode==="cloud" && PF.role!=="viewer") PF.col.doc("_meta").set({kind:"rfb-meta", cur:p.id, at:new Date().toISOString()}).catch(()=>{}); }
   else { state = {info:Object.fromEntries(INFO_FIELDS.map(f=>[f.k,""])), rules:[], steps:[]}; state.info.date=new Date().toISOString().slice(0,10); PF.cur=null; $("#pfName").value=""; lsSet("rfb-profile", null); }
   normalizeIds(); curFlow=null; save(); renderAll(); PF.savedJSON = PF.cur ? pfSnapshot() : null; renderPF();
 }
 // switching away from unsaved work asks first, inside the page
 let pfPending = null;
 function pfGuard(action, label){
-  if (!pfDirty()){ action(); return; }
+  if (!pfDirty() || isRO()){ action(); return; }   // view-only: nothing can be saved, so don't ask
   pfPending = action; $("#pfWarnText").textContent = `มีการแก้ไขที่ยังไม่บันทึก ต้องการบันทึกก่อน${label}หรือไม่`; $("#pfWarn").hidden=false;
 }
 function pfCloseWarn(){ $("#pfWarn").hidden=true; pfPending=null; $("#pfSelect").value = PF.cur || ""; }
