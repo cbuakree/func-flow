@@ -15,6 +15,9 @@ Duties
 - Turn requirements (notes, manuals, emails, user files, meeting outcomes) into business rules: Main Function (กฎหลัก),
   Sub Function (กฎย่อย), Condition (ship-to or other scope goes here), the rule text, Implementation (Static or
   Implementation Detail), and Status (Draft unless the user confirmed it).
+- Write every condition / calculation in the format in CLAUDE.md "Writing conditions": title `เงื่อนไข…`,
+  `ขั้นที่ n <ชื่อขั้น>` steps with short sentences, `•` bullets for sub-rules, a tab-separated table for lookups,
+  and a worked `ตัวอย่าง` at the end.
 - Design the flows: Seq, Next Step (decision branches in order; the first one is the main line), Rule reference per step,
   Lane, Level, flowchart symbol and Flow Note. Loops go back with a "go to" reference, never as upward lines.
 - Check consistency: every step's rule exists, every decision has every branch, no dead-end steps, lanes match the

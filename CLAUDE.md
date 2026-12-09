@@ -33,6 +33,43 @@ This file carries the context of that project so Claude Code in VS Code can cont
 - Decisions 2026-12-07: login = Google sign-in only (for now). External users get their own account and upload in the app
   themselves. Access is per client with two levels: ดูอย่างเดียว (view) / แก้ไขได้ (edit), enforced by Firestore Rules.
 
+- Scenario decisions 2026-12-07: two scenario types, **E2E UAT** (business run with real test data and document numbers;
+  it crosses flows and continues from one flow to the next until the end, e.g. Receiving → Putaway) and **System
+  scenario** (test cases per function). Scenarios are NOT part of the Spec PDF/Word: they are a separate document per
+  function, with a sign-off section for the user/customer.
+- Confirmed by the user 2026-12-08: scenario import skips a scenario that has an Error (others in the file import;
+  Warnings import and are shown). Two scenario template files (E2E / System), available in both TH and EN. Sign-off
+  docs: E2E and System separate; an E2E run crossing several functions = one combined E2E document. Sign-off roles:
+  prepared by / tested by / approved by customer. Templates in the public repo use fictitious example data, never client
+  data. Long flow PDF = several A3 pages in ONE document. Decision main lines that don't enter the target box centred,
+  or bend across lanes, are acceptable.
+
+## Writing conditions (user's required format, 2026-12-08)
+Every condition / calculation logic in rules and flows (Condition text, Flow Note, spec text) is written like this, in Thai:
+- A title line: `เงื่อนไข<เรื่อง>` e.g. "เงื่อนไขการแยก Customer Order (CO)".
+- Numbered steps, each a heading `ขั้นที่ n <ชื่อขั้น>` followed by one or two plain sentences of what to do.
+- Use `•` bullets inside a step for sub-rules; use a small table (tab-separated columns with a header row) for
+  input → result lookups.
+- End with a worked example (`ตัวอย่าง …`) showing the inputs, the result per item, and what is sent back.
+- Plain words, short sentences; system/field names stay in English (QTY, Package, CO, Tracking, SKU).
+Reference example (Crossmax Split Order, client data — don't copy into public templates):
+  เงื่อนไขการแยก Customer Order (CO) → ขั้นที่ 1 รวมจำนวน … ขั้นที่ 7 ส่งกลับ Platform, table "QTY รวม | กล่องที่ได้",
+  example P1 = 48, P2 = 32 ⇒ CO1 (32) = P1 32; CO2 (24) = P1 16 + P2 8; CO3 (24) = P2 24; P1 → Tracking CO1, P2 → CO2.
+How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ctDocx` / `ctDioHTML`):
+- Recognised blocks: first line `เงื่อนไข…` = title; `ขั้นที่ n` (also `ขั้นตอนที่ n`, `Step n`) = bold heading; lines starting
+  `•` (or `- ` `* ` `·`) = bullets; consecutive lines with a TAB = table, first row = header; a line starting `ตัวอย่าง`
+  (or `Example`) starts the example block to the end. Text without these markers keeps its old plain look.
+- Cells Condition / Action / Exception / Implementation Detail / Description / Remark / Flow Note: multi-line textarea;
+  long text shows ~5 lines (faded) until focused; ⤢ opens a large editor + live preview (Tab types a column separator,
+  ⎘ inserts a skeleton; viewers get it read-only). Step names keep line breaks in the box.
+- Flow note box: bold title/headings, hanging bullets, table columns aligned with a rule under the header, dashed line
+  above the example. draw.io note = HTML (bold + table) and is read back to the same text (tabs and lines kept).
+- Excel export keeps lines and tabs and sets wrap text on multi-line cells; import normalises CR LF.
+- Spec PDF / Word: the rule / step table shows the title line + "(รายละเอียดอยู่ใต้ตาราง)"; the full text follows under the
+  table ("เงื่อนไขโดยละเอียด · <Main>", "เงื่อนไขของขั้นตอน · F01"): bold ขั้นที่, bullets, real tables, shaded example.
+- AI prompt asks for this format (`\n` lines, `\t` tables). The rules template Instructions sheet has a short FICTITIOUS
+  example (shipping fee by weight), never client data.
+
 ## Version stamp (required on every change to index.html)
 - The header shows the build time: `<span class="ver" ...>Ver YYYY-MM-DD HH:MM</span>` inside `<h1>Rules &amp; Flow Builder …`.
 - On every change to `index.html`, update that stamp to the current Bangkok time and use the same text in the
@@ -42,7 +79,7 @@ This file carries the context of that project so Claude Code in VS Code can cont
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-07 21:22** (per-client access with invitations + member privacy + import preview).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-08 17:41** (batch D scenarios: templates, import + checker, list/coverage, sign-off docs; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -88,6 +125,10 @@ This file carries the context of that project so Claude Code in VS Code can cont
 Data and profiles
 - Profiles + 💾 บันทึก (Ctrl+S). Sync per Google account; conflict prompt (load other device / keep this one).
   localStorage fallback when signed out. Backup/restore whole data as .json.
+- ตัวอย่าง (sample) opens as a NEW unsaved profile (asks about unsaved work first); only in the personal workspace, hidden
+  for viewers/client workspaces; a banner marks it. 🧹 เริ่มใหม่ = new blank unsaved profile (never empties a saved one).
+- App undo (↶ / Ctrl+Z, 40 steps) covers cell edits, add/delete/move steps and rules, recode, renumber, Flow ID change and
+  Excel import; it is cleared when the profile or workspace changes.
 - Sites + Users: Site column on rules and steps; filter bar; Excel sheets Sites/Users.
 Rules
 - Columns include Rule ID, `Main Function (กฎหลัก)` (k=main), `Sub Function (กฎย่อย)` (k=sub), Condition (ship-to scope
@@ -95,6 +136,7 @@ Rules
 - Rule IDs = 3-letter prefix from Main Function: Split Order → `SPL-001`, Packing → `PCK-001`; "(XXX)" in the Main name
   forces the prefix; no Latin letters → `R-001`. "Packing (PAK)" groups with "Packing". Button 🔤 จัดรหัสตามกฎหลัก recodes old IDs + step refs.
 - Deleting a rule that flows use asks first. Rule ID/Basis hint text under the rules table was removed (user).
+  Bulk delete lists the flows that use the rules too. Renaming a rule turns steps that refer to it by NAME into its Rule ID.
 Flows
 - Every Flow belongs to a Main Function (Steps column `Main Function / ฟังก์ชันหลัก (กฎหลัก)`, after Flow Name;
   empty = inferred from the rules the flow uses).
@@ -105,10 +147,43 @@ Flows
 - Draw.io export/import (layout kept in `state.dlayout[flow]`). Export PDF of one flow.
 - Flow ID is NOT required in an import file: the code used by Step IDs / Next Steps is the source prefix and is
   remapped (no Step IDs ⇒ F01-07 = 7th row). `repairNextRefs()` fixes saved broken flows on load/profile open/import.
-Scenario / AI
-- 🧪 สร้าง Scenario (Flow tab): pick topic Flow / กฎหลัก / Rule; tabs ✍ manual ("Step 2 = Low 2 : text @Lane",
+- Deleting a step asks first, lists the steps that point to it and can re-link them to its next step (never back into the
+  pointing step itself; every labelled branch is kept).
+- ＋ เพิ่มขั้นตอน inserts after the selected (last focused) row and links prev → new → old next; no selection = before the
+  last End. Rows move ↑ / ↓. Next Step / Rule cells have a pick list; a step NAME typed in Next Step becomes its Step ID.
+  Clicking a row highlights its box in the diagram. A non-Decision step with 2+ outputs must label them (warning; drawing a
+  2nd line asks for a label).
+- Level = heading depth 1 / 2 / 3 (template drop-down; "1.1" in a file → 2). Shown as "F01-03 · L2" above the box and in
+  the Spec step table.
+- ID changes go through `remapRefs()` (step.rule/next, routes + dlayout keys, docEx, scenarios: flow, ruleTarget, row
+  flow/steps/rules); `pruneRefs()` drops refs to deleted rules/flows/steps but never touches scenarios (the checker flags them). Import resets a flow's saved layout only when its steps changed (preview says so).
+- Diagram: notes are part of the ELK node (TD right of the box, LR below it), never over boxes/lines. Swimlanes in TD and LR
+  (LR = transposed swimlanes, lane names on the left); in swimlanes the first decision branch leaves from the bottom (TD) /
+  right (LR). ↩ pills and branch labels are placed to avoid boxes, notes, lines and each other.
+- Flow pictures never print below ~8 pt (0.217 mm per drawing px): Flow PDF = one A4/A3 page if readable, else A3 pages cut
+  in gaps between boxes (lane names repeated, "หน้า n/N · แถว · คอลัมน์"); Spec PDF/Word split the flow picture into parts.
+- draw.io lanes keep their orientation (`horizontal=0` ⇒ LR lane, header on the left; old layouts inferred by `dioHz`);
+  the lane strip on cut pages follows the lane origin (QA-10). Drop-down menus are kept inside the viewport (QA-13).
+Scenario / AI (batch D, Ver 2026-12-08 17:41)
+- One entity `state.scenarios[]` for manual, AI and imported scenarios: type E2E (`E2E-NNN`, crosses flows) or SYS
+  (`SYS-<rule prefix>-NNN`, per function); rows = stage, flow, Step IDs, branch, actor/lane, rules, input, doc in/out,
+  expected, actual, result, defect, tester, date. `state.signoff[]` = signers per Main Function. Old `state.aiGuides` are
+  migrated into SYS scenarios on load. AI prompt asks for real Step IDs + branch labels.
+- One checker `scCheck` (badges ✓ / ⚠ / ✕, re-run when flows change): A file/header, B refs (step / rule / flow exists,
+  rule attached to the step = warning), C path (transition allowed, skipped steps, decision branch label, End), D lane /
+  actor / system, E documents (used only after produced, temp `#GR1` → real number), F results / sign-off status,
+  H E2E hand-off (into a non-start step = Error, from mid-flow = Warning, cross-function = Info). A decision that ends a
+  row takes that row's branch first, else the next row's.
+- 🧪 Scenario tab: ＋ เพิ่ม Scenario (E2E / System editor), 🤖 AI / ตัวช่วย, ⤒ นำเข้า Scenario (preview; a scenario with an
+  Error is skipped, warnings import and show; merge by ID then by type + name, never deletes), ⤓ แม่แบบ Scenario
+  (UAT E2E / Test Case System, TH or EN, Lists drop-downs: Result / CaseType stop, others warn; orange fictitious examples),
+  ⤓ Excel Test Scenarios, ⤓ เอกสารรับรองผล (PDF / Word, `Signoff_<E2E|SYS>_<Client>_<Main|CrossFunction>`). List filters
+  type / main / flow / check / status, size line "~xx KB / 240 KB", coverage per flow (decision branches, rules, steps).
+  Viewers: view + export only. A scenario file opened via ⤒ นำเข้า Excel is passed to the scenario import.
+- Size: ~50 scenarios × 10 rows can pass the 240 KB profile limit; proposed (not built) = scenarios in a separate doc.
+- 🧪 สร้าง Scenario dialog (old): topic Flow / กฎหลัก / Rule; tabs ✍ manual ("Step 2 = Low 2 : text @Lane",
   Low = Level, not yet confirmed by user), 🤖 AI (relevant:false ⇒ warning "เนื้อหาไม่สัมพันธ์"), 📦 CO calc.
-  AI scenarios saved in `state.aiGuides`; → Flow; Excel Test Scenarios.
+  AI results become SYS scenarios; → Flow.
 - Helper tabs are guides only, shown only when a matching rule exists (CO calc ← rule text "กล่อง 32 / 24 / 16"),
   and vanish when that rule is deleted.
 Import / Export
@@ -122,14 +197,32 @@ Import / Export
   matching ID has a different name, the default is "add as new". Cover info fills only empty fields unless "replace" is ticked.
 - Templates are CREATE files: no ID columns needed, Steps Seq is a formula, headers matched by name (TH or EN, first line,
   old 2-language headers also accepted). Orange Example sheets are never imported.
+- The import preview lists problems per sheet/row: unknown headers, missing required columns/values, unknown list values
+  (nearest suggested; Type near-miss is mapped, else Process), case fixes, rule refs with no rule, Next Step refs with no
+  step, numeric Next Steps without Step IDs (row-order dependent), diagram warnings. Next Step may use step names.
 - Export Excel asks TH or EN (single-language headers). PDF/Word: section 1 Function Summary + chapters per Main Function;
   section 2 flows grouped 2.g Main → 2.g.m Flow. 📄 เอกสาร Spec tab: tick which Main Functions/rules go into the spec
   (`state.docEx` = excluded rule IDs, saved with profile); flows using a chosen rule follow; file name gets `_<Main>` suffix.
 - Excel edits outside the app: change raw XML; openpyxl drops the x14 dropdowns.
-UI (20261206-0248 redesign, user wants less crowding, grouped functions, rounded corners, buttons in workflow order)
-- Dark theme default; exports stay light. Top menus 📁 ข้อมูล and ⚙ ตั้งค่า; profile bar (select, ✎ จัดการ, 💾 บันทึก,
-  team workspace, 👥 ทีม); pill tabs กฎ / Flow / 📄 เอกสาร Spec + search; per-table 👁 มุมมอง and 🛠 เครื่องมือ menus;
-  Flow view ตาราง / ทั้งคู่ / แผนภาพ; primary add buttons on the left.
+UI (2026-12-08 regroup; user wants less crowding, functions grouped by task in workflow order, rounded corners, primary
+add buttons on the left, dark theme with light exports; the user will say what to change)
+- Header: [⤓ ดาวน์โหลดแม่แบบ] (prominent: first task of external users) · 📁 ไฟล์ (แม่แบบ, ⤒ นำเข้า Excel, ⤓ ส่งออก Excel,
+  สำรอง .json ⤓/⤒) · ⚙ (👀 ดูข้อมูลตัวอย่าง, ⓘ วิธีเริ่มใช้งาน, theme) · the ONLY Google sign-in place: 🔑 button, or
+  👤 e-mail menu (ออกจากระบบ) when signed in.
+- One-row context bar (wraps only below ~1180 px): ลูกค้า select (+ owner e-mail for clients I don't own) + 👥 ลูกค้า & สิทธิ์ │
+  โปรไฟล์ select · 💾 บันทึก · ⋯ โปรไฟล์ (name / new / copy / ⇢ copy to / 🧹 start over / delete) · 🏬 Site & ผู้ใช้งาน (client
+  data) · status (ellipsis).
+- Welcome card (1 ⤓ template → 2 fill → 3 ⤒ import; + add rule / flow / sample) while the open data is empty.
+  Accepting an invitation switches to that client. Importing with no open profile asks for the profile name (default = file name).
+- Tabs 📋 กฎ / 🔀 Flow / 🧪 Scenario / 📄 เอกสาร Spec + search + Site/user filters. Single-item 🛠 menus became buttons
+  (🔤 จัดรหัสตามกฎหลัก, ↻ เรียงรหัส).
+- Flow tab: flow picker + ＋ เพิ่ม Flow + view ตาราง / ทั้งคู่ / แผนภาพ; one "Flow นี้" bar (ID, name, Main Function, ดูกฎ,
+  ลบ Flow, ⤓ PDF เฉพาะ Flow นี้, ⤓/⤒ draw.io); "ทั้งคู่" = table left + sticky diagram right at ≥ 1400 px; one diagram
+  toolbar (direction, Lane, draw.io layout, zoom, ✎ edit, ↺, ↶).
+- 🧪 Scenario tab: see "Scenario / AI" above (batch D built Ver 2026-12-08 17:41).
+- Spec tab: steps 1-2-3 jump to their section; sticky export bar ⤓ เอกสาร Spec (PDF) / (Word).
+- Every downloaded file gets `_YYYYMMDD-HHMM` (Bangkok) before the extension unless it already has one.
+- Templates: Type and Level drop-downs block other values; other drop-downs warn (Excel "warning" style, preview flags them).
 
 ## Client: Crossmax (PRIME WMS) — keep rule sets separate
 Rule sets must not be mixed: Split Order, Packing and STO each live in their own file/profile.
@@ -138,17 +231,31 @@ Split Order (SPL, 15 rules, flow "Platform → Fuze", file `docs/clients/crossma
   delivery status back; Platform own fleet uses the Platform tracking, creates CO 1:1 directly (never via Fuze), and OMS
   polls Get status from the Platform until delivered.
 - Box split (CO calc): LARGEST box first. n = ceil(QTY/32), start with all 32; each 8 of spare turns 32→24 (then 24→16).
-  80 = 32+24+24, 64 = 32+32, 96 = 32+32+32. Boxes sorted big→small, filled in package order.
+  80 = 32+24+24, 64 = 32+32, 96 = 32+32+32. Boxes sorted big→small (CO1, CO2, …). Fill order of Packages/SKUs is
+  not required; only the quantity per CO must match its box size (2026-12-09).
 - 1 Package = 1 Tracking. A CO can span packages; some COs share a package. Per Platform package send ONE tracking =
   tracking of the lowest-seq CO containing it (RTS and Confirm); status goes back to the original Platform package.
 - CO goes to WMS as soon as it is created (no stock check). Cancel before Start Pick ⇒ Confirm Pick blocked; cancel
   before/during Pack ⇒ Confirm Pack blocked. Pack Completed ⇒ GI per CO. Invoice request + AR Invoice only after ALL
   COs of the Sale Order are Pack Completed, then RTS. Tracking fail = Delay, then continue (no loops).
 - Seller own fleet after RTS: Fuze pushes status to OMS, then Confirm to Platform.
+- Answers from the user 2026-12-09:
+  - Filling boxes: no required order of Packages or SKU lines; only the quantity per CO must match the box size.
+  - Delivery status is not part of the split logic: COs are packed and sent to OMS; when all COs of the Sale Order are
+    packed, delivery comes after shipping is complete.
+  - One Sale Order can contain both Seller own fleet and Platform own fleet packages.
+  - Platform own fleet never splits: 1 Package = 1 CO, whatever the quantity.
+  - Fuze: the order is sent once; on an error response there is no automatic retry. The user tells the Fuze admin to fix
+    it, then we re-send manually.
+  - Cancel is for the whole Order only (no partial cancel by Package or SKU).
+  - OMS polls Get status from the Platform about every 5–10 minutes.
 Packing (PCK, 10 rules + flow F01 26 steps; manual 4.3: Web / Web+Inventory / Pack Direct / Cancel Pack)
+- Answers 2026-12-09: Group pick cannot be short — the pick method locks at 100% (no partial pick case). Pack Direct
+  also passes through status Packing.
 STO (Stock Transfer Order)
 - "STO" = system allocates automatically: FEFO for expiry-controlled items, else FIFO by GR Date. "STO w Pick" = user picks manually.
 - STO To ≠ STO From, STO To required, QTY ≤ Stock. Status Draft → New (Submit) → Completed (after Pick & Pack).
+  STO To ≠ STO From is checked from the moment the STO is being created (answer 2026-12-09).
 - Other flows from "WMS User Manual – Crossmax v2.7": INB/MOV/OUT/INV/PRD/INT (Master Data and Report not turned into flows).
 - `build_oms.py` (old claude.ai scratch script) is outdated; regenerate client xlsx with the app's Export Excel.
 
@@ -177,8 +284,14 @@ Answer short questions yourself; delegate real work.
 | `system-qna` | Answers questions about the client systems, rules and the tool, citing files | nothing (read-only) |
 | `ba-analyst` | Business Analyst: writes client rules and flows from requirements, checks consistency, makes import-ready Excel | `docs/clients/` |
 
+Way of working (user decision 2026-12-09, replaces "test every build")
+1. Dev phase: `tool-dev` builds feature by feature, per function. No QA run after each build.
+2. QA comes later and tests ONLY the named function(s) with targeted cases (no full regression), to save time.
+3. While Dev works, BA (and docs) do nothing; each team works on its own part, and the outputs are merged only at the
+   Final step (BA updates client files, docs update guides, QA final check) when the user calls it.
+
 Typical routing
-- "แก้/เพิ่มฟีเจอร์ … แล้วทดสอบ" → `tool-dev`, then `qa-tester` on the new Ver; send QA failures back to `tool-dev`.
+- "แก้/เพิ่มฟีเจอร์ …" → `tool-dev` only; `qa-tester` later on the named function when the user asks.
 - "ทำ Spec ของ …" → `docs-writer`. Hosting/Firebase/way-of-working changed → also `docs-writer` to update the guides.
 - "… ทำงานยังไง / กฎ … คืออะไร" → `system-qna`.
 - "เขียนกฎ / ออกแบบ Flow ของลูกค้า …" → `ba-analyst` (then the user imports the file into the app).
