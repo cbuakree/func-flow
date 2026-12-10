@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <title>Rules &amp; Flow Builder</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +16,8 @@
   --bg:#f3f5f7; --surface:#ffffff; --surface-2:#eaeef2; --line:#d3dbe2; --ink:#18242f; --muted:#5a6b7a;
   --accent:#0b6e8a; --accent-ink:#ffffff; --accent-soft:#dcedf2; --amber:#b86e00; --amber-soft:#fff1d6; --danger:#b3261e; --danger-soft:#fbe4e2; --ok:#2e7d4f; --paper:#ffffff; color-scheme:light}
 *{box-sizing:border-box}
+/* standards mode (DOCTYPE): tables keep the compact line height they had in quirks mode */
+table{line-height:normal}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
 .wrap{max-width:1680px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
@@ -130,14 +133,14 @@ table.grid textarea{tab-size:4}.ctw{position:relative}
 .ctw:hover .ctx,.ctw:focus-within .ctx,.ctw .ctx:focus{opacity:1}@media (hover:none){.ctw .ctx{opacity:.8}}
 table.grid textarea.ml:not(:focus){max-height:7.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
 .ctgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:760px){.ctgrid{grid-template-columns:1fr}}
-.ctta{width:100%;min-height:44vh;font-size:13px;line-height:1.5;tab-size:12;white-space:pre;overflow:auto;resize:vertical;box-sizing:border-box}
+.ctta{display:block;width:100%;min-height:44vh;font-size:13px;line-height:1.5;tab-size:12;white-space:pre;overflow:auto;resize:vertical;box-sizing:border-box}
 .ctpv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:56vh;overflow:auto;background:var(--surface)}
 .ct{line-height:1.55}.ct-title{font-weight:700;font-size:1.05em;margin-bottom:4px}.ct-h{font-weight:700;margin-top:8px;color:var(--accent)}
 .ct-p.ind{padding-left:14px}.ct-ul,.fm .ct-ul{list-style:disc;margin:2px 0;padding:0 0 0 22px}.ct-ul li{margin:1px 0}
 .ct-tb{border-collapse:collapse;margin:4px 0 6px;width:auto}.ct-tb th,.ct-tb td{border:1px solid var(--line);padding:3px 12px;text-align:left;vertical-align:top}.ct-tb th{font-weight:700;background:var(--accent-soft)}
 .ct-ex{border-left:3px solid var(--accent);background:var(--accent-soft);padding:6px 10px;margin-top:8px;border-radius:0 8px 8px 0}.ct-exh{font-weight:700}
-#report .ct{font-size:11.5px}#report .ct-h{color:#0b6e8a}#report table.ct-tb{width:auto;margin:4px 0 6px}#report .ct-tb th{background:#e8f0f4;color:#1a1a1a;border:1px solid #b9c6d0;font-size:11px}#report .ct-tb td{font-size:11px;color:#1a1a1a;border:1px solid #b9c6d0}#report .ct{color:#1a1a1a}
-#report .ct-ex{border-left:3px solid #0b6e8a;background:#f1f5f8}#report .ctd{border:1px solid #d5dde3;border-radius:6px;padding:6px 10px;margin:0 0 8px}#report .ctd h5{margin:0 0 4px;font-size:12px;color:#3b4f60}
+#report .ct{font-size:11.5px}#report .ct-h{color:#13263a}#report table.ct-tb{width:auto;margin:4px 0 6px}#report .ct-tb th{background:#e8f0f4;color:#1a1a1a;border:1px solid #b9c6d0;font-size:11px}#report .ct-tb td{font-size:11px;color:#1a1a1a;border:1px solid #b9c6d0}#report .ct{color:#1a1a1a}
+#report .ct-ex{border-left:3px solid #0b6e8a;background:#f1f5f8}#report .ctd{border:1px solid #d5dde3;border-radius:6px;padding:6px 10px;margin:0 0 8px}#report .ctd h5{margin:0 0 4px;font-size:12px;font-weight:700;color:#13263a}#report .ct-title,#report .ct-exh{color:#13263a}#report .ct-p,#report .ct-ul li{color:#1a1a1a}
 .colbtns{display:flex;gap:6px;flex-wrap:wrap}
 .colpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;margin:4px 0 12px}
 .colpick label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
@@ -331,26 +334,29 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 .legend-sum small{font-weight:400;color:var(--muted)}
 .warns{margin:0;padding:10px 14px 10px 30px;background:var(--amber-soft);border-radius:12px;font-size:13px;color:var(--ink)}
 .warns li+li{margin-top:2px}
-.okmsg{font-size:13px;color:var(--ok)}
+.okmsg{font-size:13px;color:var(--ok)}#warnBox .okmsg{display:block}
 .help{font-size:12px;color:var(--muted)}
 .help code{font-family:var(--mono);background:var(--surface-2);padding:1px 5px;border-radius:4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;z-index:50;max-width:calc(100% - 32px);box-shadow:0 4px 18px rgba(0,0,0,.2)}
 .opt{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
 .opt select{font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
 #report{position:fixed;left:-20000px;top:0;width:1047px;background:#fff;color:#1a1a1a;font-family:var(--font);font-size:12px;line-height:1.45}
-#report h1{font-size:24px;margin:0 0 4px;color:#1f3347}
-#report h2{font-size:17px;margin:18px 0 8px;color:#1f3347;border-bottom:2px solid #0b6e8a;padding-bottom:4px}
-#report h3{font-size:14px;margin:14px 0 6px;color:#0b6e8a}
-#report table.sign td{height:56px;vertical-align:top}#report tr.band td{background:#e8f4f7;color:#0b6e8a;font-weight:600}
-#report h4{font-size:13px;margin:10px 0 6px;color:#3b4f60}
+/* exported documents: always dark text on white, whatever the app theme */
+#report *{color:#1a1a1a}
+#report h1{font-size:26px;font-weight:700;margin:0 0 4px;color:#13263a}
+#report h2{font-size:18px;font-weight:700;margin:18px 0 8px;color:#13263a;border-bottom:2px solid #1f3347;padding-bottom:4px}
+#report h3{font-size:15px;font-weight:700;margin:14px 0 6px;color:#13263a}#report h3 span{color:#333!important}
+#report table.sign td{height:56px;vertical-align:top}#report tr.band td{background:#e8f0f4;color:#13263a;font-weight:700}
+#report h4{font-size:13px;font-weight:700;margin:10px 0 6px;color:#1f3347}
 #report table{border-collapse:collapse;width:100%;margin:4px 0 10px}
-#report th{background:#1f3347;color:#fff;font-weight:600;text-align:left;padding:5px 6px;font-size:11px;border:1px solid #1f3347}
+#report th,#report th *{background:#1f3347;color:#fff;font-weight:600;text-align:left;padding:5px 6px;font-size:11px;border:1px solid #1f3347}
+#report table,#report td{color:#1a1a1a}
 #report td{border:1px solid #b9c6d0;padding:5px 6px;vertical-align:top;font-size:11px}
 #report td.k{background:#e8f0f4;font-weight:600;width:180px}
 #report .fig{text-align:center;padding:6px 0 10px}
-#report .fig img{max-width:100%;max-height:640px}
-#report .fig .cap{color:#5a6b7a;font-size:11px;margin-top:2px}
-#report .meta{color:#5a6b7a;font-size:12px;margin-bottom:10px}
+#report .fig img{display:block;margin:0 auto;max-width:100%;max-height:640px}
+#report .fig .cap{color:#333;font-size:11px;margin-top:2px}
+#report .meta{color:#333;font-size:12px;margin-bottom:10px}
 /* ---- 2026-12-08 regroup (batch C) ---- */
 .tplbtn{border-color:var(--accent);color:var(--accent);font-weight:600}
 .ctxbar{flex-wrap:nowrap;gap:10px}
@@ -416,7 +422,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
 <div class="wrap">
   <header class="appbar">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-08 17:41</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-09 18:35</span></h1>
       <p>กฎทางธุรกิจเฉพาะลูกค้า → ขั้นตอนงานและ Flow → Scenario และเอกสาร Spec</p>
     </div>
     <nav class="menus" aria-label="เมนูหลัก">
@@ -684,8 +690,8 @@ function ctDocx(t){
   const p = (txt, o={}, b={}) => `<w:p><w:pPr>${o.keep?"<w:keepNext/>":""}<w:spacing w:before="${o.before||0}" w:after="${o.after??40}"/>${b.ex&&!o.ind?exP(b):""}${o.ind||""}</w:pPr>${run(txt,o)}</w:p>`;
   B.forEach(b=>{
     if (b.t==="gap") return;
-    if (b.t==="title") x+=p(b.text,{b:1,sz:22,after:80,keep:1},b);
-    else if (b.t==="h") x+=p(b.text,{b:1,color:"0B6E8A",before:80,keep:1},b);
+    if (b.t==="title") x+=p(b.text,{b:1,sz:22,color:"13263A",after:80,keep:1},b);
+    else if (b.t==="h") x+=p(b.text,{b:1,color:"13263A",before:80,keep:1},b);
     else if (b.t==="exh") x+=p(b.text,{b:1,before:100,keep:1},b);
     else if (b.t==="li") x+=p("• "+b.text,{ind:`${b.ex?'<w:shd w:val="clear" w:color="auto" w:fill="F1F5F8"/>':""}<w:ind w:left="${b.ex?560:360}" w:hanging="200"/>`},b);
     else if (b.t==="table"){ const n=b.rows[0].length, w=Math.min(3000, Math.floor(9000/n)); x+=dTable(b.rows[0], b.rows.slice(1), Array(n).fill(w)); }
@@ -2381,7 +2387,7 @@ $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลั
     const c=document.createElement("canvas"); c.width=im.naturalWidth+pad*2; c.height=im.naturalHeight+head+Math.round(PADB*k); const g=c.getContext("2d");
     g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height);
     g.fillStyle="#18242f"; g.font=`bold ${Math.round(18*k)}px ${FONT_FAMILY}`; g.fillText(`${fl.id}  ${fl.name}`, pad, Math.round(30*k));
-    g.fillStyle="#5a6b7a"; g.font=`${Math.round(12*k)}px ${FONT_FAMILY}`;
+    g.fillStyle="#333333"; g.font=`${Math.round(12*k)}px ${FONT_FAMILY}`;
     g.fillText([meta, multi && `หน้า ${n+1}/${tiles.length} · แถว ${t.r}/${t.rows} คอลัมน์ ${t.c}/${t.cols}`].filter(Boolean).join("  ·  "), pad, Math.round(50*k));
     g.drawImage(im, pad, head);
     if (n) pdf.addPage(pg.f, pg.o);
@@ -2843,22 +2849,36 @@ function scParseBook(wbk){
   const sign=(SG?.rows||[]).filter(r=>r.role||r.name).map(r=>{ const x=Object.fromEntries(SC_SIGN.map(c=>[c.k, r[c.k]||""])); x.role=scListFix(x.role, SC_L.SignRole); if (!SC_L.SignRole.includes(x.role)) file.push({sev:"W", msg:`ชีท "${SG.sheet}" แถว ${xr(r)}: บทบาท "${x.role}" ไม่อยู่ในรายการ (${SC_L.SignRole.join(", ")})`}); return x; });
   return {list, file, sign, US, found:!!(ST||TC||SG), sheets:wbk.SheetNames};
 }
+/* fill the header fields the file left blank from the stored scenario (what scApply keeps), so the check matches what is saved (QA-17) */
+function scFill(sc, o){ const x={...sc}; SC_HEADK.forEach(k=>{ const v=x[k]; if (!(Array.isArray(v) ? v.length : String(v??"").trim()) && o[k]!=null) x[k]=Array.isArray(o[k]) ? [...o[k]] : o[k]; }); return x; }
+const scOpOf = p => p.choice==="new" ? (p.chkN.sev==="E" ? "skip" : "create") : (p.chkU.sev==="E" ? "skip" : "update");
 function scPlan(B){
   const used=new Set((state.scenarios||[]).map(s=>s.id)), plan=[];
-  B.list.forEach(it=>{ const sc=it.sc, pre=[...(it.pre||[]), ...scNormalize(sc)], chk=scCheck(sc, pre);
-    const byId = sc.id && (state.scenarios||[]).find(x=>x.id.toLowerCase()===sc.id.toLowerCase());
-    const old = byId || (state.scenarios||[]).find(x=>x.type===sc.type && nmEq(x.name, sc.name));
-    let op = chk.sev==="E" ? "skip" : old ? "update" : "create", note="";
-    if (byId && byId.type!==sc.type){ chk.issues.push({sev:"E", code:"A02", row:null, msg:`รหัส ${sc.id} เป็น Scenario ประเภท ${byId.type} อยู่แล้ว`}); op="skip"; }
-    if (op==="create"){ const idOk = sc.id && !used.has(sc.id) && (sc.type==="E2E" ? /^E2E-\d+$/i.test(sc.id) : /^SYS-[A-Z]+-\d+$/i.test(sc.id));
-      if (sc.id && !idOk) note=`รหัส "${sc.id}" ใช้ไม่ได้ ระบบออกรหัสใหม่`;
-      sc.id = idOk ? sc.id.toUpperCase() : scNextId(sc.type, scMain(sc), used); used.add(sc.id); }
-    if (op==="update"){ if (old.name!==sc.name) note=`ชื่อเดิม "${old.name}"`; sc.id=old.id; }
-    plan.push({...it, op, old, chk, note}); });
+  B.list.forEach(it=>{ const raw=it.sc;
+    const byId = raw.id && (state.scenarios||[]).find(x=>x.id.toLowerCase()===raw.id.toLowerCase());
+    const old = byId || (state.scenarios||[]).find(x=>x.type===raw.type && nmEq(x.name, raw.name));
+    if (byId && byId.type!==raw.type){ const chk=scCheck(raw, [...(it.pre||[]), ...scNormalize(raw)]); chk.issues.push({sev:"E", code:"A02", row:null, msg:`รหัส ${raw.id} เป็น Scenario ประเภท ${byId.type} อยู่แล้ว`}); chk.sev="E";
+      plan.push({...it, op:"skip", old, chk, note:""}); return; }
+    if (!old){ const chk=scCheck(raw, [...(it.pre||[]), ...scNormalize(raw)]); let note="", op = chk.sev==="E" ? "skip" : "create";
+      if (op==="create"){ const idOk = raw.id && !used.has(raw.id) && (raw.type==="E2E" ? /^E2E-\d+$/i.test(raw.id) : /^SYS-[A-Z]+-\d+$/i.test(raw.id));
+        if (raw.id && !idOk) note=`รหัส "${raw.id}" ใช้ไม่ได้ ระบบออกรหัสใหม่`;
+        raw.id = idOk ? raw.id.toUpperCase() : scNextId(raw.type, scMain(raw), used); used.add(raw.id); }
+      plan.push({...it, op, old:null, chk, note}); return; }
+    // matched an existing scenario: check the merged result (blank fields keep the stored values)
+    const scU=scFill(raw, old); scU.id=old.id; if (nmEq(old.name, raw.name)) scU.name=old.name;   // matched by name: keep the stored name (case)
+    const chkU=scCheck(scU, [...(it.pre||[]), ...scNormalize(scU)]);
+    const conflict = !!byId && !nmEq(byId.name, raw.name);   // same ID, different name (QA-18): warn, default = add as new
+    const p={...it, sc:scU, scN:raw, old, chkU, chkN:null, conflict, note:""};
+    if (conflict){ p.chkN=scCheck(raw, [...(it.pre||[]), ...scNormalize(raw)]); p.choice = p.chkN.sev!=="E" ? "new" : "update"; }
+    else p.choice="update";
+    p.op=scOpOf(p); p.chk = p.choice==="new" ? p.chkN : chkU;
+    plan.push(p); });
   return plan;
 }
 function scApply(plan, B){
-  plan.filter(p=>p.op!=="skip").forEach(p=>{ const sc=p.sc; sc.at=sc.at||new Date().toISOString().slice(0,10);
+  const used=new Set([...(state.scenarios||[]).map(s=>s.id), ...plan.filter(p=>p.op==="create" && !p.conflict).map(p=>p.sc.id)]);
+  plan.filter(p=>p.op!=="skip").forEach(p=>{ if (p.conflict && p.choice==="new"){ p.sc=p.scN; p.sc.id=scNextId(p.sc.type, scMain(p.sc), used); }
+    const sc=p.sc; sc.at=sc.at||new Date().toISOString().slice(0,10);
     if (p.op==="update"){ const o=p.old; SC_HEADK.forEach(k=>{ const v=sc[k]; if (Array.isArray(v) ? v.length : String(v??"").trim()) o[k]=v; }); o.rows=sc.rows; o.source=o.source||"import"; o.upd=new Date().toISOString().slice(0,10); }
     else state.scenarios.push(sc); });
   (B.sign||[]).forEach(x=>{ const o=state.signoff.find(y=>nmEq(y.main,x.main) && y.role===x.role && nmEq(y.name,x.name)); o ? Object.assign(o, x) : state.signoff.push(x); });
@@ -2873,18 +2893,27 @@ function scImportFile(f){ return (async()=>{
     if (!B.list.length && !B.sign.length){ toast(`ไม่มีข้อมูลให้นำเข้า (ชีท Scenario ว่าง) · ชีทตัวอย่างไม่ถูกนำเข้า ให้คัดลอกแถวไปวางในชีทหลัก`, 7000); return; }
     const plan=scPlan(B); let PFNAME = !PF.cur ? ($("#pfName").value.trim() || f.name.replace(/\.[^.]+$/,"").replace(/_\d{8}-\d{4}$/,"")) : "";
     const n=o=>plan.filter(p=>p.op===o).length, cnt=L=>["E","W","I"].map(s=>{ const k=L.filter(x=>x.sev===s).length; return k?`<span class="scb ${s==="E"?"e":s==="W"?"w":"i"}">${s==="E"?"✕":s==="W"?"⚠":"ℹ"} ${k}</span>`:""; }).join(" ");
-    const opT={create:["c","เพิ่มใหม่"], update:["u","อัปเดต"], skip:["d","ไม่นำเข้า"]};
+    const opT={create:["c","เพิ่มใหม่"], update:["u","อัปเดต"], skip:["d","ไม่นำเข้า"]}, CF=plan.filter(p=>p.conflict);
+    const opCell = (p,i) => !p.conflict ? `<span class="op ${opT[p.op][0]}">${opT[p.op][1]}</span>`
+      : `<select class="field" data-scimp="${i}" aria-label="วิธีนำเข้า ${esc(p.old.id)}"><option value="new"${p.choice==="new"?" selected":""}${p.chkN.sev==="E"?" disabled":""}>เพิ่มเป็นรายการใหม่ (รหัสใหม่)${p.chkN.sev==="E"?" · มี Error":""}</option><option value="update"${p.choice==="update"?" selected":""}${p.chkU.sev==="E"?" disabled":""}>อัปเดต ${esc(p.old.id)} (เปลี่ยนชื่อ แทนที่ขั้นตอน)${p.chkU.sev==="E"?" · มี Error":""}</option></select>`;
+    const idCell = p => p.conflict && p.choice==="new" ? "(รหัสใหม่)" : p.op==="skip" ? (p.sc.id||"-") : p.sc.id;
+    const nmOf = p => p.conflict && p.choice==="new" ? p.scN.name : p.sc.name;
+    const planHTML = () => (plan.length ? `<table class="tm sctab"><thead><tr><th>ผล</th><th>รหัส</th><th>Scenario</th><th>ประเภท</th><th>ขั้น</th><th>ตรวจ</th></tr></thead><tbody>${plan.map((p,i)=>`<tr><td>${opCell(p,i)}</td><td class="mono">${esc(idCell(p))}</td><td>${esc(nmOf(p))}${p.note?`<div class="help">${esc(p.note)}</div>`:""}${p.conflict?`<div class="help">⚠ รหัส ${esc(p.old.id)} ชื่อเดิม "${esc(p.old.name)}"</div>`:""}</td><td>${p.sc.type==="E2E"?"E2E UAT":"System · "+esc(p.sc.caseType||"")}</td><td>${p.sc.rows.length}</td><td>${cnt(p.chk.issues)||SC_BADGE.OK}</td></tr>`).join("")}</tbody></table>` : "")
+      + plan.filter(p=>p.chk.issues.length).map(p=>`<details class="impsec"${p.op==="skip"?" open":""}><summary>${SC_BADGE[p.chk.sev]} ${esc(nmOf(p))} <span class="help">ชีท ${esc(p.sheet)}</span></summary>${scIssuesHTML(p.chk.issues, p.conflict&&p.choice==="new"?p.scN:p.sc, p.xrows)}</details>`).join("");
+    const sumHTML = () => `<li><span class="op c">เพิ่มใหม่</span> ${n("create")} Scenario</li><li><span class="op u">อัปเดต</span> ${n("update")} Scenario</li><li><span class="op d">ไม่นำเข้า (มี Error)</span> ${n("skip")} Scenario</li>${B.sign.length?`<li>ผู้ลงนาม ${B.sign.length} คน</li>`:""}${B.US?.rows?.some(r=>r.name)?`<li>ผู้ใช้งาน ${B.US.rows.filter(r=>r.name).length} คน</li>`:""}`;
     const body = impTarget(PFNAME) + (!PF.cur ? `<label class="mlabel" style="padding:0 0 8px">ชื่อโปรไฟล์ที่จะบันทึก<input class="field" id="impPfName" value="${esc(PFNAME)}"></label>` : "")
       + (SAMPLE_ON ? `<div class="mdwarn">ข้อมูลบนหน้าจอเป็นข้อมูลตัวอย่าง Scenario จะถูกตรวจกับ Flow ตัวอย่าง และบันทึกรวมเป็นโปรไฟล์ใหม่</div>` : "")
-      + `<div class="mdinfo" style="margin-bottom:8px">ระบบตรวจทุก Scenario กับ Flow และกฎในโปรไฟล์นี้ · <b>Scenario ที่มี Error จะไม่ถูกนำเข้า</b> (Scenario อื่นนำเข้าได้) · Warning นำเข้าได้และแสดงที่ป้ายของ Scenario · จับคู่ด้วยรหัส Scenario แล้วจึงชื่อ ชื่อเดิม = แทนที่ขั้นตอนของ Scenario นั้น · Scenario ที่ไม่อยู่ในไฟล์ไม่ถูกแก้หรือลบ</div>`
-      + `<ul class="sum"><li><span class="op c">เพิ่มใหม่</span> ${n("create")} Scenario</li><li><span class="op u">อัปเดต</span> ${n("update")} Scenario</li><li><span class="op d">ไม่นำเข้า (มี Error)</span> ${n("skip")} Scenario</li>${B.sign.length?`<li>ผู้ลงนาม ${B.sign.length} คน</li>`:""}${B.US?.rows?.some(r=>r.name)?`<li>ผู้ใช้งาน ${B.US.rows.filter(r=>r.name).length} คน</li>`:""}</ul>`
+      + `<div class="mdinfo" style="margin-bottom:8px">ระบบตรวจทุก Scenario กับ Flow และกฎในโปรไฟล์นี้ · <b>Scenario ที่มี Error จะไม่ถูกนำเข้า</b> (Scenario อื่นนำเข้าได้) · Warning นำเข้าได้และแสดงที่ป้ายของ Scenario · จับคู่ด้วยรหัส Scenario แล้วจึงชื่อ ตรงกัน = แทนที่ขั้นตอนของ Scenario นั้น (ช่องหัวที่ไฟล์เว้นว่างใช้ค่าเดิม) · รหัสตรงแต่ชื่อต่าง = เตือนและเลือกเพิ่มเป็นรายการใหม่ได้ · Scenario ที่ไม่อยู่ในไฟล์ไม่ถูกแก้หรือลบ</div>`
+      + `<ul class="sum" id="scImpSum">${sumHTML()}</ul>`
       + (B.file.length ? `<div class="mdwarn"><b>ตรวจไฟล์</b><ul style="margin:4px 0">${B.file.map(x=>`<li>${x.sev==="E"?"✕":"⚠"} ${esc(x.msg)}</li>`).join("")}</ul></div>` : "")
-      + (plan.length ? `<table class="tm sctab"><thead><tr><th>ผล</th><th>รหัส</th><th>Scenario</th><th>ประเภท</th><th>ขั้น</th><th>ตรวจ</th></tr></thead><tbody>${plan.map((p,i)=>`<tr><td><span class="op ${opT[p.op][0]}">${opT[p.op][1]}</span></td><td class="mono">${esc(p.op==="skip"?(p.sc.id||"-"):p.sc.id)}</td><td>${esc(p.sc.name)}${p.note?`<div class="help">${esc(p.note)}</div>`:""}</td><td>${p.sc.type==="E2E"?"E2E UAT":"System · "+esc(p.sc.caseType||"")}</td><td>${p.sc.rows.length}</td><td>${cnt(p.chk.issues)||SC_BADGE.OK}</td></tr>`).join("")}</tbody></table>` : "")
-      + plan.filter(p=>p.chk.issues.length).map(p=>`<details class="impsec"${p.op==="skip"?" open":""}><summary>${SC_BADGE[p.chk.sev]} ${esc(p.sc.name)} <span class="help">ชีท ${esc(p.sheet)}</span></summary>${scIssuesHTML(p.chk.issues, p.sc, p.xrows)}</details>`).join("");
+      + (CF.length ? `<div class="mdwarn"><b>รหัส Scenario ตรงแต่ชื่อต่าง ${CF.length} รายการ</b> · อาจพิมพ์รหัสผิด ถ้าอัปเดตจะเปลี่ยนชื่อและแทนที่ขั้นตอน (รวมผลทดสอบเดิม) ของ Scenario นั้น · ค่าเริ่มต้น = <b>เพิ่มเป็นรายการใหม่</b> (ออกรหัสใหม่ ของเดิมอยู่ครบ) เลือกได้ในคอลัมน์ "ผล"<ul style="margin:4px 0">${CF.map(p=>`<li>${esc(p.old.id)}: ชื่อเดิม "${esc(p.old.name)}" · ในไฟล์ "${esc(p.scN.name)}"</li>`).join("")}</ul></div>` : "")
+      + `<div id="scImpPlan">${planHTML()}</div>`;
     const go=plan.filter(p=>p.op!=="skip").length+B.sign.length;
     const md=modal({title:`นำเข้า Scenario: ${esc(f.name)}`, wide:true, body, actions:[{label:"ยกเลิก", cls:"ghost", onClick:closeModal},
       ...(go?[{label:`✓ ยืนยันนำเข้า${n("skip")?` (ข้าม ${n("skip")} Scenario ที่มี Error)`:""}`, cls:"primary", onClick:()=>{ const nm=$("#impPfName")?.value.trim(); closeModal(); pushUndo(); if (nm && !PF.cur) $("#pfName").value=nm;
         scApply(plan, B); impCommit(); renderAll(); showTab("scen"); toast(`นำเข้า Scenario แล้ว: เพิ่ม ${n("create")} อัปเดต ${n("update")}${n("skip")?` · ไม่นำเข้า ${n("skip")} (มี Error)`:""}`, 6000); }}]:[])]});
+    md.addEventListener("change", ev=>{ const sl=ev.target.closest("[data-scimp]"); if (!sl) return; const p=plan[+sl.dataset.scimp]; p.choice=sl.value; p.op=scOpOf(p); p.chk = p.choice==="new" ? p.chkN : p.chkU;
+      md.querySelector("#scImpPlan").innerHTML=planHTML(); md.querySelector("#scImpSum").innerHTML=sumHTML(); });
     md.addEventListener("input", ev=>{ if (ev.target.id==="impPfName"){ PFNAME=ev.target.value; const t=md.querySelector(".imptgt"); if (t) t.outerHTML=impTarget(PFNAME); } });
   }catch(err){ console.error(err); toast("อ่านไฟล์ไม่สำเร็จ: "+(err?.message||err), 5000); }
 })(); }
@@ -2990,7 +3019,7 @@ function scDocModel(g){
   const title = E2E ? "เอกสารรับรองผลการทดสอบ UAT (E2E)" : "เอกสารรับรองผลการทดสอบระบบ (System Test)";
   const cover = [["ฟังก์ชันหลัก", E2E && g.key==="E2E|*" ? [...g.mains].join(", ") : g.main], ["ลูกค้า", i.client], ["โครงการ", i.project],
     ["รอบทดสอบ", uniq(g.list.map(s=>s.round)).join(", ")], ["สภาพแวดล้อม", uniq(g.list.map(s=>s.env)).join(", ")], ["Site", uniq(g.list.flatMap(s=>[s.site, ...(s.rows||[]).map(r=>r.site)])).join(", ")],
-    ["เวอร์ชันเอกสาร", i.ver], ["วันที่", today], ["จำนวน Scenario", String(g.list.length)]].map(([k,v])=>[k, v||"-"]);
+    ["เวอร์ชันเอกสาร", i.ver||"1"], ["วันที่", today], ["จำนวน Scenario", String(g.list.length)]].map(([k,v])=>[k, v||"-"]);
   B.push({k:"h2", t:"ประวัติเอกสาร"}, {k:"table", head:["เวอร์ชัน","วันที่","ผู้แก้ไข","รายการเปลี่ยนแปลง"], w:[12,14,24,50], rows:[[i.ver||"1", today, i.by||"", "จัดทำเอกสารรับรองผลการทดสอบ"],["","","",""]]});
   B.push({k:"h1", t:"1. ขอบเขต"}, {k:"p", t:`ฟังก์ชันหลัก: ${cover[0][1]} · ประเภท: ${E2E?"E2E UAT Scenario":"System Test Case"}`});
   B.push({k:"table", head:["Flow ID","ชื่อ Flow","ฟังก์ชันหลัก"], w:[16,60,24], rows:flows.length?flows.map(f=>{ const x=FL.find(y=>y.id===f); return [f, x?.name||"(ไม่พบ Flow)", x?.main||""]; }):[["-","",""]]});
@@ -3019,6 +3048,7 @@ function scDocModel(g){
       : {k:"table", head:["ลำดับ","ขั้นตอน","ทางที่เลือก","สิ่งที่ทำ","ข้อมูลทดสอบ","กฎที่ตรวจ","ผลที่คาดหวัง","ผลจริง","ผล","ผู้ทดสอบ / วันที่"], w:[11,14,7,13,11,7,14,10,5,8], rows});
   });
   let sec=5;
+  if (E2E) B.push({k:"h1", t:`${sec++}. ความครอบคลุม`}, {k:"p", t:"ไม่ใช้กับ E2E UAT · ความครอบคลุมของทาง Decision / กฎ / ขั้นตอน อยู่ในเอกสารรับรองผล System Test ของแต่ละฟังก์ชัน"});
   if (!E2E){ B.push({k:"h1", t:`${sec++}. ความครอบคลุม`});
     flows.forEach(f=>{ const V=scCoverage(f, g.list), miss=a=>a.filter(x=>!x.ok);
       B.push({k:"h2", t:`${f} ${FL.find(x=>x.id===f)?.name||""}`}, {k:"table", head:["รายการ","ครอบคลุม","ยังไม่ได้ทดสอบ"], w:[22,14,64], rows:[
@@ -3043,7 +3073,7 @@ function scDocHTML(M){
 }
 function scDocDocx(M){
   const TW=14600, wd=w=>{ const s=w.reduce((a,b)=>a+b,0); return w.map(x=>Math.round(x/s*TW)); };
-  let body=para(M.title,{style:"Title"})+para(M.sub,{color:"5A6B7A",after:200})+dTable(null, M.cover, [3400,11200]);
+  let body=para(M.title,{style:"Title"})+para(M.sub,{color:"333333",after:200})+dTable(null, M.cover, [3400,11200]);
   M.blocks.forEach(b=>{ if (b.k==="h1") body+=para(b.t,{style:"Heading1"}); else if (b.k==="h2") body+=para(b.t,{style:"Heading2"}); else if (b.k==="p") body+=para(b.t); else if (b.k==="li") body+=para("• "+b.t,{after:40});
     else if (b.k==="warn") body+=para("⚠ "+b.t,{color:"9B1C1C",b:1});
     else body+=dTable(b.head, b.rows.map(r=>r.band?[r.band, ...b.head.slice(1).map(()=>"")]:(b.k==="sign"?r.map((v,j)=>j===3?"\n\n\n":v):r)), wd(b.w)); });
@@ -3538,13 +3568,13 @@ const ruleCell = (r,k) => k==="impl" ? [r.impl, ctCell(r.implDetail)].filter(Boo
 const CT_RULE_F = [["cond","Condition (IF)"],["action","Action (THEN)"],["exception","Exception"],["implDetail","Implementation Detail"]], CT_STEP_F = [["desc","รายละเอียด"],["note","Flow Note"]];
 const ctItems = (list, F) => list.flatMap(r=>F.filter(([k])=>ctRich(r[k])).map(([k,l])=>({r, k, l, v:r[k]})));
 const ctDetailHTML = (items, head) => items.length ? `<div class="blk"><h4>${esc(head)}</h4></div>` + items.map(x=>`<div class="blk ctd"><h5>${esc(x.r.id)} ${esc(x.r.name)} · ${esc(x.l)}</h5>${ctHTML(x.v)}</div>`).join("") : "";
-const ctDetailDocx = (items, head) => items.length ? para(head,{b:1,color:"3B4F60",after:60}) + items.map(x=>para(`${x.r.id} ${x.r.name} · ${x.l}`,{b:1,after:40}) + ctDocx(x.v) + para("",{after:80})).join("") : "";
+const ctDetailDocx = (items, head) => items.length ? para(head,{b:1,color:"1F3347",after:60}) + items.map(x=>para(`${x.r.id} ${x.r.name} · ${x.l}`,{b:1,after:40}) + ctDocx(x.v) + para("",{after:80})).join("") : "";
 async function svgToPng(svgText, o={}){
   const doc = new DOMParser().parseFromString(svgText,"image/svg+xml"); const el=doc.documentElement;
   const vb = (el.getAttribute("viewBox")||"0 0 800 600").split(/[\s,]+/).map(Number);
   const cr = o.crop || {x:vb[0]||0, y:vb[1]||0, w:vb[2], h:vb[3]}; const w=Math.ceil(cr.w), h=Math.ceil(cr.h);
   el.setAttribute("viewBox",`${cr.x} ${cr.y} ${w} ${h}`); el.setAttribute("width",w); el.setAttribute("height",h); el.removeAttribute("style");
-  let txt = new XMLSerializer().serializeToString(el); if (o.extra) txt = txt.replace(/<\/svg>\s*$/, o.extra+"</svg>");
+  let txt = new XMLSerializer().serializeToString(el).replace(/fill="#7a8a98"/g,'fill="#4b5a67"').replace(/fill="#5a6b7a"/g,'fill="#33414d"'); if (o.extra) txt = txt.replace(/<\/svg>\s*$/, o.extra+"</svg>");
   const url = URL.createObjectURL(new Blob([txt],{type:"image/svg+xml;charset=utf-8"}));
   const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error("แปลง Flow เป็นรูปภาพไม่สำเร็จ")); i.src=url; });
   // raster size: up to 2x, at most 12000 px on a side and 60 Mpx (browser canvas limits)
@@ -3651,7 +3681,7 @@ async function reportPdf(html, name){
 
 /* ---------- Word (.docx) ---------- */
 const xe = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
-const run = (t,o={}) => String(t??"").split(/\r?\n/).map((ln,i)=>`<w:r><w:rPr>${o.b?"<w:b/><w:bCs/>":""}${o.color?`<w:color w:val="${o.color}"/>`:""}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:""}</w:rPr>${i?"<w:br/>":""}<w:t xml:space="preserve">${xe(ln)}</w:t></w:r>`).join("");
+const run = (t,o={}) => String(t??"").split(/\r?\n/).map((ln,i)=>`<w:r><w:rPr>${o.b?"<w:b/><w:bCs/>":""}${o.color?`<w:color w:val="${o.color}"/>`:o.style?"":`<w:color w:val="1A1A1A"/>`}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:""}</w:rPr>${i?"<w:br/>":""}<w:t xml:space="preserve">${xe(ln)}</w:t></w:r>`).join("");
 const para = (t,o={}) => `<w:p><w:pPr>${o.style?`<w:pStyle w:val="${o.style}"/>`:""}${o.after!=null?`<w:spacing w:after="${o.after}"/>`:""}${o.jc?`<w:jc w:val="${o.jc}"/>`:""}</w:pPr>${run(t,o)}</w:p>`;
 function dTable(head, rows, widths){
   const tw = widths.reduce((a,b)=>a+b,0);
@@ -3668,7 +3698,7 @@ $("#btnDocx").addEventListener("click", e => busy(e.currentTarget, "กำลั
   if (!window.JSZip) throw new Error("ตัวสร้าง Word ยังโหลดไม่เสร็จ");
   const flows = await flowImages({w:920, h:510}); const zip = new JSZip(); const i=state.info; const rels=[]; let body="";
   body += para(i.title||"Business Rules & Process Flow",{style:"Title"});
-  body += para([i.client,i.project,i.ver&&("Version "+i.ver),i.date].filter(Boolean).join(" · "),{color:"5A6B7A",after:200});
+  body += para([i.client,i.project,i.ver&&("Version "+i.ver),i.date].filter(Boolean).join(" · "),{color:"333333",after:200});
   body += dTable(null, INFO_FIELDS.filter(f=>f.k!=="title").map(f=>[`${f.th} (${f.en})`, i[f.k]||""]), [3400,10600]);
   body += para("1. กฎทางธุรกิจ (Business Rules)",{style:"Heading1"});
   const SR=specRules(); if (SR.length){ const G=ruleGroups(SR), W=[850,1350,1450,1050,2050,2250,1150,1350,1650,850];
@@ -3681,7 +3711,7 @@ $("#btnDocx").addEventListener("click", e => busy(e.currentTarget, "กำลั
     if (f.gHead) body += para(`${f.gNo} ${f.gHead} (${f.gN} Flow)`,{style:"Heading2"});
     body += para(`${f.sec} ${f.id} ${f.name}`,{style:"Heading3"});
     f.pics.forEach((p,j)=>{ const id=`${n+1}_${j+1}`, rid="rIdImg"+id; zip.file(`word/media/flow${id}.png`, p.dataUrl.split(",")[1], {base64:true}); rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/flow${id}.png"/>`);
-      body += dImage(rid, 1000+(n+1)*100+j, p.dw, p.dh); if (p.part) body += para(`${f.id} · ${p.part}`,{color:"5A6B7A",sz:16,jc:"center",after:160}); });
+      body += dImage(rid, 1000+(n+1)*100+j, p.dw, p.dh); if (p.part) body += para(`${f.id} · ${p.part}`,{color:"333333",sz:16,jc:"center",after:160}); });
     body += dTable(RPT_STEP.map(c=>c[1]), f.steps.map(s=>RPT_STEP.map(([k])=>k==="desc"?ctCell(s[k]):(s[k]||""))), [950,600,2900,1100,1300,1100,1900,1150,3000]) + ctDetailDocx(ctItems(f.steps, CT_STEP_F), `เงื่อนไขของขั้นตอน · ${f.id}`);
   });
   await docxSave(body, rels, zip, fileBase()+specSuffix()+".docx");
@@ -3695,7 +3725,7 @@ async function docxSave(body, rels, zip, name){
   zip.file("word/_rels/document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${rels.join("")}</Relationships>`);
   const font = `<w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:eastAsia="Tahoma" w:cs="Tahoma"/>`;
   const hs = (id,name,sz,color,before) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${before}" w:after="120"/>${id==="Heading1"?'<w:outlineLvl w:val="0"/>':id==="Heading2"?'<w:outlineLvl w:val="1"/>':id==="Heading3"?'<w:outlineLvl w:val="2"/>':""}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${color}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`;
-  zip.file("word/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${font}<w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:bidi="th-TH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs("Title","Title",40,"1F3347",0)}${hs("Heading1","heading 1",30,"1F3347",360)}${hs("Heading2","heading 2",24,"0B6E8A",240)}${hs("Heading3","heading 3",21,"3B4F60",200)}</w:styles>`);
+  zip.file("word/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${font}<w:color w:val="1A1A1A"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:bidi="th-TH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs("Title","Title",40,"13263A",0)}${hs("Heading1","heading 1",30,"13263A",360)}${hs("Heading2","heading 2",25,"13263A",240)}${hs("Heading3","heading 3",22,"1F3347",200)}</w:styles>`);
   zip.file("word/document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${sect}</w:body></w:document>`);
   const blob = await zip.generateAsync({type:"blob", mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
   await saveFile(name, blob);

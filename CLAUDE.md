@@ -79,7 +79,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-08 17:41** (batch D scenarios: templates, import + checker, list/coverage, sign-off docs; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-09 18:35** (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -180,6 +180,22 @@ Scenario / AI (batch D, Ver 2026-12-08 17:41)
   ⤓ Excel Test Scenarios, ⤓ เอกสารรับรองผล (PDF / Word, `Signoff_<E2E|SYS>_<Client>_<Main|CrossFunction>`). List filters
   type / main / flow / check / status, size line "~xx KB / 240 KB", coverage per flow (decision branches, rules, steps).
   Viewers: view + export only. A scenario file opened via ⤒ นำเข้า Excel is passed to the scenario import.
+- Scenario import merge (Ver 2026-12-09 17:57, QA-17/18): header fields the file leaves blank keep the stored values and
+  the check runs on that merged result (steps-only update files work); a match by name keeps the stored name (case);
+  same ID + different name ⇒ preview warns, per-row choice เพิ่มเป็นรายการใหม่ (default, new ID) / อัปเดต (an option
+  whose check has an Error is disabled; if "add as new" has an Error the default becomes อัปเดต). Confirmed by the user
+  2026-12-09.
+- Sign-off docs (QA-19): empty document version = "1" on cover and history; E2E docs keep section "5. ความครอบคลุม"
+  (text: not used for E2E) so numbering matches System docs (6 Defect, 7 open points, 8 sign-off). Confirmed by the
+  user 2026-12-09.
+- Exported documents are always dark text on white, whatever the app theme (user, Ver 2026-12-09 18:35): `#report` body
+  #1a1a1a, headings dark navy #13263a bold with size by level (h1 26 / h2 18 underlined / h3 15 / h4 13 px), table
+  headers white on #1f3347, condition-block headings navy, captions/meta #333; flow PDF caption #333 and exported flow
+  pictures use darker grey labels (screen colours unchanged). Word: every run has an explicit colour (1A1A1A default,
+  headings 13263A, header cells FFFFFF), docDefaults colour 1A1A1A.
+- `index.html` starts with `<!DOCTYPE html>` (standards mode, user 2026-12-09). Compatibility CSS keeps the old look:
+  `table{line-height:normal}` (compact rows as before), `#warnBox .okmsg{display:block}`, `.ctta{display:block}`,
+  `#report .fig img{display:block}`. Tables without their own font-size now inherit it (14 px instead of quirks 16 px).
 - Size: ~50 scenarios × 10 rows can pass the 240 KB profile limit; proposed (not built) = scenarios in a separate doc.
 - 🧪 สร้าง Scenario dialog (old): topic Flow / กฎหลัก / Rule; tabs ✍ manual ("Step 2 = Low 2 : text @Lane",
   Low = Level, not yet confirmed by user), 🤖 AI (relevant:false ⇒ warning "เนื้อหาไม่สัมพันธ์"), 📦 CO calc.
@@ -230,9 +246,14 @@ Split Order (SPL, 15 rules, flow "Platform → Fuze", file `docs/clients/crossma
 - Delivery type: **Seller own fleet** / **Platform own fleet**. Only Seller own fleet sends order data to Fuze and gets
   delivery status back; Platform own fleet uses the Platform tracking, creates CO 1:1 directly (never via Fuze), and OMS
   polls Get status from the Platform until delivered.
-- Box split (CO calc): LARGEST box first. n = ceil(QTY/32), start with all 32; each 8 of spare turns 32→24 (then 24→16).
-  80 = 32+24+24, 64 = 32+32, 96 = 32+32+32. Boxes sorted big→small (CO1, CO2, …). Fill order of Packages/SKUs is
-  not required; only the quantity per CO must match its box size (2026-12-09).
+- Box split (CO calc), decided by the user 2026-12-09 17:23 (replaces "each 8 of spare turns 32→24 first"):
+  n = ceil(QTY/32) boxes (fewest boxes); pick sizes 32/24/16 that add up to QTY exactly, using as many 32 as possible,
+  then 24, then 16. 40 = 24+16, 48 = 32+16, 56 = 32+24, 64 = 32+32, 72 = 32+24+16, 80 = 32+32+16, 88 = 32+32+24,
+  96 = 32+32+32. Boxes sorted big→small (CO1, CO2, …). Fill order of Packages/SKUs is not required; the quantity per
+  CO must match its box size.
+  QTY not a multiple of 8: the LAST box may be not full (user 2026-12-09). Applied as: round QTY up to the next multiple
+  of 8 (min 16), pick boxes as above, the last (smallest) box gets the shortfall, e.g. 65 → 32+24+16 with CO3 = 9;
+  10 → one 16 box with 10; 100 → 32+32+24+16 with CO4 = 12. Confirmed by the user 2026-12-09 ("กล่องสุดท้ายเป็นกล่องเศษ").
 - 1 Package = 1 Tracking. A CO can span packages; some COs share a package. Per Platform package send ONE tracking =
   tracking of the lowest-seq CO containing it (RTS and Confirm); status goes back to the original Platform package.
 - CO goes to WMS as soon as it is created (no stock check). Cancel before Start Pick ⇒ Confirm Pick blocked; cancel
@@ -249,6 +270,16 @@ Split Order (SPL, 15 rules, flow "Platform → Fuze", file `docs/clients/crossma
     it, then we re-send manually.
   - Cancel is for the whole Order only (no partial cancel by Package or SKU).
   - OMS polls Get status from the Platform about every 5–10 minutes.
+  - Data sent to Fuze (2026-12-09): mainly the Order number, product (SKU) and QTY.
+  - Seller own fleet after Confirm Pack + Invoice (2026-12-10): Fuze picks up at the warehouse and sends pick-up data ⇒
+    we set Shipment status = Pick up; after delivery Fuze sends delivery data ⇒ we update the Shipment (delivered);
+    then Confirm goes to the Platform. Fuze error on sending the order: user informs the Fuze admin, then re-sends
+    manually (no auto retry). Mixed SO: both fleet branches join one step "wait until all COs of the SO are Pack
+    Completed" and request the Invoice once.
+  - A Sale Order with both fleet types waits until ALL its COs (both types) are Pack Completed before the Invoice
+    request (confirmed 2026-12-09).
+  - Confirmed 2026-12-09: the total QTY used for the box split counts ONLY Seller own fleet packages (Platform own fleet
+    never splits). Delivery status has nothing to do with the CO split; Confirm is sent after shipping is complete.
 Packing (PCK, 10 rules + flow F01 26 steps; manual 4.3: Web / Web+Inventory / Pack Direct / Cancel Pack)
 - Answers 2026-12-09: Group pick cannot be short — the pick method locks at 100% (no partial pick case). Pack Direct
   also passes through status Packing.
