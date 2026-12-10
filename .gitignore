@@ -8,3 +8,4 @@ Thumbs.db
 # QA scratch
 qa-work/
 node_modules/
+__pycache__/

@@ -79,7 +79,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-09 18:35** (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-10 15:50** (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -129,7 +129,8 @@ Data and profiles
   for viewers/client workspaces; a banner marks it. 🧹 เริ่มใหม่ = new blank unsaved profile (never empties a saved one).
 - App undo (↶ / Ctrl+Z, 40 steps) covers cell edits, add/delete/move steps and rules, recode, renumber, Flow ID change and
   Excel import; it is cleared when the profile or workspace changes.
-- Sites + Users: Site column on rules and steps; filter bar; Excel sheets Sites/Users.
+- Sites + Users: Site column on rules and steps; filter bar; Excel sheets Sites/Users. The Users list is reference data
+  (lanes / actors / site filter), not accounts or permissions (access = Google sign-in + per-client roles).
 Rules
 - Columns include Rule ID, `Main Function (กฎหลัก)` (k=main), `Sub Function (กฎย่อย)` (k=sub), Condition (ship-to scope
   goes here; there is no Ship-to column), Implementation (Static + Implementation Detail), Status (empty ⇒ Draft).
@@ -157,11 +158,17 @@ Flows
   the Spec step table.
 - ID changes go through `remapRefs()` (step.rule/next, routes + dlayout keys, docEx, scenarios: flow, ruleTarget, row
   flow/steps/rules); `pruneRefs()` drops refs to deleted rules/flows/steps but never touches scenarios (the checker flags them). Import resets a flow's saved layout only when its steps changed (preview says so).
+- ↩ pills (Ver 2026-12-10 15:38): branch labels are placed first, then each pill hangs off its OWN source box; a pill on a line
+  or label is ruled out (heavy penalty), stubs avoid crossing lines, longer stubs (16/34/56 px) are tried before giving in.
 - Diagram: notes are part of the ELK node (TD right of the box, LR below it), never over boxes/lines. Swimlanes in TD and LR
   (LR = transposed swimlanes, lane names on the left); in swimlanes the first decision branch leaves from the bottom (TD) /
   right (LR). ↩ pills and branch labels are placed to avoid boxes, notes, lines and each other.
 - Flow pictures never print below ~8 pt (0.217 mm per drawing px): Flow PDF = one A4/A3 page if readable, else A3 pages cut
-  in gaps between boxes (lane names repeated, "หน้า n/N · แถว · คอลัมน์"); Spec PDF/Word split the flow picture into parts.
+  in gaps between boxes (lane names repeated, "หน้า n/N · แถว · คอลัมน์"); (this readable multi-page rule is for ⤓ PDF เฉพาะ Flow นี้ only.)
+- Spec PDF / Word flow pictures (user 2026-12-10, replaces "split into parts / never below ~8 pt" for the Spec): ONE
+  picture per flow. Fits at full size ⇒ stays in the text with a caption. Too big ⇒ a page of its own (PDF page /
+  Word section) with the heading, the whole flow scaled to fit that page (landscape or portrait, whichever shows it
+  larger), margins kept, never cropped, caption "ภาพ Flow … (ทั้ง Flow ย่อให้พอดี 1 หน้า)"; the text goes on landscape.
 - draw.io lanes keep their orientation (`horizontal=0` ⇒ LR lane, header on the left; old layouts inferred by `dioHz`);
   the lane strip on cut pages follows the lane origin (QA-10). Drop-down menus are kept inside the viewport (QA-13).
 Scenario / AI (batch D, Ver 2026-12-08 17:41)
@@ -202,6 +209,12 @@ Scenario / AI (batch D, Ver 2026-12-08 17:41)
   AI results become SYS scenarios; → Flow.
 - Helper tabs are guides only, shown only when a matching rule exists (CO calc ← rule text "กล่อง 32 / 24 / 16"),
   and vanish when that rule is deleted.
+- 📦 CO calc helper (`boxPlan`, Ver 2026-12-10 12:05) follows the Box split rule with the sizes found in the rule text:
+  fewest boxes, exact sum, most large boxes first; QTY not on the size step (gcd, e.g. 8) is rounded up (min = smallest
+  box) and the last box holds the shortfall (65 → 32+24+16, CO3 = 9). Packages fill COs in input order; default
+  example P1 48 + P2 32 → CO1 = P1 32, CO2 = P1 16 + P2 16, CO3 = P2 16. Enter only the packages that are split.
+- Scenario editor selects store the full list value (fixed 2026-12-10). Old single-letter values from the bug are
+  repaired on load only when exactly one list item starts with that letter; anything else is left for scCheck (A04).
 Import / Export
 - Every import (Excel, draw.io) shows a PREVIEW first: target client + profile, per sheet added / updated (old → new) /
   unchanged; nothing is written until ✓ ยืนยันนำเข้า, then merge + save (new profile if none open). View-only users can't import.
@@ -222,6 +235,9 @@ Import / Export
 - Excel edits outside the app: change raw XML; openpyxl drops the x14 dropdowns.
 UI (2026-12-08 regroup; user wants less crowding, functions grouped by task in workflow order, rounded corners, primary
 add buttons on the left, dark theme with light exports; the user will say what to change)
+- Header ⤓ ดาวน์โหลดแม่แบบ is a menu (Ver 2026-12-10 15:44): ⤓ แม่แบบ Excel (กฎและขั้นตอน) + 📘 คู่มือการใช้งาน (PDF) / (Word),
+  visible to everyone (viewers, signed-out). The app reads `docs/guides/manual_latest.json` {version, pdf, docx}
+  (relative paths, fallback built in) and downloads the dated file by its own name; 404 / offline ⇒ Thai toast.
 - Header: [⤓ ดาวน์โหลดแม่แบบ] (prominent: first task of external users) · 📁 ไฟล์ (แม่แบบ, ⤒ นำเข้า Excel, ⤓ ส่งออก Excel,
   สำรอง .json ⤓/⤒) · ⚙ (👀 ดูข้อมูลตัวอย่าง, ⓘ วิธีเริ่มใช้งาน, theme) · the ONLY Google sign-in place: 🔑 button, or
   👤 e-mail menu (ออกจากระบบ) when signed in.
@@ -276,6 +292,13 @@ Split Order (SPL, 15 rules, flow "Platform → Fuze", file `docs/clients/crossma
     then Confirm goes to the Platform. Fuze error on sending the order: user informs the Fuze admin, then re-sends
     manually (no auto retry). Mixed SO: both fleet branches join one step "wait until all COs of the SO are Pack
     Completed" and request the Invoice once.
+  - Answers 2026-12-10: F01-09 re-send loops back to "ขอ Tracking" (↩ pill is fine). The Platform takes Confirm BY
+    PACKAGE: Seller own fleet = we get the data from Fuze and send Confirm ourselves; Platform own fleet = the Platform
+    handles Confirm itself (we send none). Fuze sends Pick up / Delivery per tracking line (per CO). A mixed SO is
+    complete only when both fleet types are done; Invoice only after ALL x COs from the split are Pack Completed.
+  - Each CO = 1 Tracking; only the FIRST tracking of a Seller own fleet package goes to the Platform (user 2026-12-10).
+    Applied as: a package's Confirm is sent when the CO of that first tracking is Delivered (other COs holding the
+    same package are not awaited).
   - A Sale Order with both fleet types waits until ALL its COs (both types) are Pack Completed before the Invoice
     request (confirmed 2026-12-09).
   - Confirmed 2026-12-09: the total QTY used for the box split counts ONLY Seller own fleet packages (Platform own fleet
@@ -300,6 +323,8 @@ STO (Stock Transfer Order)
 - Functional Spec docs (Word/PDF) from rules/flows; Thai guide for GitHub Pages + Firebase, updated when hosting/Firebase changes.
 - Docs are named `<name>_YYYYMMDD-HHMM.docx/.pdf`; font Tahoma (matches `docs/samples/ตัวอย่าง_Export.docx`).
   Generator: `docs/guides/src/build_guide_github_firebase.py` (python-docx; add a row to section 6 history on each update).
+- User manual (คู่มือการใช้งาน): when docs-writer makes a new dated manual PDF/Word in `docs/guides/`, it updates
+  `docs/guides/manual_latest.json` (version + both relative paths) so the app's 📘 button serves it; no index.html edit.
 
 ## Agents (team roles carried over from the claude.ai project)
 In the claude.ai project the user gave combined orders in one chat and a coordinator routed each part to a thread.

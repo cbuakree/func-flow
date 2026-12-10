@@ -358,7 +358,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 #report .fig .cap{color:#333;font-size:11px;margin-top:2px}
 #report .meta{color:#333;font-size:12px;margin-bottom:10px}
 /* ---- 2026-12-08 regroup (batch C) ---- */
-.tplbtn{border-color:var(--accent);color:var(--accent);font-weight:600}
+.tplbtn,details.menu>summary.tplbtn{border-color:var(--accent);color:var(--accent);font-weight:600}
 .ctxbar{flex-wrap:nowrap;gap:10px}
 .ctxgrp{display:inline-flex;align-items:center;gap:8px;flex:none}
 .ctxbar .wssel{width:auto;max-width:260px;min-width:120px}
@@ -395,7 +395,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 .steps3 button{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
 .steps3 button:hover{border-color:var(--accent);color:var(--ink)}
 .docout .docact{position:sticky;bottom:0;background:var(--surface);padding-bottom:10px;z-index:5}
-@media (max-width:640px){.navrow .tabs{flex-wrap:wrap;overflow:visible}.navrow .tab{padding:7px 10px;font-size:12.5px}.ctxgrp{flex-wrap:wrap;flex:1 1 100%;min-width:0}.ctxbar .pfsel{flex:1 1 150px;max-width:none}.ctxbar .wssel{flex:1 1 150px;max-width:none}.tplbtn{order:-1}}
+@media (max-width:640px){.navrow .tabs{flex-wrap:wrap;overflow:visible}.navrow .tab{padding:7px 10px;font-size:12.5px}.ctxgrp{flex-wrap:wrap;flex:1 1 100%;min-width:0}.ctxbar .pfsel{flex:1 1 150px;max-width:none}.ctxbar .wssel{flex:1 1 150px;max-width:none}.tplbtn,#mTpl{order:-1}}
 /* 🧪 Scenario tab (batch D) */
 details.menu>summary.primary-s{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 details.menu>summary.primary-s .car{color:inherit}
@@ -422,11 +422,17 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
 <div class="wrap">
   <header class="appbar">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-09 18:35</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-10 15:50</span></h1>
       <p>กฎทางธุรกิจเฉพาะลูกค้า → ขั้นตอนงานและ Flow → Scenario และเอกสาร Spec</p>
     </div>
     <nav class="menus" aria-label="เมนูหลัก">
-      <button id="btnTplTop" class="tplbtn" title="แม่แบบ Excel เปล่าสำหรับกรอกกฎและขั้นตอน (ไทย / English) แล้วนำเข้ากลับที่ 📁 ไฟล์ → ⤒ นำเข้า Excel">⤓ ดาวน์โหลดแม่แบบ</button>
+      <details class="menu" id="mTpl"><summary class="tplbtn" title="แม่แบบ Excel สำหรับกรอกกฎและขั้นตอน และคู่มือการใช้งาน">⤓ ดาวน์โหลดแม่แบบ <span class="car">▾</span></summary><div class="pop">
+        <div class="mh">แม่แบบ</div>
+        <button id="btnTplTop" title="แม่แบบ Excel เปล่าสำหรับกรอกกฎและขั้นตอน (ไทย / English) แล้วนำเข้ากลับที่ 📁 ไฟล์ → ⤒ นำเข้า Excel">⤓ แม่แบบ Excel (กฎและขั้นตอน)</button>
+        <div class="mh">คู่มือการใช้งาน</div>
+        <button data-man="pdf" title="ดาวน์โหลดคู่มือการใช้งานฉบับล่าสุด (PDF)">📘 คู่มือการใช้งาน (PDF)</button>
+        <button data-man="docx" title="ดาวน์โหลดคู่มือการใช้งานฉบับล่าสุด (Word)">📘 คู่มือการใช้งาน (Word)</button>
+      </div></details>
       <details class="menu" id="mData"><summary title="นำเข้า / ส่งออก / สำรองข้อมูล">📁 ไฟล์ <span class="car">▾</span></summary><div class="pop">
         <div class="mh">Excel</div>
         <button id="btnTpl" title="ดาวน์โหลดแม่แบบเปล่าสำหรับสร้างข้อมูลใหม่ (เลือกภาษาได้)">⤓ ดาวน์โหลดแม่แบบ (เปล่า)</button>
@@ -947,7 +953,7 @@ function openSites(){
   const body = `<p class="help" style="margin-top:0">ใช้รหัส Site ในคอลัมน์ <b>Site</b> ของกฎและขั้นตอน (หลาย Site คั่นด้วย ;) รายการที่ไม่ระบุ Site ใช้กับทุก Site · ข้อมูลนี้บันทึกไปกับ<b>โปรไฟล์</b> แต่ละโปรไฟล์ตั้งค่าแยกกันได้</p>
     <h4>Site ของลูกค้า</h4><div id="stBox">${stHTML()}</div><div><button class="ghost" data-add="sites">+ เพิ่ม Site</button></div>
     <h4>ผู้ใช้งาน และ Site ที่ทำงานได้</h4><div id="usBox">${usHTML()}</div><div><button class="ghost" data-add="users">+ เพิ่มผู้ใช้</button></div>
-    <p class="help">เลือกชื่อผู้ใช้ที่ช่องตัวกรองด้านบน ระบบจะแสดงเฉพาะกฎและ Flow ของ Site ที่ผู้ใช้นั้นทำงานได้ (เป็นมุมมอง ไม่ใช่การล็อกสิทธิ์ เพราะหน้าเว็บนี้ไม่มีระบบ Login)</p>`;
+    <p class="help">เลือกชื่อผู้ใช้ที่ช่องตัวกรองด้านบน ระบบจะแสดงเฉพาะกฎและ Flow ของ Site ที่ผู้ใช้นั้นทำงานได้ · รายชื่อนี้เป็นข้อมูลอ้างอิงสำหรับ Lane / ผู้ทำในขั้นตอนและ Scenario เท่านั้น ไม่ใช่บัญชีผู้ใช้ และไม่ใช่การกำหนดสิทธิ์ (การเข้าใช้งานใช้ Google sign-in และสิทธิ์รายลูกค้า ดูอย่างเดียว / แก้ไขได้ ที่ 👥 ลูกค้า &amp; สิทธิ์)</p>`;
   if (isRO()) return modal({title:"Site &amp; ผู้ใช้งาน", body:`<div class="mdinfo" style="margin-bottom:10px">👁 ดูอย่างเดียว · แก้ไขไม่ได้</div><fieldset disabled style="border:0;padding:0;margin:0">${body}</fieldset>`, wide:true, actions:[{label:"ปิด", cls:"primary", onClick:()=>closeModal()}]});
   const md = modal({title:"Site &amp; ผู้ใช้งาน", body, wide:true, actions:[
     {label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},
@@ -1094,20 +1100,26 @@ $("#addFlow").addEventListener("click", () => {
   curFlow=id; $("#gSearch").value=""; save(); renderRules(); renderFlowAll(); $("#fh-name")?.select();
 });
 /* ---------- Scenario (system flow from real quantities) ---------- */
-function boxSplit(Q, sizes){
-  sizes=[...new Set(sizes.filter(x=>x>0))].sort((a,b)=>b-a); if (!(Q>0) || !sizes.length) return [];
-  const big=sizes[0], bx=Array(Math.ceil(Q/big)).fill(big); let spare=bx.length*big-Q;
-  for(;;){ let pick=-1, to=0;
-    bx.forEach((b,i)=>{ const k=sizes.indexOf(b), nx=sizes[k+1]; if (nx!=null && b-nx<=spare && (pick<0 || b>=bx[pick])){ pick=i; to=nx; } });
-    if (pick<0) break; spare-=bx[pick]-to; bx[pick]=to; }
-  return bx.sort((a,b)=>b-a);
+/* Box split (user rule 2026-12-09): fewest boxes n = ceil(Q'/largest); sizes add up to Q' exactly, as many of the largest
+   size as possible, then the next, ...; Q' = Q rounded up to the size step (gcd, e.g. 8) and at least the smallest box.
+   The last (smallest) box holds the shortfall Q'-Q. 40=24+16, 48=32+16, 72=32+24+16, 65 → 32+24+16 (last box 9). */
+function boxPlan(Q, sizes){
+  sizes=[...new Set(sizes.filter(x=>x>0))].sort((a,b)=>b-a); if (!(Q>0) || !sizes.length) return {boxes:[], fill:[], Q2:0};
+  const gcd=(a,b)=>b?gcd(b,a%b):a, step=sizes.reduce(gcd), min=sizes[sizes.length-1];
+  const Q2=Math.max(min, Math.ceil(Q/step)*step), memo=new Map();
+  const can=(rest, n)=>{ if (!n) return rest===0; if (rest<min*n || rest>sizes[0]*n) return false; const k=rest+"|"+n; if (!memo.has(k)) memo.set(k, sizes.some(z=>can(rest-z, n-1))); return memo.get(k); };
+  for (let n=Math.ceil(Q2/sizes[0]); n<=Math.ceil(Q2/min); n++){ if (!can(Q2, n)) continue;
+    const boxes=[]; let rest=Q2; for (let i=n; i>0; i--){ const z=sizes.find(z=>can(rest-z, i-1)); boxes.push(z); rest-=z; }
+    boxes.sort((a,b)=>b-a); const fill=[...boxes]; fill[fill.length-1]-=Q2-Q; return {boxes, fill, Q2}; }
+  return {boxes:[], fill:[], Q2};
 }
+function boxSplit(Q, sizes){ return boxPlan(Q, sizes).boxes; }
 function scenPlan(pk, sizes){
-  const tot=pk.reduce((a,p)=>a+p.qty,0), boxes=boxSplit(tot, sizes);
-  const cos=boxes.map((b,i)=>({co:"CO"+(i+1), box:b, items:[]})); let k=0, left=pk[0]?.qty||0;
-  cos.forEach(c=>{ let room=c.box; while(room>0 && k<pk.length){ const q=Math.min(room,left); if(q>0){ c.items.push({pkg:pk[k].id, qty:q}); room-=q; left-=q; } if(left<=0){ k++; left=pk[k]?.qty||0; } } });
+  const tot=pk.reduce((a,p)=>a+p.qty,0), BP=boxPlan(tot, sizes), boxes=BP.boxes;
+  const cos=boxes.map((b,i)=>({co:"CO"+(i+1), box:b, fill:BP.fill[i], items:[]})); let k=0, left=pk[0]?.qty||0;
+  cos.forEach(c=>{ let room=c.fill; while(room>0 && k<pk.length){ const q=Math.min(room,left); if(q>0){ c.items.push({pkg:pk[k].id, qty:q}); room-=q; left-=q; } if(left<=0){ k++; left=pk[k]?.qty||0; } } });
   const pkgs=pk.map(p=>{ const cs=cos.filter(c=>c.items.some(x=>x.pkg===p.id)); return {...p, cos:cs.map(c=>c.co), parts:cs.map(c=>`${c.co} ${c.items.filter(x=>x.pkg===p.id).reduce((a,x)=>a+x.qty,0)}`), first:cs[0]?.co||""}; });
-  return {tot, boxes, cos, pkgs};
+  return {tot, boxes, fill:BP.fill, Q2:BP.Q2, cos, pkgs};
 }
 function scenBad(txt){ return String(txt||"").split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean).filter(x=>!scenParse(x).length); }
 function scenParse(txt){
@@ -1153,9 +1165,10 @@ Step 3 = Low 3 : ส่งต่อเอกสารให้ Picker @Picker"><
     </div>
     ${HP.calc?`<div data-scp="calc" style="margin-top:10px"><div class="mdinfo" style="margin-bottom:8px">Guide จากกฎ <b>${esc(HP.calc.rule.id)}</b> ${esc(HP.calc.rule.name||"")} · ขนาดกล่องตามกฎ: ${HP.calc.sizes.join(" / ")} (ใช้ดูตัวอย่างเท่านั้น ไม่แก้ไขกฎ)</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ชื่อ Scenario <input class="field" id="scName" value="1 Package 48 ชิ้น"></label>
-        <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ขนาดกล่อง (ชิ้น) <input class="field" id="scSz" value="${HP.calc?HP.calc.sizes.join(", "):""}"><span class="help">${HP.calc?"ตัวอย่าง: "+[40,48,80].map(q=>q+" = "+boxSplit(q,HP.calc.sizes).join("+")).join(" · "):""}</span></label>
-        <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">Package และจำนวนชิ้น (บรรทัดละ 1 Package) <textarea class="field" id="scPk" rows="3" style="font-family:inherit">P1 48</textarea></label>
+        <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ชื่อ Scenario <input class="field" id="scName" value="2 Package (48 + 32 ชิ้น)"></label>
+        <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">ขนาดกล่อง (ชิ้น) <input class="field" id="scSz" value="${HP.calc?HP.calc.sizes.join(", "):""}"><span class="help">${HP.calc?"ตัวอย่าง: "+[40,48,72,80,65,100].map(q=>{ const b=boxPlan(q,HP.calc.sizes); return q+" = "+b.boxes.join("+")+(b.Q2>q?` (กล่องสุดท้าย ${b.fill[b.fill.length-1]})`:""); }).join(" · "):""}</span></label>
+        <label class="opt" style="color:inherit;display:flex;flex-direction:column;align-items:stretch">Package และจำนวนชิ้น (บรรทัดละ 1 Package · ใส่เฉพาะ Package ที่ต้องแบ่ง CO) <textarea class="field" id="scPk" rows="3" style="font-family:inherit">P1 48
+P2 32</textarea></label>
       </div>
       <div id="scOut" style="margin-top:10px"></div>
       <button class="primary" id="scGo" style="margin-top:8px">สร้างเป็น Flow</button>
@@ -1182,9 +1195,9 @@ Step 3 = Low 3 : ส่งต่อเอกสารให้ Picker @Picker"><
     const pk=scenParse($m("#scPk").value), sz=$m("#scSz").value.split(/[^\d]+/).map(Number).filter(x=>x>0);
     if (!pk.length){ $m("#scOut").innerHTML=`<p class="help">กรุณาใส่ Package เช่น P1 48</p>`; return; }
     const P=scenPlan(pk, sz), bad=scenBad($m("#scPk").value);
-    $m("#scOut").innerHTML=(bad.length?`<div class="mdwarn" style="margin-bottom:6px">⚠ ข้ามบรรทัดที่อ่านไม่ได้ (ใส่เป็น ชื่อ Package ตามด้วยจำนวนชิ้นมากกว่า 0 เช่น P1 48): ${bad.map(esc).join(" · ")}</div>`:"")+`<p style="margin:0 0 6px"><b>QTY รวม ${P.tot} ชิ้น</b> → กล่อง ${P.boxes.join(" + ")} = <b>${P.cos.length} CO</b></p>
+    $m("#scOut").innerHTML=(bad.length?`<div class="mdwarn" style="margin-bottom:6px">⚠ ข้ามบรรทัดที่อ่านไม่ได้ (ใส่เป็น ชื่อ Package ตามด้วยจำนวนชิ้นมากกว่า 0 เช่น P1 48): ${bad.map(esc).join(" · ")}</div>`:"")+`<p style="margin:0 0 6px"><b>QTY รวม ${P.tot} ชิ้น</b> → กล่อง ${P.boxes.join(" + ")} = <b>${P.cos.length} CO</b>${P.Q2>P.tot?` <span class="help">(${P.tot} ไม่ลงตัวขนาดกล่อง ปัดเป็น ${P.Q2} · กล่องสุดท้ายใส่ ${P.fill[P.fill.length-1]} ชิ้น)</span>`:""}</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <table class="tm"><thead><tr><th>Confirm แล้ว</th><th>CO</th><th>กล่อง</th><th>สินค้าใน CO</th></tr></thead><tbody>${P.cos.map(c=>`<tr><td><input type="checkbox" data-sc="${c.co}"${done.has(c.co)?" checked":""} aria-label="Confirm ${c.co}"></td><td class="mono">${c.co}</td><td>${c.box}</td><td>${c.items.map(x=>`${esc(x.pkg)} × ${x.qty}`).join(" + ")}</td></tr>`).join("")}</tbody></table>
+      <table class="tm"><thead><tr><th>Confirm แล้ว</th><th>CO</th><th>กล่อง</th><th>สินค้าใน CO</th></tr></thead><tbody>${P.cos.map(c=>`<tr><td><input type="checkbox" data-sc="${c.co}"${done.has(c.co)?" checked":""} aria-label="Confirm ${c.co}"></td><td class="mono">${c.co}</td><td>${c.box}${c.fill!==c.box?` (ใส่ ${c.fill})`:""}</td><td>${c.items.map(x=>`${esc(x.pkg)} × ${x.qty}`).join(" + ")}</td></tr>`).join("")}</tbody></table>
       <table class="tm"><thead><tr><th>Package</th><th>ชิ้น</th><th>ต้องรอ CO</th><th>สถานะ</th></tr></thead><tbody>${P.pkgs.map(p=>{ const wait=p.cos.filter(c=>!done.has(c)); return `<tr><td>${esc(p.id)}</td><td>${p.qty}</td><td>${p.parts.join(" + ")}</td><td>${wait.length?`<span class="dirty">⏳ รอ ${wait.join(", ")}</span>`:`<b style="color:#2e7d4f">✓ ครบ ${p.qty}/${p.qty} ชิ้น</b> (Tracking เบอร์แรก = ${p.first})`}</td></tr>`; }).join("")}</tbody></table></div>
       <p class="help">ติ๊ก CO ที่ Confirm แล้ว เพื่อดูว่า Package ไหนครบ · Package ครบ ${P.pkgs.filter(p=>p.cos.every(c=>done.has(c))).length}/${P.pkgs.length} · CO Confirm ${P.cos.filter(c=>done.has(c.co)).length}/${P.cos.length}${P.cos.every(c=>done.has(c.co))?" → <b>ครบทุก CO: Goods Issue → Invoice → Ready to ship ราย Package</b>":" (ระบบยังรอ CO ที่เหลือ)"}</p>`;
   };
@@ -1263,8 +1276,8 @@ function scenBuild(md){
   const bl=base ? flowList().find(f=>f.id===base) : null;
   const steps=[
     row(S0, `Platform ส่ง Order: ${P.pkgs.map(p=>`${p.id} ${p.qty} ชิ้น`).join(", ")}`, "Start", "Platform", "Interface", S1, rid("รับ Sale Order"), `Scenario: ${name}${bl?`\nอ้างอิง Flow ภาพใหญ่: ${bl.id} ${bl.name}`:""}`),
-    row(S1, `คำนวณกล่องจาก QTY รวม ${P.tot} ชิ้น → ${P.boxes.join(" + ")}`, "System", "OMS", "OMS", S2, rid("คำนวณขนาดกล่อง"), `กล่อง ${[...new Set(sz)].sort((a,b)=>b-a).join(" / ")} · ใช้กล่องใหญ่ก่อน\nQTY ${P.tot} = ${P.boxes.join(" + ")} → ${P.cos.length} CO`),
-    row(S2, `สร้าง ${P.cos.length} CO และผูก CO กับ Package`, "System", "OMS", "OMS", CO.map(c=>c.a).join("; "), rid("สร้าง CO","ผูก CO กับ Package"), CO.map(c=>`${c.co} · กล่อง ${c.box} · ${c.items.map(x=>`${x.pkg}×${x.qty}`).join(" + ")}`).join("\n")),
+    row(S1, `คำนวณกล่องจาก QTY รวม ${P.tot} ชิ้น → ${P.boxes.join(" + ")}`, "System", "OMS", "OMS", S2, rid("คำนวณขนาดกล่อง"), `กล่อง ${[...new Set(sz)].sort((a,b)=>b-a).join(" / ")} · จำนวนกล่องน้อยที่สุด ใช้กล่องใหญ่ให้มากที่สุดก่อน รวมแล้วเท่ากับ QTY พอดี\nQTY ${P.tot}${P.Q2>P.tot?` (ปัดเป็น ${P.Q2})`:""} = ${P.boxes.join(" + ")} → ${P.cos.length} CO${P.Q2>P.tot?`\nกล่องสุดท้ายใส่ ${P.fill[P.fill.length-1]} ชิ้น`:""}`),
+    row(S2, `สร้าง ${P.cos.length} CO และผูก CO กับ Package`, "System", "OMS", "OMS", CO.map(c=>c.a).join("; "), rid("สร้าง CO","ผูก CO กับ Package"), CO.map(c=>`${c.co} · กล่อง ${c.box}${c.fill!==c.box?` (ใส่ ${c.fill})`:""} · ${c.items.map(x=>`${x.pkg}×${x.qty}`).join(" + ")}`).join("\n")),
     ...CO.flatMap(c=>[
       row(c.a, `${c.co}: Pick / Pack (${c.items.map(x=>`${x.pkg}×${x.qty}`).join(" + ")})`, "Process", "WMS", "WMS", c.b, rid("Pack 1 CO"), ""),
       row(c.b, `Confirm ${c.co} (Pack Completed) ส่งกลับ OMS`, "Data", "WMS", "Interface", PK.filter(p=>p.cos.includes(c.co)).map(p=>p.w).join("; "), "", "")]),
@@ -1612,24 +1625,31 @@ function backEdgeSet(g){
 const rHit = (a, b, pad=0) => a.x < b.x+b.w+pad && b.x < a.x+a.w+pad && a.y < b.y+b.h+pad && b.y < a.y+a.h+pad;
 const segHit = (p, q, r, pad=1) => { const x1=Math.min(p.x,q.x), x2=Math.max(p.x,q.x), y1=Math.min(p.y,q.y), y2=Math.max(p.y,q.y);
   return x1 < r.x+r.w+pad && x2 > r.x-pad && y1 < r.y+r.h+pad && y2 > r.y-pad; };
-function placeScore(r, O, skipSeg){
+function placeScore(r, O, skipSeg, linePen=40){
   let s=0; if (r.x<2 || r.y<2) s+=2000;
   O.boxes.forEach(b=>{ if (rHit(r,b,2)) s+=1000; }); O.notes.forEach(b=>{ if (rHit(r,b,2)) s+=800; });
   O.items.forEach(b=>{ if (rHit(r,b,1)) s+=600; });
-  O.segs.forEach(g=>{ if (g!==skipSeg && segHit(g.a,g.b,r)) s+=40; });
+  O.segs.forEach(g=>{ if (g!==skipSeg && segHit(g.a,g.b,r,linePen>40?3:1)) s+=linePen; });
   return s; }
-function pillAt(e, p, side, d){
-  const text=`${e.label?e.label+" · ":""}↩ ไปที่ ${e.to}`, w=Math.ceil(measure(text,11.5))+16, h=20, cx=p.x+p.w/2, cy=p.y+p.h/2, L=16;
+function pillAt(e, p, side, d, L=16){
+  const text=`${e.label?e.label+" · ":""}↩ ไปที่ ${e.to}`, w=Math.ceil(measure(text,11.5))+16, h=20, cx=p.x+p.w/2, cy=p.y+p.h/2;
   const a = side==="S" ? {x:cx,y:p.y+p.h} : side==="W" ? {x:p.x,y:cy} : side==="N" ? {x:cx,y:p.y} : {x:p.x+p.w,y:cy};
-  let x, y, path;
-  if (side==="E"||side==="W"){ const sx=side==="E"?1:-1, bx=a.x+sx*L, my=cy+d; x=sx>0?bx:bx-w; y=my-h/2; path = d ? `M${a.x} ${a.y}H${a.x+sx*8}V${my}H${bx}` : `M${a.x} ${a.y}H${bx}`; }
-  else { const sy=side==="S"?1:-1, by=a.y+sy*L, mx=cx+d; y=sy>0?by:by-h; x=mx-w/2; path = d ? `M${a.x} ${a.y}V${a.y+sy*8}H${mx}V${by}` : `M${a.x} ${a.y}V${by}`; }
-  return {x:Math.round(x), y:Math.round(y), w, h, text, path};
+  let x, y;
+  let pts;
+  if (side==="E"||side==="W"){ const sx=side==="E"?1:-1, bx=a.x+sx*L, my=cy+d; x=sx>0?bx:bx-w; y=my-h/2; pts = d ? [a,{x:a.x+sx*8,y:a.y},{x:a.x+sx*8,y:my},{x:bx,y:my}] : [a,{x:bx,y:a.y}]; }
+  else { const sy=side==="S"?1:-1, by=a.y+sy*L, mx=cx+d; y=sy>0?by:by-h; x=mx-w/2; pts = d ? [a,{x:a.x,y:a.y+sy*8},{x:mx,y:a.y+sy*8},{x:mx,y:by}] : [a,{x:a.x,y:by}]; }
+  const path = "M"+pts.map(q=>`${q.x} ${q.y}`).join("L");
+  return {x:Math.round(x), y:Math.round(y), w, h, text, path, pts};
 }
+/* a loop pill hangs off its OWN source box: it never sits on another line or label (a line under the pill would read as if
+   that line jumped), and its dashed stub avoids crossing other lines; farther spots are tried before giving in */
 function placePill(e, p, sides, O){
   let best=null, bs=Infinity, n=0;
-  sides.forEach(side=>{ const along = side==="E"||side==="W" ? [0,26,-26,52,-52,78,-78] : [0, p.w/2+30, -(p.w/2+30), 60, -60];
-    along.forEach(d=>{ const r=pillAt(e, p, side, d), s=placeScore(r, O)+(n++); if (s<bs){ bs=s; best=r; } }); });
+  [16, 34, 56].forEach(L=>sides.forEach(side=>{ const along = side==="E"||side==="W" ? [0,26,-26,52,-52,78,-78] : [0, p.w/2+30, -(p.w/2+30), 60, -60];
+    along.forEach(d=>{ const r=pillAt(e, p, side, d, L); let s=placeScore(r, O, null, 900)+(n++)*0.5+L*2;
+      for (let i=1;i<r.pts.length;i++){ const a=r.pts[i-1], b=r.pts[i], sr={x:Math.min(a.x,b.x), y:Math.min(a.y,b.y), w:Math.abs(b.x-a.x)||0.5, h:Math.abs(b.y-a.y)||0.5};
+        O.segs.forEach(g=>{ if (segHit(g.a,g.b,sr,0)) s+=300; }); O.items.forEach(b2=>{ if (rHit(sr,b2,0)) s+=300; }); }
+      if (s<bs){ bs=s; best=r; } }); }));
   O.items.push(best); return best;
 }
 function pillSVG(e, r){ return `<g class="jump" data-jump="${esc(e.from)}>${esc(e.to)}"><path class="ln" d="${r.path}" fill="none" stroke="#33414e" stroke-width="1.4" stroke-dasharray="3 3"/><rect class="jp" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" fill="#fff6e6" stroke="#b86e00"/><text class="jt" x="${r.x+r.w/2}" y="${r.y+14}" text-anchor="middle" font-size="11.5" fill="#8a5200">${esc(r.text)}</text></g>`; }
@@ -1911,13 +1931,14 @@ async function layoutFlow(steps, opt){
       edgeOut.push({key, from:ge.from, to:ge.to, br:ge.label||"", pts, auto, label:lab, custom, elk: l && !custom && !l._auto ? {x:l.x, y:l.y} : null});
     });
   });
-  // pills (loops) first, then branch labels: each takes a free spot near its source
+  // branch labels, then pills (loops): each takes a free spot near its source
   const O = {boxes:[...pos.values()], notes:[...npos.values()], items:[], segs:[]};
   edgeOut.forEach(eo=>{ for (let i=1;i<eo.pts.length;i++) O.segs.push({e:eo, a:eo.pts[i-1], b:eo.pts[i]}); });
+  // branch labels first (they must stay beside their own line), then loop pills, which avoid labels and lines
+  edgeOut.forEach(eo=>{ if (eo.label) placeLabel(eo, O, eo.elk); });
   const pills=[]; g.edges.forEach((e,k)=>{ if(!back.has(k)) return; const p=pos.get(e.from); if(!p) return;
     const pref = portK[k] || (lr ? "S" : "E"), sides=[pref, ...(lr ? ["S","N","E","W"] : ["E","W","S","N"]).filter(x=>x!==pref)];
     pills.push({e, r:placePill(e, p, sides, O)}); });
-  edgeOut.forEach(eo=>{ if (eo.label) placeLabel(eo, O, eo.elk); });
   [...O.items, ...npos.values()].forEach(r=>{ W=Math.max(W, Math.ceil(r.x+r.w+8)); H=Math.max(H, Math.ceil(r.y+r.h+8)); });
   let body = SW ? SW.bands : DW ? DW.bands : "";
   edgeOut.forEach(eo=>{ body += edgeSVG({key:eo.key, pts:eo.pts, label:eo.label}, opt.interactive); });
@@ -2518,6 +2539,9 @@ function scFromAI(g, s, used){
 function scEnsure(){
   if (!Array.isArray(state.scenarios)) state.scenarios=[];
   if (!Array.isArray(state.signoff)) state.signoff=[];
+  // repair single-letter values saved by the old editor bug (value = first letter of the list item), only when unambiguous
+  state.scenarios.forEach(sc=>[["caseType","CaseType"],["priority","Priority"],["status","ScenarioStatus"],["env","Environment"]].forEach(([k,L])=>{ const v=sc[k], list=SC_L[L]||[];
+    if (typeof v==="string" && v.length===1 && !list.includes(v)){ const m=list.filter(x=>x[0]===v); if (m.length===1) sc[k]=m[0]; } }));
   if (Array.isArray(state.aiGuides)){ const used=new Set(state.scenarios.map(s=>s.id));
     [...state.aiGuides].reverse().forEach(g=>(g.scenarios||[]).forEach(s=>state.scenarios.push(scFromAI(g, s, used)))); delete state.aiGuides; }
 }
@@ -2955,7 +2979,7 @@ function scOpen(idx, type){
   scEnsure(); const isNew=idx==null, ro=isRO(), src=isNew ? null : state.scenarios[idx];
   const w = isNew ? {id:"", type, name:"", main:"", flow:type==="SYS"?(curFlow||flowList()[0]?.id||""):"", caseType:type==="SYS"?"Positive":"", priority:"", ruleTarget:[], precondition:"", status:"Draft", source:"manual", rows:[{...scBlankRow(), flow:type==="E2E"?(curFlow||""):""}]} : JSON.parse(JSON.stringify(src));
   const E2E=w.type==="E2E", FL=flowList(), dis=ro?" disabled":"";
-  const fld=(k,label,kind="text",opts)=>`<label class="mlabel">${label}${kind==="select" ? `<select class="field" data-f="${k}"${dis}><option value=""></option>${opts.map(o=>`<option value="${esc(o[0]??o)}"${String(w[k]??"")===String(o[0]??o)?" selected":""}>${esc(o[1]??o)}</option>`).join("")}</select>` : kind==="area" ? `<textarea class="field" rows="2" data-f="${k}"${dis}>${esc(Array.isArray(w[k])?scTxt(w[k]):w[k]||"")}</textarea>` : `<input class="field" data-f="${k}" value="${esc(Array.isArray(w[k])?scTxt(w[k]):w[k]||"")}"${k==="main"?' list="scMains"':""}${dis}>`}</label>`;
+  const fld=(k,label,kind="text",opts)=>`<label class="mlabel">${label}${kind==="select" ? `<select class="field" data-f="${k}"${dis}><option value=""></option>${opts.map(o=>Array.isArray(o)?o:[o,o]).map(([v,t])=>`<option value="${esc(v)}"${String(w[k]??"")===String(v)?" selected":""}>${esc(t)}</option>`).join("")}</select>` : kind==="area" ? `<textarea class="field" rows="2" data-f="${k}"${dis}>${esc(Array.isArray(w[k])?scTxt(w[k]):w[k]||"")}</textarea>` : `<input class="field" data-f="${k}" value="${esc(Array.isArray(w[k])?scTxt(w[k]):w[k]||"")}"${k==="main"?' list="scMains"':""}${dis}>`}</label>`;
   const head = E2E ? fld("name","ชื่อ Scenario")+fld("objective","วัตถุประสงค์")+fld("mains","ฟังก์ชันหลักที่ครอบคลุม")+fld("env","สภาพแวดล้อม","select",SC_L.Environment)+fld("round","รอบทดสอบ")+fld("priority","ความสำคัญ","select",SC_L.Priority)+fld("site","Site")+fld("status","สถานะ","select",SC_L.ScenarioStatus)+fld("precondition","เงื่อนไขก่อนเริ่ม","area")+fld("initialDocs","เอกสารตั้งต้น (ประเภท:เลขที่)","area")+fld("plannedDate","วันที่วางแผน")+fld("owner","ผู้รับผิดชอบ")+fld("remark","หมายเหตุ","area")
     : fld("name","ชื่อ Test Case")+fld("flow","Flow","select",FL.map(f=>[f.id,`${f.id} ${f.name||""}`]))+fld("main","ฟังก์ชันหลัก (ว่าง = ตาม Flow)")+fld("caseType","ประเภทกรณี","select",SC_L.CaseType)+fld("priority","ความสำคัญ","select",SC_L.Priority)+fld("status","สถานะ","select",SC_L.ScenarioStatus)+fld("ruleTarget","กฎที่ทดสอบ (คั่นด้วย ;)")+fld("precondition","เงื่อนไขก่อนทดสอบ","area")+fld("remark","หมายเหตุ","area");
   const cols=SC_EDCOLS[w.type];
@@ -3620,12 +3644,10 @@ function laneStrip(L, t){ let s=""; const N=(r,w)=>wrapText(r.name, Math.max(40,
       s+=`<rect x="${t.x}" y="${a}" width="22" height="${b-a}" fill="#e3e9ee" fill-opacity="0.92" stroke="#b9c6d0"/><text transform="translate(${t.x+15},${(a+b)/2}) rotate(-90)" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f3347">${esc(wrapText(r.name, b-a-12, 12)[0])}</text>`; }
   }); return s; }
 /* pictures of one flow for a page area of fit.w x fit.h px (1 px = 0.2646 mm): one picture if it stays readable, else pieces */
+/* Spec PDF / Word (user 2026-12-10): ONE picture per flow. It stays in the text when it fits at full size (fit = px box),
+   otherwise it gets a page of its own, scaled down to fit that page whole (orientation that gives the larger picture) */
 async function flowPics(L, fit){
-  const k0 = 0.2646, fmin = FLOW_MIN_MM/k0, f = Math.min(1, fit.w/L.W, fit.h/L.H);
-  if (f >= fmin) { const im = await svgToPng(L.svg); return [{...im, dw:L.W*f, dh:L.H*f}]; }
-  const T = flowTiles(L, Math.floor(fit.w/fmin), Math.floor(fit.h/fmin)), out=[];
-  for (const t of T){ const im = await svgToPng(L.svg, {crop:t, extra:laneStrip(L,t)}); out.push({...im, dw:t.w*fmin, dh:t.h*fmin, part:`ส่วนที่ ${out.length+1}/${T.length} (แถว ${t.r}/${t.rows}, คอลัมน์ ${t.c}/${t.cols})`}); }
-  return out;
+  const im = await svgToPng(L.svg); return [{...im, dw:L.W, dh:L.H, solo: L.W>fit.w || L.H>fit.h}];
 }
 async function flowImages(fit){
   const out=[]; for (const f of specFlows()){
@@ -3640,12 +3662,14 @@ async function flowImages(fit){
   let gi=0, mi=0, last=null; out.forEach(f=>{ const m=f.main||NOM; if(m!==last){ gi++; mi=0; last=m; f.gHead=m; f.gNo=`2.${gi}`; f.gN=out.filter(x=>(x.main||NOM)===m).length; } f.sec=`2.${gi}.${++mi}`; });
   return out;
 }
-function reportHTML(flows, legendImg){
+let RPT_SOLO = [];   // flow pictures that get a PDF page of their own (filled by reportHTML, used by reportPdf)
+function reportHTML(flows, legendImg){ RPT_SOLO = [];
   const i=state.info;
   const infoRows = INFO_FIELDS.filter(f=>f.k!=="title").map(f=>`<tr><td class="k">${esc(f.th)} (${esc(f.en)})</td><td>${esc(i[f.k])}</td></tr>`).join("");
   const SR=specRules(), G=ruleGroups(SR);
   const rules = SR.length ? `<div class="blk"><h3>สรุปฟังก์ชัน (Function Summary)</h3><table><thead><tr><th>Main Function (กฎหลัก)</th><th>Sub Function (กฎย่อย)</th><th>Rule ID</th></tr></thead><tbody>${G.map((g,n)=>(g.subs.length?g.subs:[{sub:"-",n:g.rules.length,ids:g.rules.map(r=>r.id).join(", ")}]).map((x,k)=>`<tr><td>${k?"":`<b>1.${n+1} ${esc(g.main)}</b>`}</td><td>${esc(x.sub)}</td><td style="white-space:nowrap">${esc(x.ids)}</td></tr>`).join("")).join("")}</tbody></table></div>` + G.map((g,n)=>`<div class="blk"><h3>1.${n+1} ${esc(g.main)}</h3></div><table><thead><tr>${RPT_RULE.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${g.rules.map(r=>`<tr>${RPT_RULE.map(([k])=>`<td${k==="id"?' style="white-space:nowrap"':""}>${esc(ruleCell(r,k))}</td>`).join("")}</tr>`).join("")}</tbody></table>${ctDetailHTML(ctItems(g.rules, CT_RULE_F), `เงื่อนไขโดยละเอียด · ${g.main}`)}`).join("") : `<p>ไม่มีข้อมูล</p>`;
-  const fl = flows.map((f,n)=>`${f.gHead?`<div class="blk"><h3>${f.gNo} ${esc(f.gHead)} <span style="font-weight:400;color:#5b6b78">(${f.gN} Flow)</span></h3></div>`:""}<div class="blk"><h4>${f.sec} ${esc(f.id)} ${esc(f.name)}</h4></div>${f.pics.map(p=>`<div class="blk fig"><img src="${p.dataUrl}" alt="" style="width:${Math.round(p.dw)}px;height:auto">${p.part?`<div class="cap">${esc(f.id)} · ${esc(p.part)}</div>`:""}</div>`).join("")}<table><thead><tr>${RPT_STEP.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${f.steps.map(s=>`<tr>${RPT_STEP.map(([k])=>`<td>${esc(k==="desc"?ctCell(s[k]):s[k])}</td>`).join("")}</tr>`).join("")}</tbody></table>${ctDetailHTML(ctItems(f.steps, CT_STEP_F), `เงื่อนไขของขั้นตอน · ${f.id}`)}`).join("");
+  const fl = flows.map((f,n)=>`${f.gHead?`<div class="blk"><h3>${f.gNo} ${esc(f.gHead)} <span style="font-weight:400;color:#5b6b78">(${f.gN} Flow)</span></h3></div>`:""}${f.pics.some(p=>p.solo)?"":`<div class="blk"><h4>${f.sec} ${esc(f.id)} ${esc(f.name)}</h4></div>`}${f.pics.map(p=>p.solo ? `<div class="blk solo" data-solo="${RPT_SOLO.push({...p, title:`${f.sec} ${f.id} ${f.name}`, cap:`ภาพ Flow ${f.id} ${f.name} (ทั้ง Flow ย่อให้พอดี 1 หน้า)`})-1}" style="height:4px"></div>`
+      : `<div class="blk fig"><img src="${p.dataUrl}" alt="" style="width:${Math.round(p.dw)}px;height:auto"><div class="cap">ภาพ Flow ${esc(f.id)} ${esc(f.name)}</div></div>`).join("")}<table><thead><tr>${RPT_STEP.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${f.steps.map(s=>`<tr>${RPT_STEP.map(([k])=>`<td>${esc(k==="desc"?ctCell(s[k]):s[k])}</td>`).join("")}</tr>`).join("")}</tbody></table>${ctDetailHTML(ctItems(f.steps, CT_STEP_F), `เงื่อนไขของขั้นตอน · ${f.id}`)}`).join("");
   return `<div class="blk"><h1>${esc(i.title||"Business Rules & Process Flow")}</h1><div class="meta">${esc([i.client,i.project,i.ver&&("Version "+i.ver),i.date].filter(Boolean).join(" · "))}</div><table><tbody>${infoRows}</tbody></table></div>
   <div class="blk"><h2>1. กฎทางธุรกิจ (Business Rules)</h2></div>${rules}
   <div class="blk"><h2>2. ขั้นตอนงานและ Flow (Process Flows)</h2>${legendImg?`<div class="fig"><img src="${legendImg.dataUrl}" alt="" style="width:${Math.round(legendImg.w*0.8)}px"></div>`:""}</div>${fl || "<p>ไม่มีข้อมูล</p>"}`;
@@ -3667,15 +3691,30 @@ async function reportPdf(html, name){
   const breaks = [...rep.querySelectorAll("tbody tr, .blk, table")].map(el=>{ const b=el.getBoundingClientRect(); return el.tagName==="TR" ? b.bottom-top0 : b.top-top0; }).filter(y=>y>0).sort((a,b)=>a-b);
   const {jsPDF} = window.jspdf; const pdf = new jsPDF({orientation:"landscape", unit:"mm", format:"a4"});
   const M=10, CW=297-2*M, CH=210-2*M-6, pxPerMm = W/CW, pageH = CH*pxPerMm;
-  let y=0, page=0; const pages=[];
-  while (y < H-2){ let cut = y+pageH; if (cut < H){ const c = breaks.filter(b=>b>y+40 && b<=cut).pop(); if (c) cut=c; } else cut=H; pages.push([y,cut]); y=cut; }
-  pages.forEach(([a,b],n)=>{
-    if (n) pdf.addPage();
-    const sh = Math.round((b-a)*scale), part=document.createElement("canvas"); part.width=canvas.width; part.height=Math.max(1,sh);
-    part.getContext("2d").drawImage(canvas,0,Math.round(a*scale),canvas.width,sh,0,0,canvas.width,sh);
-    pdf.addImage(part.toDataURL("image/jpeg",0.92),"JPEG",M,M,CW,(b-a)/pxPerMm);
-    pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`Page ${n+1} / ${pages.length}`, 297-M, 210-6, {align:"right"});
-  });
+  const solos=[...rep.querySelectorAll(".solo")].map(el=>{ const b=el.getBoundingClientRect(); return {a:b.top-top0, b:b.bottom-top0, S:RPT_SOLO[+el.dataset.solo]}; });
+  let y=0; const pages=[];
+  while (y < H-2){ const so=solos.find(x=>x.a>=y-1 && x.a<y+pageH);
+    let cut = so ? so.a : y+pageH; if (!so){ if (cut < H){ const c = breaks.filter(b=>b>y+40 && b<=cut).pop(); if (c) cut=c; } else cut=H; }
+    if (cut > y+1) pages.push({a:y, b:cut});
+    if (so){ pages.push({solo:so.S}); y=Math.max(cut, so.b); } else y=cut; }
+  const txtImg = (text, wMm, hMm, pt, o={}) => { const k=8, c=document.createElement("canvas"); c.width=Math.round(wMm*k); c.height=Math.round(hMm*k); const g=c.getContext("2d");
+    g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.fillStyle=o.color||"#1a1a1a"; g.font=`${o.bold?"bold ":""}${Math.round(pt*0.3528*k)}px ${FONT_FAMILY}`; g.textBaseline="middle"; g.textAlign=o.center?"center":"left";
+    let t=text; while (t.length>4 && g.measureText(t).width>c.width) t=t.slice(0,-2); if (t!==text) t=t.slice(0,-1)+"…"; g.fillText(t, o.center?c.width/2:0, c.height/2); return c.toDataURL("image/png"); };
+  let n=0;
+  for (const pg of pages){
+    if (pg.solo){ const S=pg.solo, TH=9, CAP=7, fit=o=>{ const PW=o==="p"?210:297, PH=o==="p"?297:210, cw=PW-2*M, ch=PH-2*M-6-TH-CAP; return {o, PW, PH, cw, ch, s:Math.min(cw/S.dw, ch/S.dh)}; };
+      const F=[fit("l"), fit("p")].sort((a,b)=>b.s-a.s)[0], iw=S.dw*F.s, ih=S.dh*F.s;
+      if (n) pdf.addPage("a4", F.o==="p"?"portrait":"landscape"); else if (F.o==="p"){ pdf.addPage("a4","portrait"); pdf.deletePage(1); }
+      pdf.addImage(txtImg(S.title, F.cw, TH, 13, {bold:1, color:"#13263a"}), "PNG", M, M, F.cw, TH);
+      pdf.addImage(S.dataUrl, "PNG", M+(F.cw-iw)/2, M+TH, iw, ih);
+      pdf.addImage(txtImg(S.cap, F.cw, CAP, 9, {center:1, color:"#333333"}), "PNG", M, M+TH+ih+1, F.cw, CAP);
+    } else { const [a,b]=[pg.a,pg.b];
+      if (n) pdf.addPage("a4","landscape");
+      const sh = Math.round((b-a)*scale), part=document.createElement("canvas"); part.width=canvas.width; part.height=Math.max(1,sh);
+      part.getContext("2d").drawImage(canvas,0,Math.round(a*scale),canvas.width,sh,0,0,canvas.width,sh);
+      pdf.addImage(part.toDataURL("image/jpeg",0.92),"JPEG",M,M,CW,(b-a)/pxPerMm); }
+    n++; }
+  for (let k=1;k<=n;k++){ pdf.setPage(k); const PW=pdf.internal.pageSize.getWidth(), PH=pdf.internal.pageSize.getHeight(); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`Page ${k} / ${n}`, PW-M, PH-6, {align:"right"}); }
   rep.innerHTML=""; await saveFile(name, pdf.output("blob"));
 }
 
@@ -3690,8 +3729,16 @@ function dTable(head, rows, widths){
    + (head?`<w:tr><w:trPr><w:tblHeader/></w:trPr>${head.map((h,j)=>cell(h,widths[j],1)).join("")}</w:tr>`:"")
    + rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((v,j)=>cell(v,widths[j],0)).join("")}</w:tr>`).join("") + `</w:tbl>` + para("",{after:120});
 }
-function dImage(rid, n, w, h){
-  const maxW=9.6*914400, maxH=5.4*914400; let cx=w*9525, cy=h*9525; const k=Math.min(1,maxW/cx,maxH/cy); cx=Math.round(cx*k); cy=Math.round(cy*k);
+const sectXML = o => `<w:sectPr>${o==="p"?`<w:pgSz w:w="11906" w:h="16838"/>`:`<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>`}<w:pgMar w:top="1000" w:right="1080" w:bottom="1000" w:left="1080" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr>`;
+const sectBreak = o => `<w:p><w:pPr><w:spacing w:after="0"/>${sectXML(o)}</w:pPr></w:p>`;
+/* a flow picture too big for the text: its own section (new page), landscape or portrait, whichever shows it larger */
+function dSoloFlow(rid, n, p, title, cap){
+  const IN=914400, room=o=>{ const PW=o==="p"?8.27:11.69, PH=o==="p"?11.69:8.27, cw=PW-1.5, ch=PH-1.39-1.25; return {o, cw, ch, s:Math.min(cw*IN/(p.dw*9525), ch*IN/(p.dh*9525))}; };
+  const F=[room("l"), room("p")].sort((a,b)=>b.s-a.s)[0];
+  return sectBreak("l") + para(title,{style:"Heading3"}) + dImage(rid, n, p.dw, p.dh, F.cw, F.ch, true) + para(cap,{color:"333333",sz:16,jc:"center",after:0}) + sectBreak(F.o);
+}
+function dImage(rid, n, w, h, mwIn, mhIn, up){
+  const maxW=(mwIn||9.6)*914400, maxH=(mhIn||5.4)*914400; let cx=w*9525, cy=h*9525; const k=Math.min(up?Infinity:1,maxW/cx,maxH/cy); cx=Math.round(cx*k); cy=Math.round(cy*k);
   return `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Flow ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="flow${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 }
 $("#btnDocx").addEventListener("click", e => busy(e.currentTarget, "กำลังสร้าง Word…", async () => {
@@ -3709,9 +3756,10 @@ $("#btnDocx").addEventListener("click", e => busy(e.currentTarget, "กำลั
   { const lg = await svgToPng(legendSVG()); zip.file("word/media/legend.png", lg.dataUrl.split(",")[1], {base64:true}); rels.push(`<Relationship Id="rIdLegend" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/legend.png"/>`); body += dImage("rIdLegend", 900, lg.w*0.8, lg.h*0.8); }
   flows.forEach((f,n)=>{
     if (f.gHead) body += para(`${f.gNo} ${f.gHead} (${f.gN} Flow)`,{style:"Heading2"});
-    body += para(`${f.sec} ${f.id} ${f.name}`,{style:"Heading3"});
+    if (!f.pics.some(p=>p.solo)) body += para(`${f.sec} ${f.id} ${f.name}`,{style:"Heading3"});
     f.pics.forEach((p,j)=>{ const id=`${n+1}_${j+1}`, rid="rIdImg"+id; zip.file(`word/media/flow${id}.png`, p.dataUrl.split(",")[1], {base64:true}); rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/flow${id}.png"/>`);
-      body += dImage(rid, 1000+(n+1)*100+j, p.dw, p.dh); if (p.part) body += para(`${f.id} · ${p.part}`,{color:"333333",sz:16,jc:"center",after:160}); });
+      body += p.solo ? dSoloFlow(rid, 1000+(n+1)*100+j, p, `${f.sec} ${f.id} ${f.name}`, `ภาพ Flow ${f.id} ${f.name} (ทั้ง Flow ย่อให้พอดี 1 หน้า)`)
+        : dImage(rid, 1000+(n+1)*100+j, p.dw, p.dh) + para(`ภาพ Flow ${f.id} ${f.name}`,{color:"333333",sz:16,jc:"center",after:160}); });
     body += dTable(RPT_STEP.map(c=>c[1]), f.steps.map(s=>RPT_STEP.map(([k])=>k==="desc"?ctCell(s[k]):(s[k]||""))), [950,600,2900,1100,1300,1100,1900,1150,3000]) + ctDetailDocx(ctItems(f.steps, CT_STEP_F), `เงื่อนไขของขั้นตอน · ${f.id}`);
   });
   await docxSave(body, rels, zip, fileBase()+specSuffix()+".docx");
@@ -4184,6 +4232,24 @@ function updWelcome(){
   $("#wTitle").textContent = wi.kind==="client" ? `ยินดีต้อนรับ · ลูกค้า ${wi.name} (${RL[PF.role]||""})` : "เริ่มต้นใช้งาน";
   $("#wSampleW").hidden = !sampleAllowed(); }
 $("#btnTplTop").addEventListener("click", ()=>$("#btnTpl").click());
+/* 📘 user manual: docs/guides/manual_latest.json points to the newest PDF / Word (docs-writer updates it); built-in fallback */
+const MANUAL_FALLBACK = {version:"20261210-1209", pdf:"docs/guides/คู่มือการใช้งาน_Rules_Flow_Builder_20261210-1209.pdf", docx:"docs/guides/คู่มือการใช้งาน_Rules_Flow_Builder_20261210-1209.docx"};
+const manUrl = p => String(p||"").split("/").map(x=>{ try{ return encodeURIComponent(decodeURIComponent(x)); }catch(e){ return encodeURIComponent(x); } }).join("/");
+async function manualInfo(){
+  try{ const r=await fetch("docs/guides/manual_latest.json", {cache:"no-store"}); if (r.ok){ const j=await r.json(); if (j && (j.pdf||j.docx)) return {...MANUAL_FALLBACK, ...j}; } }catch(e){}
+  return MANUAL_FALLBACK;
+}
+async function downloadManual(kind, btn){
+  if (location.protocol==="file:") return toast("ดาวน์โหลดคู่มือได้เมื่อเปิดจากหน้าเว็บ (https://cbuakree.github.io/func-flow/) เท่านั้น", 6000);
+  return busy(btn, "กำลังดาวน์โหลด…", async ()=>{
+    const M=await manualInfo(), path=M[kind]; if (!path) throw new Error("ยังไม่มีคู่มือฉบับ "+(kind==="pdf"?"PDF":"Word"));
+    const name=decodeURIComponent(manUrl(path).split("/").pop());
+    let r; try{ r=await fetch(manUrl(path), {cache:"no-cache"}); }catch(e){ toast("ดาวน์โหลดคู่มือไม่สำเร็จ: เชื่อมต่ออินเทอร์เน็ตไม่ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่", 7000); return; }
+    if (!r.ok){ toast(`ไม่พบไฟล์คู่มือ "${name}" บนเว็บ (${r.status}) กรุณาแจ้งผู้ดูแลระบบ`, 7000); return; }
+    await saveFile(name, await r.blob());
+  });
+}
+document.querySelectorAll("[data-man]").forEach(b=>b.addEventListener("click", ()=>downloadManual(b.dataset.man, b)));
 $("#wTpl").addEventListener("click", ()=>$("#btnTpl").click());
 $("#wImp").addEventListener("click", ()=>$("#fileIn").click());
 $("#wRule").addEventListener("click", ()=>{ showTab("rules"); $("#addRule").click(); });
