@@ -232,7 +232,8 @@ Import / Export
   Per row, NAME first (QA-20, Ver 2026-12-10 16:36): a rule / flow whose name matches an existing one updates that one
   (its file ID is remapped), never the item whose ID only collides. Same ID + different name + no name match = conflict:
   the modal lists them per sheet (กฎ / Flow) with its own choice, default ALWAYS เพิ่มเป็นรายการใหม่ (new IDs, step refs
-  remapped); "อัปเดตของเดิมตามรหัส" only when the user picks it. Re-importing a file never duplicates or overwrites an
+  remapped); "อัปเดตของเดิมตามรหัส" only when the user picks it. Confirmed by the user 2026-12-10: same ID + new name
+  must ALWAYS ask first (this modal), never update silently. Re-importing a file never duplicates or overwrites an
   unrelated rule. Cover info fills only empty fields unless "replace" is ticked.
 - Templates are CREATE files: no ID columns needed, Steps Seq is a formula, headers matched by name (TH or EN, first line,
   old 2-language headers also accepted). Orange Example sheets are never imported.
