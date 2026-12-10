@@ -79,7 +79,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-10 15:50** (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-10 16:36** (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -165,10 +165,13 @@ Flows
   right (LR). ↩ pills and branch labels are placed to avoid boxes, notes, lines and each other.
 - Flow pictures never print below ~8 pt (0.217 mm per drawing px): Flow PDF = one A4/A3 page if readable, else A3 pages cut
   in gaps between boxes (lane names repeated, "หน้า n/N · แถว · คอลัมน์"); (this readable multi-page rule is for ⤓ PDF เฉพาะ Flow นี้ only.)
+  A3 orientation = fewest boxes cut by a page edge, then no thin pieces (< 15 % of a page), then fewest pages; with no gap
+  the cut goes where the fewest boxes are crossed (QA-21, Ver 2026-12-10 16:36).
 - Spec PDF / Word flow pictures (user 2026-12-10, replaces "split into parts / never below ~8 pt" for the Spec): ONE
   picture per flow. Fits at full size ⇒ stays in the text with a caption. Too big ⇒ a page of its own (PDF page /
   Word section) with the heading, the whole flow scaled to fit that page (landscape or portrait, whichever shows it
-  larger), margins kept, never cropped, caption "ภาพ Flow … (ทั้ง Flow ย่อให้พอดี 1 หน้า)"; the text goes on landscape.
+  larger), margins kept, never cropped, caption "ภาพ Flow … (ทั้ง Flow ย่อให้พอดี 1 หน้า)"; the text goes on landscape. When the picture prints below ~8 pt
+  (< 0.217 mm per drawing px) a second caption line says to use ⤓ PDF เฉพาะ Flow นี้ for a readable picture (OBS-1).
 - draw.io lanes keep their orientation (`horizontal=0` ⇒ LR lane, header on the left; old layouts inferred by `dioHz`);
   the lane strip on cut pages follows the lane origin (QA-10). Drop-down menus are kept inside the viewport (QA-13).
 Scenario / AI (batch D, Ver 2026-12-08 17:41)
@@ -208,7 +211,11 @@ Scenario / AI (batch D, Ver 2026-12-08 17:41)
   Low = Level, not yet confirmed by user), 🤖 AI (relevant:false ⇒ warning "เนื้อหาไม่สัมพันธ์"), 📦 CO calc.
   AI results become SYS scenarios; → Flow.
 - Helper tabs are guides only, shown only when a matching rule exists (CO calc ← rule text "กล่อง 32 / 24 / 16"),
-  and vanish when that rule is deleted.
+  and vanish when that rule is deleted. CO calc (QA-22): only ONE rule that states the box list itself (distinct sizes
+  joined by / or ,) counts; sums ("= กล่อง 32, 32, 16", "32 + 16") and example blocks (from a line starting ตัวอย่าง /
+  Example) are ignored; the rule with the longest list is used and the sizes come from that rule only.
+- The flow made by the CO helper ends with "ส่ง Confirm ราย Package เมื่อ CO ของ Tracking เบอร์แรกของ Package นั้น
+  Delivered" (generic wording, user 2026-12-10, OBS-3).
 - 📦 CO calc helper (`boxPlan`, Ver 2026-12-10 12:05) follows the Box split rule with the sizes found in the rule text:
   fewest boxes, exact sum, most large boxes first; QTY not on the size step (gcd, e.g. 8) is rounded up (min = smallest
   box) and the last box holds the shortfall (65 → 32+24+16, CO3 = 9). Packages fill COs in input order; default
@@ -222,8 +229,11 @@ Import / Export
   code F01 into F02 is matched F01-xx → F02-xx) and warns when the page code/name doesn't match the target.
 - Import is a MERGE, never a replace. Same ID ⇒ update that item; items not in the file stay untouched.
   Empty/unknown ID ⇒ match by NAME ⇒ update (no duplicates); otherwise create with new IDs.
-  ID matches but name differs ⇒ modal warns and offers เพิ่มเป็นรายการใหม่ (new IDs, step refs remapped); when every
-  matching ID has a different name, the default is "add as new". Cover info fills only empty fields unless "replace" is ticked.
+  Per row, NAME first (QA-20, Ver 2026-12-10 16:36): a rule / flow whose name matches an existing one updates that one
+  (its file ID is remapped), never the item whose ID only collides. Same ID + different name + no name match = conflict:
+  the modal lists them per sheet (กฎ / Flow) with its own choice, default ALWAYS เพิ่มเป็นรายการใหม่ (new IDs, step refs
+  remapped); "อัปเดตของเดิมตามรหัส" only when the user picks it. Re-importing a file never duplicates or overwrites an
+  unrelated rule. Cover info fills only empty fields unless "replace" is ticked.
 - Templates are CREATE files: no ID columns needed, Steps Seq is a formula, headers matched by name (TH or EN, first line,
   old 2-language headers also accepted). Orange Example sheets are never imported.
 - The import preview lists problems per sheet/row: unknown headers, missing required columns/values, unknown list values

@@ -422,7 +422,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
 <div class="wrap">
   <header class="appbar">
     <div class="brand">
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-10 15:50</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-10 16:36</span></h1>
       <p>กฎทางธุรกิจเฉพาะลูกค้า → ขั้นตอนงานและ Flow → Scenario และเอกสาร Spec</p>
     </div>
     <nav class="menus" aria-label="เมนูหลัก">
@@ -1127,12 +1127,20 @@ function scenParse(txt){
 }
 /* Rule-driven helpers: offered only when the loaded rules contain what they need (guide only) */
 function scenHelpers(){
-  const H={};
+  /* QA-22: the CO calc guide needs ONE rule that states the box list itself ("กล่อง 32 / 24 / 16"): distinct sizes joined by
+     / or , — sums ("= กล่อง 32, 32, 16", "32 + 16") and example blocks (from a line starting ตัวอย่าง / Example) don't count;
+     the rule with the longest list wins and the sizes come from that rule only */
+  const H={}; let best=null;
+  const noEx = t => { const out=[]; for (const ln of String(t||"").split(/\r?\n/)){ if (/^\s*(ตัวอย่าง|example)/i.test(ln)) break; out.push(ln); } return out.join(" \n"); };
   for (const r of state.rules){
-    const txt=[r.param, r.name, r.cond, r.action, r.implDetail].map(x=>String(x||"")).join("\n");
-    const m=/(?:กล่อง|box(?:es)?(?:\s*size)?)\s*[:=]?\s*((?:\d+\s*[\/,+]\s*)+\d+)/i.exec(txt);
-    if (m && /co|split|แบ่ง|แยก/i.test(txt+" "+(r.main||"")+" "+(r.sub||""))){ const sz=[...new Set(m[1].split(/[^\d]+/).map(Number).filter(x=>x>0))].sort((a,b)=>b-a); if (sz.length>=2){ H.calc={rule:r, sizes:sz}; break; } }
+    const all=[r.param, r.name, r.cond, r.action, r.implDetail].map(x=>String(x||"")).join(" \n");
+    if (!/co|split|แบ่ง|แยก/i.test(all+" "+(r.main||"")+" "+(r.sub||""))) continue;
+    const txt=[r.param, r.name, r.cond, r.action, r.implDetail].map(noEx).join(" \n"), re=/(?:กล่อง|box(?:es)?(?:\s*sizes?)?)\s*[:=]?\s*((?:\d+\s*[\/,]\s*)+\d+)/gi; let m;
+    while ((m=re.exec(txt))){ if (/[=→]\s*$/.test(txt.slice(Math.max(0,m.index-4), m.index))) continue;
+      const n=m[1].split(/[^\d]+/).map(Number).filter(x=>x>0); if (n.length<2 || new Set(n).size!==n.length) continue;
+      const sz=[...n].sort((a,b)=>b-a); if (!best || sz.length>best.sizes.length) best={rule:r, sizes:sz}; }
   }
+  if (best) H.calc=best;
   return H;
 }
 function scenModal(){
@@ -1287,7 +1295,7 @@ function scenBuild(md){
     row(SA, `รอ Confirm ครบทุก CO ของ Order (${P.cos.length} CO · ${P.pkgs.length} Package)`, "Delay", "OMS", "OMS", SI, rid("Goods Issue และ Invoice"), `ระบบรอจนทุก Package ครบ\n${PK.map(p=>`${p.id}: ${p.cos.join(", ")}`).join("\n")}`),
     row(SI, "Goods Issue ทุก CO + ขอ Invoice / AR Invoice", "System", "OMS", "OMS", SR, rid("Goods Issue และ Invoice"), ""),
     row(SR, `ส่ง Ready to ship ราย Package + Tracking เบอร์แรก`, "Data", "Platform", "Interface", SD, rid("Ready to ship ราย Package","Tracking เบอร์แรก"), PK.map(p=>`${p.id} → Tracking ของ ${p.first}`).join("\n")),
-    row(SD, `ส่ง Confirm ราย Package + Tracking เบอร์แรก (เมื่อได้ Delivery status)`, "Data", "Platform", "Interface", SE, rid("Confirm ราย Package","Tracking เบอร์แรก"), PK.map(p=>`${p.id} → Tracking ของ ${p.first}`).join("\n")),
+    row(SD, `ส่ง Confirm ราย Package เมื่อ CO ของ Tracking เบอร์แรกของ Package นั้น Delivered`, "Data", "Platform", "Interface", SE, rid("Confirm ราย Package","Tracking เบอร์แรก"), PK.map(p=>`${p.id} → Tracking ของ ${p.first}`).join("\n")),
     row(SE, `Order เสร็จ: ทุก Package ครบ (${P.pkgs.length}/${P.pkgs.length})`, "End", "OMS", "OMS", "", "", "")
   ];
   state.steps.push(...steps); curFlow=fid; $("#gSearch").value=""; save(); renderRules(); renderFlowAll();
@@ -2399,7 +2407,8 @@ $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลั
   let pg = opts.find(x=>x.s>=FLOW_MIN_MM), tiles;
   if (pg){ pg.s=Math.min(pg.s, 0.6); tiles=[{x:0, y:0, w:L.W, h:L.H}]; }
   else { const c = ["landscape","portrait"].map(o=>{ const A=area("a3",o); return {...A, s:FLOW_MIN_MM, T:flowTiles(L, Math.floor(A.CW/FLOW_MIN_MM)-2*PADX, Math.floor(A.CH/FLOW_MIN_MM)-HEADY-PADB)}; });
-    pg = c[1].T.length < c[0].T.length ? c[1] : c[0]; tiles = pg.T; }
+    const score = x => x.T.cut*100 + x.T.thin*50 + x.T.length;   // never cut a box / no sliver pages before fewer pages
+    pg = score(c[1]) < score(c[0]) ? c[1] : c[0]; tiles = pg.T; }
   const {jsPDF}=window.jspdf, pdf=new jsPDF({orientation:pg.o, unit:"mm", format:pg.f});
   const meta = [state.info.client, state.info.project, state.info.ver&&("Version "+state.info.ver), new Date().toISOString().slice(0,10)].filter(Boolean).join("  ·  ");
   for (let n=0; n<tiles.length; n++){ const t=tiles[n], multi=tiles.length>1;
@@ -3313,6 +3322,9 @@ function impCheckRow(row, cols, sheet, iss){
     else if (!/^[1-3]$/.test(v)) iss(sheet, rn, `Level "${v}" ไม่ถูกต้อง · ใช้ 1 = ขั้นหลัก, 2 = ขั้นย่อย, 3 = รายละเอียด`); }
 }
 function planImport(R, Sx, mode="add"){
+  /* QA-20: mode per sheet ({rules, flows}); a row whose NAME matches an existing item updates that item first, so only
+     "same ID, different name, no name match" is a conflict, and its default is always "add as new" */
+  const mR = typeof mode==="string" ? mode : (mode.rules||"add"), mF = typeof mode==="string" ? mode : (mode.flows||"add");
   const P = {rules:[], flows:[], createRules:false, createSteps:false, nameMap:new Map(), remap:new Map(), conflicts:[], issues:[]};
   const iss = (sheet, row, msg, lvl="w") => P.issues.push({sheet, row, msg, lvl});
   [R, Sx].forEach(X=>{ if (!X) return; (X.unknown||[]).forEach(u=>iss(X.sheet, X.hrow, `หัวคอลัมน์ "${u.text}" (คอลัมน์ ${u.col}) ไม่ตรงกับแม่แบบ · ข้อมูลทั้งคอลัมน์นี้จะไม่ถูกนำเข้า${u.near?` · ควรเป็น "${u.near}"`:""}`));
@@ -3325,12 +3337,13 @@ function planImport(R, Sx, mode="add"){
       if (row._shipto!=null){ const v=row._shipto; if (v && v.toUpperCase()!=="ALL" && !String(row.cond||"").includes(v)) row.cond=`Ship-to = ${v}`+(row.cond?"; "+row.cond:""); delete row._shipto; if(!R.present.has("cond")) R.present.add("cond"); }
       impCheckRow(row, RULE_COLS, R.sheet, iss);
       const fid = hasId ? String(row.id||"").trim() : "";
-      const clash = fid && exist.has(fid) && row.name && oldName.get(fid) && !nmEq(oldName.get(fid), row.name);
+      const nm = String(row.name||"").trim().toLowerCase(), same0 = nm && byName.get(nm), same = same0 && !took.has(same0) ? same0 : "";
+      const diff = fid && exist.has(fid) && row.name && oldName.get(fid) && !nmEq(oldName.get(fid), row.name);
+      const clash = diff && !same;   /* ID taken by another rule and no rule has this name */
       if (clash) P.conflicts.push({kind:"rule", id:fid, oldName:oldName.get(fid), newName:row.name});
-      const nm = String(row.name||"").trim().toLowerCase(), same = !clash && nm && byName.get(nm);
       let op, id, byNm=false;
-      if (fid && exist.has(fid) && !(clash && mode==="add")){ op="update"; id=fid; }
-      else if (same && !took.has(same) && !(fid && exist.has(fid))){ op="update"; id=same; byNm=true; }   /* no / unknown ID but same rule name ⇒ update that rule */
+      if (same && (diff || !(fid && exist.has(fid)))){ op="update"; id=same; byNm=true; }   /* same rule name ⇒ update that rule (never the one whose ID only collides) */
+      else if (fid && exist.has(fid) && !(clash && mR==="add")){ op="update"; id=fid; }
       else { op="create"; const pfx=rulePrefix(row.main), legacy = fid && /^R-\d+$/i.test(fid) && pfx!=="R";
         id = fid && !used.has(fid) && !clash && !legacy ? fid : nextRuleId(used, row.main); used.add(id); }
       took.add(id);
@@ -3345,11 +3358,13 @@ function planImport(R, Sx, mode="add"){
     const existing = new Set(flowList().map(f=>f.id)), usedF = new Set(existing), usedNm = new Set();
     groups.forEach((rows,gk)=>{ const key = gk.startsWith("\u0000") ? "" : gk;
       const fname0 = rows.find(r=>r.flowName)?.flowName||"", oldF = flowList().find(f=>f.id===key)?.name||"";
-      const clash = key && existing.has(key) && fname0 && oldF && !nmEq(fname0, oldF);
+      const diff = key && existing.has(key) && fname0 && oldF && !nmEq(fname0, oldF);
+      const sameF = fname0 && (diff || !(key && existing.has(key))) && flowList().find(f=>nmEq(f.name, fname0) && !usedNm.has(f.id));
+      const clash = diff && !sameF;
       if (clash) P.conflicts.push({kind:"flow", id:key, oldName:oldF, newName:fname0});
-      const sameF = !clash && fname0 && !(key && existing.has(key)) && flowList().find(f=>nmEq(f.name, fname0) && !usedNm.has(f.id));
-      let op, fid; if (key && existing.has(key) && !(clash && mode==="add")){ op="update"; fid=key; }
-      else if (sameF){ op="update"; fid=sameF.id; usedNm.add(fid); } else { op="create"; fid = key && /^F\d+$/i.test(key) && !usedF.has(key) ? key.toUpperCase() : nextFlowId(usedF); } usedF.add(fid);
+      let op, fid; if (sameF){ op="update"; fid=sameF.id; usedNm.add(fid); }
+      else if (key && existing.has(key) && !(clash && mF==="add")){ op="update"; fid=key; }
+      else { op="create"; fid = key && /^F\d+$/i.test(key) && !usedF.has(key) ? key.toUpperCase() : nextFlowId(usedF); } usedF.add(fid);
       const name = fname0 || (op==="update" ? flowList().find(f=>f.id===fid)?.name : "") || "Flow ใหม่";
       const fmain = String(rows.find(r=>String(r.main||"").trim())?.main||"").trim() || (op==="update" ? (state.steps.find(s=>flowOf(s)===fid && s.main)?.main||"") : "");
       /* the flow's own code in the file: Flow ID, or (when Flow ID is empty) the prefix its Step IDs / Next Steps use, e.g. F01 in F01-07 */
@@ -3468,10 +3483,8 @@ $("#fileIn").addEventListener("change", async e => {
     const blankState = () => ({info:Object.fromEntries(INFO_FIELDS.map(f=>[f.k,""])), rules:[], steps:[]});
     const onBase = fn => { if (!fresh) return fn(); const keep=state; state=blankState(); try{ return fn(); } finally { state=keep; } };
     const plan = m => onBase(()=>planImport(R, Sx, m));
-    let mode="over", P = plan(mode);
-    /* every ID that matches has a different name ⇒ it's a different topic: default to "add as new" */
-    { const idHitsSame = P.rules.filter(x=>x.op==="update" && !x.clash && !x.byNm).length + P.flows.filter(f=>f.op==="update" && !f.clash && f.from===f.id).length;
-      if (P.conflicts.length && !idHitsSame){ mode="add"; P=plan(mode); } }
+    /* QA-20: one choice per sheet, default "add as new" on every import (a name match was already taken as the same item) */
+    let mode={rules:"add", flows:"add"}, P = plan(mode);
     const infoHas = INFO_FIELDS.some(x=>String(state.info?.[x.k]||"").trim() && x.k!=="date");
     let infoOver = fresh || !infoHas;
     const infoArg = () => info && (infoOver ? info : Object.fromEntries(Object.entries(info).filter(([k])=>!String(state.info?.[k]||"").trim())));
@@ -3489,9 +3502,11 @@ $("#fileIn").addEventListener("change", async e => {
       ${nSI||nUS ? `<h4>Site &amp; ผู้ใช้งาน</h4><p class="help">Site ${nSI} รายการ · ผู้ใช้ ${nUS} คน (รหัส Site / ชื่อผู้ใช้ที่ซ้ำกับของเดิมจะถูกอัปเดต)</p>` : ""}
       ${info ? (infoHas ? `<label class="help" style="display:block;margin-top:6px"><input type="checkbox" id="impInfo"${infoOver?" checked":""}> แทนที่ข้อมูลเอกสาร (หน้าปก) ด้วยข้อมูลในไฟล์ <span class="m">(ถ้าไม่ติ๊ก จะเติมเฉพาะช่องที่ยังว่าง)</span></label>` : `<p class="help">ข้อมูลเอกสาร (หน้าปก) จะใช้ตามไฟล์</p>`) : ""}`;
     const cf = P.conflicts;
-    const cbox = cf.length ? `<div class="mdwarn" style="margin-bottom:10px"><b>⚠ รหัสตรงกับของเดิม แต่ชื่อต่างกัน ${cf.length} รายการ</b> (อาจเป็นการแก้ชื่อ หรือเป็นคนละเรื่องที่บังเอิญใช้รหัสเดียวกัน)<ul style="margin:6px 0">${cf.slice(0,8).map(c=>`<li><span class="mono">${esc(c.id)}</span> ในระบบ: ${esc(c.oldName)} · ในไฟล์: ${esc(c.newName)}</li>`).join("")}${cf.length>8?`<li>… อีก ${cf.length-8} รายการ</li>`:""}</ul>
-      <label style="display:block"><input type="radio" name="impMode" value="over"${mode==="over"?" checked":""}> <b>อัปเดตของเดิมตามรหัส</b> ใช้ข้อมูลในไฟล์แทนของเดิมที่รหัสตรงกัน</label>
-      <label style="display:block"><input type="radio" name="impMode" value="add"${mode==="add"?" checked":""}> เพิ่มเป็นรายการใหม่ ออกรหัสใหม่ให้ ของเดิมอยู่ครบ (เลือกเมื่อเป็นคนละเรื่อง เช่น ไฟล์ Packing ที่ใช้ F01 / R-001 ซ้ำกับ Split Order)</label></div>` : "";
+    const cgrp = (kind, nm, label, m) => { const c=cf.filter(x=>x.kind===kind); if (!c.length) return "";
+      return `<div style="margin-top:6px"><b>${label} ${c.length} รายการ</b><ul style="margin:4px 0">${c.slice(0,8).map(x=>`<li><span class="mono">${esc(x.id)}</span> ในระบบ: ${esc(x.oldName)} · ในไฟล์: ${esc(x.newName)}</li>`).join("")}${c.length>8?`<li>… อีก ${c.length-8} รายการ</li>`:""}</ul>
+      <label style="display:block"><input type="radio" name="${nm}" value="add"${m==="add"?" checked":""}> <b>เพิ่มเป็นรายการใหม่</b> ออกรหัสใหม่ให้ ของเดิมอยู่ครบ (ค่าเริ่มต้น)</label>
+      <label style="display:block"><input type="radio" name="${nm}" value="over"${m==="over"?" checked":""}> อัปเดตของเดิมตามรหัส (เปลี่ยนชื่อและข้อมูลของรายการที่รหัสตรง)</label></div>`; };
+    const cbox = cf.length ? `<div class="mdwarn" style="margin-bottom:10px"><b>⚠ รหัสตรงกับของเดิม แต่ชื่อต่างกัน และไม่มีรายการเดิมที่ชื่อตรงกัน</b> (อาจเป็นการแก้ชื่อ หรือเป็นคนละเรื่องที่บังเอิญใช้รหัสเดียวกัน · รายการที่ชื่อตรงกับของเดิมจะอัปเดตรายการนั้นเสมอ)${cgrp("rule","impModeR","กฎ",mode.rules)}${cgrp("flow","impModeF","Flow",mode.flows)}</div>` : "";
     const sampleOpt = fromSample ? `<label class="mdwarn" style="display:block"><input type="checkbox" id="impFresh"${fresh?" checked":""}> <b>ไม่รวมข้อมูลตัวอย่าง</b> นำเข้าลงหน้าว่าง (โปรไฟล์ใหม่) · ถ้าไม่ติ๊ก ข้อมูลในไฟล์จะรวมกับข้อมูลตัวอย่างบนหน้าจอ</label>` : "";
     const askName = !PF.cur || fresh;
     const pfAsk = askName ? `<label class="mlabel" style="padding:0 0 8px">ชื่อโปรไฟล์ที่จะบันทึก<input class="field" id="impPfName" value="${esc(PFNAME)}"></label>` : "";
@@ -3508,7 +3523,7 @@ $("#fileIn").addEventListener("change", async e => {
     md.addEventListener("input", ev=>{ if (ev.target.id==="impPfName"){ PFNAME=ev.target.value; const t=md.querySelector(".imptgt"); if (t) t.outerHTML=impTarget(PFNAME); } });
     md.addEventListener("change", ev=>{ if (ev.target.id==="impInfo"){ infoOver=ev.target.checked; md.querySelector(".mdbody").innerHTML=drawB(); return; }
       if (ev.target.id==="impFresh"){ fresh=ev.target.checked; infoOver = fresh || !infoHas; P=plan(mode); md.querySelector(".mdbody").innerHTML=drawB(); return; }
-      if (ev.target.name==="impMode"){ mode=ev.target.value; P=plan(mode); md.querySelector(".mdbody").innerHTML=drawB(); } });
+      if (ev.target.name==="impModeR" || ev.target.name==="impModeF"){ mode={...mode, [ev.target.name==="impModeR"?"rules":"flows"]:ev.target.value}; P=plan(mode); md.querySelector(".mdbody").innerHTML=drawB(); } });
   } catch(err){ console.error(err); toast("อ่านไฟล์ไม่สำเร็จ: "+(err?.message||err), 5000); }
 });
 /* SheetJS writes no cell styles: multi-line cells (structured conditions) get "wrap text + top" so Excel shows every line */
@@ -3615,7 +3630,10 @@ function flowCuts(spans, total, max){
     occ.forEach(([a,b])=>{ if (b<lo || a>lim) return; const t=m[m.length-1]; if (t && a<=t[1]) t[1]=Math.max(t[1],b); else m.push([a,b]); });
     const gaps=[]; let q=lo; m.forEach(([a,b])=>{ if (a>q) gaps.push([q,a]); q=Math.max(q,b); }); if (q<lim) gaps.push([q,lim]);
     const g=gaps.filter(([a,b])=>b-a>=6).pop();   // the cut falls in the last gap between boxes, else at the limit
-    const c = Math.round(g ? (g[1]>=lim ? Math.min(lim, g[0]+24) : (g[0]+g[1])/2) : lim);
+    /* no gap: cut where the fewest items are crossed (QA-21), nearer the limit on ties */
+    const cross = c => occ.filter(([a,b])=>a<c-1 && b>c+1).length;
+    const alt = () => { let best=lim, bn=cross(lim); occ.forEach(([a,b])=>[a-3, b+3].forEach(c=>{ if (c<lo || c>lim) return; const n=cross(c); if (n<bn || (n===bn && c>best)){ best=c; bn=n; } })); return best; };
+    const c = Math.round(g ? (g[1]>=lim ? Math.min(lim, g[0]+24) : (g[0]+g[1])/2) : alt());
     cuts.push(c); at=c;
   }
   cuts.push(total); return cuts;
@@ -3630,6 +3648,9 @@ function flowTiles(L, maxW, maxH){
       || segs.some(([a,b])=>Math.min(a.x,b.x)<=t.x+t.w && Math.max(a.x,b.x)>=t.x && Math.min(a.y,b.y)<=t.y+t.h && Math.max(a.y,b.y)>=t.y);
     if (hit || (!i && !j)) T.push(t);
   }
+  /* quality for choosing the page orientation (QA-21): items cut by a page edge, and thin pieces (< 15 % of a page) */
+  T.cut = R.filter(r=>xs.slice(1,-1).some(c=>r.x<c-1 && r.x+r.w>c+1) || ys.slice(1,-1).some(c=>r.y<c-1 && r.y+r.h>c+1)).length;
+  T.thin = T.filter(t=>t.w<maxW*0.15 || t.h<maxH*0.15).length;
   return T;
 }
 /* lane names on every piece (QA-06): a piece that shows the lane header gets the name redrawn inside its visible part of the
@@ -3662,6 +3683,7 @@ async function flowImages(fit){
   let gi=0, mi=0, last=null; out.forEach(f=>{ const m=f.main||NOM; if(m!==last){ gi++; mi=0; last=m; f.gHead=m; f.gNo=`2.${gi}`; f.gN=out.filter(x=>(x.main||NOM)===m).length; } f.sec=`2.${gi}.${++mi}`; });
   return out;
 }
+const SPEC_READ_MM = 0.217, SPEC_READ_NOTE = "ภาพย่อให้พอดี 1 หน้า ตัวอักษรอาจเล็กเกินอ่าน · ดูภาพขนาดอ่านได้ที่ ⤓ PDF เฉพาะ Flow นี้ (แท็บ Flow)";   // 0.217 mm per drawing px ≈ 8 pt text
 let RPT_SOLO = [];   // flow pictures that get a PDF page of their own (filled by reportHTML, used by reportPdf)
 function reportHTML(flows, legendImg){ RPT_SOLO = [];
   const i=state.info;
@@ -3702,12 +3724,15 @@ async function reportPdf(html, name){
     let t=text; while (t.length>4 && g.measureText(t).width>c.width) t=t.slice(0,-2); if (t!==text) t=t.slice(0,-1)+"…"; g.fillText(t, o.center?c.width/2:0, c.height/2); return c.toDataURL("image/png"); };
   let n=0;
   for (const pg of pages){
-    if (pg.solo){ const S=pg.solo, TH=9, CAP=7, fit=o=>{ const PW=o==="p"?210:297, PH=o==="p"?297:210, cw=PW-2*M, ch=PH-2*M-6-TH-CAP; return {o, PW, PH, cw, ch, s:Math.min(cw/S.dw, ch/S.dh)}; };
-      const F=[fit("l"), fit("p")].sort((a,b)=>b.s-a.s)[0], iw=S.dw*F.s, ih=S.dh*F.s;
+    if (pg.solo){ const S=pg.solo, TH=9; let CAP=7; const fit=o=>{ const PW=o==="p"?210:297, PH=o==="p"?297:210, cw=PW-2*M, ch=PH-2*M-6-TH-CAP; return {o, PW, PH, cw, ch, s:Math.min(cw/S.dw, ch/S.dh)}; };
+      let F=[fit("l"), fit("p")].sort((a,b)=>b.s-a.s)[0];
+      const small = F.s < SPEC_READ_MM; if (small){ CAP=12; F=[fit("l"), fit("p")].sort((a,b)=>b.s-a.s)[0]; }   // OBS-1: text below ~8 pt ⇒ say where the readable picture is
+      const iw=S.dw*F.s, ih=S.dh*F.s;
       if (n) pdf.addPage("a4", F.o==="p"?"portrait":"landscape"); else if (F.o==="p"){ pdf.addPage("a4","portrait"); pdf.deletePage(1); }
       pdf.addImage(txtImg(S.title, F.cw, TH, 13, {bold:1, color:"#13263a"}), "PNG", M, M, F.cw, TH);
       pdf.addImage(S.dataUrl, "PNG", M+(F.cw-iw)/2, M+TH, iw, ih);
-      pdf.addImage(txtImg(S.cap, F.cw, CAP, 9, {center:1, color:"#333333"}), "PNG", M, M+TH+ih+1, F.cw, CAP);
+      pdf.addImage(txtImg(S.cap, F.cw, 7, 9, {center:1, color:"#333333"}), "PNG", M, M+TH+ih+1, F.cw, 7);
+      if (small) pdf.addImage(txtImg(SPEC_READ_NOTE, F.cw, 5, 8, {center:1, color:"#555555"}), "PNG", M, M+TH+ih+7, F.cw, 5);
     } else { const [a,b]=[pg.a,pg.b];
       if (n) pdf.addPage("a4","landscape");
       const sh = Math.round((b-a)*scale), part=document.createElement("canvas"); part.width=canvas.width; part.height=Math.max(1,sh);
@@ -3735,7 +3760,10 @@ const sectBreak = o => `<w:p><w:pPr><w:spacing w:after="0"/>${sectXML(o)}</w:pPr
 function dSoloFlow(rid, n, p, title, cap){
   const IN=914400, room=o=>{ const PW=o==="p"?8.27:11.69, PH=o==="p"?11.69:8.27, cw=PW-1.5, ch=PH-1.39-1.25; return {o, cw, ch, s:Math.min(cw*IN/(p.dw*9525), ch*IN/(p.dh*9525))}; };
   const F=[room("l"), room("p")].sort((a,b)=>b.s-a.s)[0];
-  return sectBreak("l") + para(title,{style:"Heading3"}) + dImage(rid, n, p.dw, p.dh, F.cw, F.ch, true) + para(cap,{color:"333333",sz:16,jc:"center",after:0}) + sectBreak(F.o);
+  const small = F.s*25.4/96 < SPEC_READ_MM, ch = small ? F.ch-0.25 : F.ch;   // mm per drawing px at this scale (1 px = 1/96 in)
+  const k = Math.min(F.cw*IN/(p.dw*9525), ch*IN/(p.dh*9525));
+  return sectBreak("l") + para(title,{style:"Heading3"}) + dImage(rid, n, p.dw, p.dh, F.cw, ch, true) + para(cap,{color:"333333",sz:16,jc:"center",after:0})
+    + (k*25.4/96 < SPEC_READ_MM ? para(SPEC_READ_NOTE,{color:"555555",sz:15,jc:"center",after:0}) : "") + sectBreak(F.o);
 }
 function dImage(rid, n, w, h, mwIn, mhIn, up){
   const maxW=(mwIn||9.6)*914400, maxH=(mhIn||5.4)*914400; let cx=w*9525, cy=h*9525; const k=Math.min(up?Infinity:1,maxW/cx,maxH/cy); cx=Math.round(cx*k); cy=Math.round(cy*k);
