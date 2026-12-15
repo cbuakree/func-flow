@@ -79,7 +79,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-10 16:36** (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 10:47** (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -246,6 +246,7 @@ Import / Export
 - Excel edits outside the app: change raw XML; openpyxl drops the x14 dropdowns.
 UI (2026-12-08 regroup; user wants less crowding, functions grouped by task in workflow order, rounded corners, primary
 add buttons on the left, dark theme with light exports; the user will say what to change)
+- UI wording is formal (user 2026-12-15): never 'ติ๊ก'; use 'เลือก' (also 'ใด' / 'หาก' rather than 'ไหน' / 'ถ้า').
 - Header ⤓ ดาวน์โหลดแม่แบบ is a menu (Ver 2026-12-10 15:44): ⤓ แม่แบบ Excel (กฎและขั้นตอน) + 📘 คู่มือการใช้งาน (PDF) / (Word),
   visible to everyone (viewers, signed-out). The app reads `docs/guides/manual_latest.json` {version, pdf, docx}
   (relative paths, fallback built in) and downloads the dated file by its own name; 404 / offline ⇒ Thai toast.
