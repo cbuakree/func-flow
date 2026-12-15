@@ -13,7 +13,11 @@ This file carries the context of that project so Claude Code in VS Code can cont
   `TZ=Asia/Bangkok date` returns UTC on this machine (caused Ver 2026-12-07 11:49 to be 7 hours early).
 
 ## What this repo is
-- `index.html` = the whole app: **Rules & Flow Builder**, one self-contained HTML file (~2,550 lines, plain JS, no build step).
+- `index.html` = the whole app: **Rules & Flow Builder**, one self-contained HTML file (~5,070 lines, ~880 KB, plain JS, no build step).
+- Code comments in `index.html` are in Thai (Ver 2026-12-15 12:42): a banner `===== หมวด: … =====` per section (CSS `/* */`,
+  HTML `<!-- -->`, script `//`) and 1–3 lines above every function (what it does, inputs, return value, side effects).
+  New or changed code must keep this style. Comments go on their own line ABOVE the code, never inside a template
+  literal, string, regex or generated HTML/CSS/XML/docx/draw.io text.
 - Live at **https://cbuakree.github.io/func-flow/** (GitHub Pages, repo `cbuakree/func-flow`, public, branch `main`, served from root).
 - Plan: embed the page in the company SharePoint with the Embed web part (SharePoint account ≠ GitHub account).
   If embedded, the SharePoint domain must be added to Firebase Authorized domains.
@@ -79,7 +83,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 10:47** (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 12:42** (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
