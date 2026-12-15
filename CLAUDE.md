@@ -286,6 +286,11 @@ Form documents (เอกสารตามแบบฟอร์ม, user decisi
   sheet; one undo step per field edit; viewers read only). Tokens {ID}, {S}/{SS} scenario order in the document, {N}/{NN}
   row number, {STEP} first Step ID of the row (`fmCtlId`), e.g. SR{SS}-{NN} → SR01-01. Used in Test Execution Scripts
   (second line "Step n" kept) and the Defect / Issue Log.
+- Confirmed by the user 2026-12-15 (all choices kept as built): a flow with no Level-2/3 steps = one FR; CR section 1
+  fills Project Name + Customer from info; System column = the step's System value; one screenshot frame per FR (FRD /
+  SRS section 5); interface table headers Transaction / Trigger / Target Document / Direction / Note; FRD Approval roles
+  Business Owner, Key User, Functional Consultant, Project Manager; loop-back wording "<decision> = <label> → ↩ กลับไปที่
+  <target>"; "earlier step" = row order in the flow table (not the diagram).
 - File names: FRD_<Client>_<Main|All>, SRS_<Client>_<Main|All>, UAT_<Client>_<scenario ID | mains | Selected>,
   CR_<Client>_<Project> + `_YYYYMMDD-HHMM`.
 UI (2026-12-08 regroup; user wants less crowding, functions grouped by task in workflow order, rounded corners, primary
