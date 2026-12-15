@@ -80,6 +80,12 @@ details.dsel>summary:hover{background:var(--surface-2)}
 .dsel.off .ol,.ol.off{opacity:.6}
 .docout .ol{padding:3px 0}.docout .n{display:inline-block;min-width:44px;font-family:var(--mono);font-size:12px;color:var(--accent)}
 .docout .m{color:var(--muted);font-size:12px}
+/* การ์ดเอกสารตามแบบฟอร์ม และหน้าต่างรายการ CR */
+.fmcards{display:flex;flex-direction:column;gap:8px}.fmcard{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
+.fmcard .fmh{display:flex;flex-direction:column;gap:2px;flex:1 1 300px;min-width:240px}.fmcard .fmscope{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 320px}.fmcard .fmgo{display:flex;gap:6px}
+.fmcard .fmscope .field{max-width:220px}.fmcard .fmscope>label{display:flex;gap:6px;align-items:center;white-space:nowrap}.fmpick{position:relative}.fmpick>summary{cursor:pointer;list-style:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}.fmpick>summary::-webkit-details-marker{display:none}
+.fmpick .fmlist{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:320px;max-width:520px;max-height:300px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;gap:3px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.crtab td{vertical-align:top}.crtab select{min-width:150px}.crtab input{min-width:170px}.crtab .crta{min-height:80px;width:100%;min-width:320px}.crtab .cract{white-space:nowrap}.crfrom{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-height:55vh;overflow:auto}.crfrom .ck{display:block;margin:2px 0}
 .brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
@@ -371,6 +377,17 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 #report .fig{text-align:center;padding:6px 0 10px}
 #report .fig img{display:block;margin:0 auto;max-width:100%;max-height:640px}
 #report .fig .cap{color:#333;font-size:11px;margin-top:2px}
+/* เอกสารตามแบบฟอร์ม (FRD / SRS / UAT / CR): แถบชื่อสีน้ำเงินเข้ม หัวตารางน้ำเงินเข้มตัวขาว แถว FR สีฟ้าอ่อน ช่องป้ายพื้นเทาฟ้า */
+#report .fm-band{background:#14304f;border-radius:4px;padding:14px 18px;margin:0 0 14px}#report .fm-band,#report .fm-band *{color:#fff}
+#report .fm-bm{display:flex;justify-content:space-between;gap:16px;align-items:center}#report .fm-kick{font-size:10.5px;font-weight:700;letter-spacing:1.2px;color:#9cc3e6!important;margin-bottom:4px}
+#report .fm-title{font-size:21px;font-weight:700;line-height:1.25}#report .fm-band.slim .fm-title{font-size:19px;letter-spacing:.5px}#report .fm-sub{font-size:12px;color:#d6e2ee!important;margin-top:3px}
+#report .fm-side{font-size:11px;font-weight:700;text-align:right;white-space:nowrap}#report .fm-bf{display:flex;justify-content:space-between;border-top:1px solid #5d7a99;margin-top:10px;padding-top:8px;font-size:11.5px;font-weight:700}
+#report h2.fm-h{font-size:16px;margin:16px 0 8px;border-bottom:2px solid #2f6fa8}#report h3.fm-h2{font-size:13px;color:#1d5f9e!important;margin:10px 0 6px}
+#report .fm-p{margin:4px 0 8px}#report .fm-bl{color:#777!important;margin:2px 0 6px;white-space:nowrap;overflow:hidden}
+#report .fm-note{background:#eef3f7;padding:7px 10px;margin:4px 0 10px;border-radius:4px;font-size:11px}
+#report table.fm-t{table-layout:fixed}#report table.fm-t td.fm-tt{background:#1f4e79;color:#fff;font-weight:700;border-color:#1f4e79}#report table.fm-t td.fm-fr{background:#dce9f5;color:#13263a;font-weight:700}
+#report table.fm-t td.k{background:#eef3f7;font-weight:700}#report table.fm-t tr.fm-gb td{background:#dce9f5;color:#13263a;font-weight:700}#report table.fm-t.tall tbody td{height:48px}
+#report .fm-li{display:flex;gap:6px;margin:1px 0}#report .fm-li>span{flex:0 0 auto;min-width:16px}#report .fm-shot{border:1.5px dashed #9aa8b4;border-radius:4px;height:110px;display:flex;align-items:center;justify-content:center;color:#6b7a86!important;margin:4px 0 12px}
 #report .meta{color:#333;font-size:12px;margin-bottom:10px}
 /* จัดกลุ่มหน้าจอใหม่ (2026-12-08): ปุ่มแม่แบบ แถบบริบท การ์ดต้อนรับ แถบ Flow */
 /* ---- 2026-12-08 regroup (batch C) ---- */
@@ -442,7 +459,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-15 12:42</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-15 15:14</span></h1>
       <p>กฎทางธุรกิจเฉพาะลูกค้า → ขั้นตอนงานและ Flow → Scenario และเอกสาร Spec</p>
     </div>
     <nav class="menus" aria-label="เมนูหลัก">
@@ -590,12 +607,14 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
 
   <!-- แท็บ 📄 เอกสาร Spec: ข้อมูลเอกสาร โครงเอกสาร และปุ่มส่งออก PDF / Word -->
   <section id="pane-doc" role="tabpanel" aria-labelledby="tab-doc" hidden style="flex-direction:column;gap:12px">
-    <div class="steps3"><button data-goto="infoBox"><b>1</b> กรอกข้อมูลเอกสาร</button><button data-goto="docOut"><b>2</b> เลือกกฎ / ตรวจโครงเอกสาร</button><button data-goto="docAct"><b>3</b> ส่งออก PDF / Word</button></div>
+    <div class="steps3"><button data-goto="infoBox"><b>1</b> กรอกข้อมูลเอกสาร</button><button data-goto="docOut"><b>2</b> เลือกกฎ / ตรวจโครงเอกสาร</button><button data-goto="docAct"><b>3</b> ส่งออก PDF / Word</button><button data-goto="fmBox"><b>4</b> เอกสารตามแบบฟอร์ม (FRD / SRS / UAT / CR)</button></div>
     <details class="info panel" id="infoBox" open>
       <summary>ข้อมูลเอกสาร <span class="sum" id="infoSum"></span></summary>
       <div class="infogrid" id="infoGrid"></div>
     </details>
     <div class="panel docout" id="docOut"><h3>โครงเอกสาร</h3><div id="docOutline"></div><div class="docact" id="docAct"><span class="help">จะส่งออก <b id="docCount"></b></span><button id="btnPdf" class="primary">⤓ เอกสาร Spec (PDF)</button><button id="btnDocx" class="primary">⤓ เอกสาร Spec (Word)</button></div></div>
+    <!-- เอกสารตามแบบฟอร์ม: FRD / SRS / UAT / CR (แนวตั้ง A4, ข้อมูลที่ระบบไม่มีเว้นว่างให้กรอกใน Word) -->
+    <div class="panel docout" id="fmBox"><h3>เอกสารตามแบบฟอร์ม</h3><p class="help" style="margin:0 0 10px">FRD · SRS · UAT · Change Request ตามรูปแบบเอกสารของโครงการ · กรอกจากกฎ Flow ขั้นตอน Scenario และข้อมูลเอกสารที่มีอยู่ ส่วนที่ระบบไม่มีข้อมูล (เลขที่เอกสาร ความสำคัญ ผู้ลงนาม นิยามคำศัพท์ ภาพหน้าจอ ฯลฯ) จะเว้นว่างไว้ให้กรอกต่อใน Word</p><div class="fmcards" id="fmCards"></div></div>
   </section>
 </div>
 <!-- #report = พื้นที่ซ่อนสำหรับประกอบเอกสารก่อนแปลงเป็น PDF; #toast = ข้อความแจ้งสั้นๆ ด้านล่างจอ -->
@@ -1004,7 +1023,7 @@ const SITE_COLS = SPEC.sites, USER_COLS = SPEC.users;
 // splitCodes: แยกรหัสที่คั่นด้วย ; หรือ , เป็น array
 const splitCodes = v => String(v||"").split(/[;,]+/).map(x=>x.trim()).filter(Boolean);
 // ensureMeta: ให้ state มี sites, users, scenarios และช่อง site ในทุกกฎ/ขั้นตอนเสมอ (ข้อมูลเก่าอาจไม่มี)
-function ensureMeta(){ scEnsure(); if(!Array.isArray(state.sites)) state.sites=[]; if(!Array.isArray(state.users)) state.users=[];
+function ensureMeta(){ scEnsure(); crEnsure(); if(!Array.isArray(state.sites)) state.sites=[]; if(!Array.isArray(state.users)) state.users=[];
   state.rules.forEach(r=>{ if(r.site==null) r.site=""; }); state.steps.forEach(x=>{ if(x.site==null) x.site=""; }); }
 // SITEF = ตัวกรองผู้ใช้/Site ที่เลือกไว้ (จำในเบราว์เซอร์ "rfb-sitef")
 let SITEF = {user:"", site:""}; try{ SITEF = {...SITEF, ...(JSON.parse(localStorage.getItem("rfb-sitef")||"{}")||{})}; }catch(e){}
@@ -3728,6 +3747,7 @@ function renderDocOutline(){
   $("#docOutline").querySelectorAll("[data-mixed]").forEach(c=>c.indeterminate=true);
   const none=!SR.length && !fl.length; ["#btnPdf","#btnDocx"].forEach(b=>{ $(b).disabled=none; });
   $("#docCount").textContent = `${SR.length} กฎ · ${fl.length} Flow`;
+  renderFormDocs();
 }
 // เปิด/ปิดกลุ่ม, ติ๊กกฎ/กฎหลัก (เก็บใน state.docEx), ปุ่มเลือกทั้งหมด/ไม่เลือก
 $("#docOutline").addEventListener("toggle", e=>{ const d=e.target.closest?.("details.dsel"); if(d){ d.open?docOpen.add(d.dataset.main):docOpen.delete(d.dataset.main); } }, true);
@@ -4367,17 +4387,18 @@ $("#btnPdf").addEventListener("click", e => busy(e.currentTarget, "กำลั�
 /* HTML in #report → A4 landscape pages cut between rows / blocks (Spec PDF and sign-off documents) */
 // reportPdf: แปลง HTML ใน #report เป็น PDF A4 แนวนอน (html2canvas) ตัดหน้าระหว่างแถวตาราง/บล็อก
 // ภาพ Flow ที่ใหญ่ (.solo) ได้หน้าของตัวเองแนวตั้งหรือนอนตามที่ภาพใหญ่กว่า + คำบรรยาย; ใส่เลขหน้าทุกหน้า แล้วดาวน์โหลด
-async function reportPdf(html, name){
-  const rep=$("#report"); rep.innerHTML = html;
+// o (ไม่บังคับ) = {orient:"p" แนวตั้ง, footer: ข้อความท้ายหน้า "Doc No. | ชื่อเอกสาร"} สำหรับเอกสารตามแบบฟอร์ม (FRD / SRS / UAT / CR)
+async function reportPdf(html, name, o={}){
+  const rep=$("#report"), P=o.orient==="p"; rep.style.width = P ? "718px" : ""; rep.innerHTML = html;
   await Promise.all([...rep.querySelectorAll("img")].map(im=>im.decode?.().catch(()=>{})));
   if (document.fonts?.ready) await document.fonts.ready;
   const W = rep.offsetWidth, H = rep.scrollHeight; const scale = H > 9000 ? 1.4 : 2;
   const canvas = await html2canvas(rep, {scale, backgroundColor:"#ffffff", useCORS:true, logging:false, windowWidth:W});
   const top0 = rep.getBoundingClientRect().top;
   // breaks = ตำแหน่งที่ตัดหน้าได้ (ขอบล่างของแถวตาราง/บล็อก)
-  const breaks = [...rep.querySelectorAll("tbody tr, .blk, table")].map(el=>{ const b=el.getBoundingClientRect(); return el.tagName==="TR" ? b.bottom-top0 : b.top-top0; }).filter(y=>y>0).sort((a,b)=>a-b);
-  const {jsPDF} = window.jspdf; const pdf = new jsPDF({orientation:"landscape", unit:"mm", format:"a4"});
-  const M=10, CW=297-2*M, CH=210-2*M-6, pxPerMm = W/CW, pageH = CH*pxPerMm;
+  const breaks = [...rep.querySelectorAll("tbody tr, .blk, table")].filter(el=>!el.hasAttribute("data-nobr")).map(el=>{ const b=el.getBoundingClientRect(); return el.tagName==="TR" ? b.bottom-top0 : b.top-top0; }).filter(y=>y>0).sort((a,b)=>a-b);
+  const {jsPDF} = window.jspdf, OR = P ? "portrait" : "landscape"; const pdf = new jsPDF({orientation:OR, unit:"mm", format:"a4"});
+  const M=10, CW=(P?210:297)-2*M, CH=(P?297:210)-2*M-6, pxPerMm = W/CW, pageH = CH*pxPerMm;
   const solos=[...rep.querySelectorAll(".solo")].map(el=>{ const b=el.getBoundingClientRect(); return {a:b.top-top0, b:b.bottom-top0, S:RPT_SOLO[+el.dataset.solo]}; });
   let y=0; const pages=[];
   while (y < H-2){ const so=solos.find(x=>x.a>=y-1 && x.a<y+pageH);
@@ -4394,19 +4415,21 @@ async function reportPdf(html, name){
       let F=[fit("l"), fit("p")].sort((a,b)=>b.s-a.s)[0];
       const small = F.s < SPEC_READ_MM; if (small){ CAP=12; F=[fit("l"), fit("p")].sort((a,b)=>b.s-a.s)[0]; }   // OBS-1: text below ~8 pt ⇒ say where the readable picture is
       const iw=S.dw*F.s, ih=S.dh*F.s;
-      if (n) pdf.addPage("a4", F.o==="p"?"portrait":"landscape"); else if (F.o==="p"){ pdf.addPage("a4","portrait"); pdf.deletePage(1); }
+      if (n) pdf.addPage("a4", F.o==="p"?"portrait":"landscape"); else if (F.o!==(P?"p":"l")){ pdf.addPage("a4", F.o==="p"?"portrait":"landscape"); pdf.deletePage(1); }
       pdf.addImage(txtImg(S.title, F.cw, TH, 13, {bold:1, color:"#13263a"}), "PNG", M, M, F.cw, TH);
       pdf.addImage(S.dataUrl, "PNG", M+(F.cw-iw)/2, M+TH, iw, ih);
       pdf.addImage(txtImg(S.cap, F.cw, 7, 9, {center:1, color:"#333333"}), "PNG", M, M+TH+ih+1, F.cw, 7);
       if (small) pdf.addImage(txtImg(SPEC_READ_NOTE, F.cw, 5, 8, {center:1, color:"#555555"}), "PNG", M, M+TH+ih+7, F.cw, 5);
     } else { const [a,b]=[pg.a,pg.b];
-      if (n) pdf.addPage("a4","landscape");
+      if (n) pdf.addPage("a4", OR);
       const sh = Math.round((b-a)*scale), part=document.createElement("canvas"); part.width=canvas.width; part.height=Math.max(1,sh);
       part.getContext("2d").drawImage(canvas,0,Math.round(a*scale),canvas.width,sh,0,0,canvas.width,sh);
       pdf.addImage(part.toDataURL("image/jpeg",0.92),"JPEG",M,M,CW,(b-a)/pxPerMm); }
     n++; }
-  for (let k=1;k<=n;k++){ pdf.setPage(k); const PW=pdf.internal.pageSize.getWidth(), PH=pdf.internal.pageSize.getHeight(); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`Page ${k} / ${n}`, PW-M, PH-6, {align:"right"}); }
-  rep.innerHTML=""; await saveFile(name, pdf.output("blob"));
+  for (let k=1;k<=n;k++){ pdf.setPage(k); const PW=pdf.internal.pageSize.getWidth(), PH=pdf.internal.pageSize.getHeight(); pdf.setFontSize(8); pdf.setTextColor(120);
+    if (o.footer){ const fw=PW-2*M-28; pdf.setDrawColor(205); pdf.setLineWidth(0.2); pdf.line(M, PH-9.5, PW-M, PH-9.5); pdf.addImage(txtImg(o.footer, fw, 5, 7.5, {color:"#555555"}), "PNG", M, PH-8.6, fw, 5); pdf.text(`Page ${k} of ${n}`, PW-M, PH-5.2, {align:"right"}); }
+    else pdf.text(`Page ${k} / ${n}`, PW-M, PH-6, {align:"right"}); }
+  rep.innerHTML=""; rep.style.width=""; await saveFile(name, pdf.output("blob"));
 }
 
 // ===== หมวด: ส่งออก Word (.docx) — เขียน WordprocessingML เอง =====
@@ -4432,13 +4455,14 @@ const sectBreak = o => `<w:p><w:pPr><w:spacing w:after="0"/>${sectXML(o)}</w:pPr
 /* a flow picture too big for the text: its own section (new page), landscape or portrait, whichever shows it larger */
 // dSoloFlow: ภาพ Flow ที่ใหญ่เกินเนื้อหา → section ใหม่ของตัวเอง (แนวนอนหรือตั้งตามที่ภาพใหญ่กว่า) ย่อให้พอดีหน้า
 // พร้อมหัวข้อ คำบรรยาย และหมายเหตุภาพเล็กเกินอ่าน (OBS-1); คืนค่า XML ของ Word
-function dSoloFlow(rid, n, p, title, cap){
+// base = แนวของหน้าข้อความรอบภาพ ("l" เอกสาร Spec, "p" เอกสารตามแบบฟอร์ม)
+function dSoloFlow(rid, n, p, title, cap, base="l"){
   // room: พื้นที่ภาพบนหน้า A4 (นิ้ว) ตามแนว o และสัดส่วนย่อ s
   const IN=914400, room=o=>{ const PW=o==="p"?8.27:11.69, PH=o==="p"?11.69:8.27, cw=PW-1.5, ch=PH-1.39-1.25; return {o, cw, ch, s:Math.min(cw*IN/(p.dw*9525), ch*IN/(p.dh*9525))}; };
   const F=[room("l"), room("p")].sort((a,b)=>b.s-a.s)[0];
   const small = F.s*25.4/96 < SPEC_READ_MM, ch = small ? F.ch-0.25 : F.ch;   // mm per drawing px at this scale (1 px = 1/96 in)
   const k = Math.min(F.cw*IN/(p.dw*9525), ch*IN/(p.dh*9525));
-  return sectBreak("l") + para(title,{style:"Heading3"}) + dImage(rid, n, p.dw, p.dh, F.cw, ch, true) + para(cap,{color:"333333",sz:16,jc:"center",after:0})
+  return sectBreak(base) + para(title,{style:"Heading3"}) + dImage(rid, n, p.dw, p.dh, F.cw, ch, true) + para(cap,{color:"333333",sz:16,jc:"center",after:0})
     + (k*25.4/96 < SPEC_READ_MM ? para(SPEC_READ_NOTE,{color:"555555",sz:15,jc:"center",after:0}) : "") + sectBreak(F.o);
 }
 // dImage: XML รูปภาพในบรรทัดของ Word (ย่อให้ไม่เกิน mwIn × mhIn นิ้ว; up=true ขยายได้)
@@ -4473,10 +4497,21 @@ $("#btnDocx").addEventListener("click", e => busy(e.currentTarget, "กำลั
 /* body XML + image rels → .docx (Tahoma, A4 landscape); used by the Spec and the sign-off documents */
 // docxSave: ประกอบไฟล์ .docx (Content_Types, rels, styles ฟอนต์ Tahoma สีเข้ม, document A4 แนวนอน) แล้วดาวน์โหลด
 // ใช้กับเอกสาร Spec และเอกสารรับรองผล
-async function docxSave(body, rels, zip, name){
-  const sect = `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1000" w:right="1080" w:bottom="1000" w:left="1080" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr>`;
+// o (ไม่บังคับ) = {orient:"p" แนวตั้ง, footer: ข้อความท้ายหน้า + "Page x of y"} ใช้กับเอกสารตามแบบฟอร์ม (FRD / SRS / UAT / CR)
+async function docxSave(body, rels, zip, name, o={}){
+  let sect = o.orient==="p" ? sectXML("p") : `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1000" w:right="1080" w:bottom="1000" w:left="1080" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr>`;
+  /* footer: one footer part used by every section (each sectPr gets the reference, so the first section has it too) */
+  let ftrCT = "";
+  if (o.footer){ const fr = `<w:sectPr><w:footerReference w:type="default" r:id="rIdFtr1"/>`;
+    body = body.split("<w:sectPr>").join(fr); sect = sect.replace("<w:sectPr>", fr);
+    rels = [...rels, `<Relationship Id="rIdFtr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>`];
+    ftrCT = `<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>`;
+    // fr: run ข้อความท้ายหน้า (สีเทา 8 pt); fld: ฟิลด์เลขหน้า PAGE / NUMPAGES
+    const fr2 = t => `<w:r><w:rPr><w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+    const fld = f => `<w:r><w:rPr><w:color w:val="555555"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:color w:val="555555"/><w:sz w:val="16"/></w:rPr><w:instrText xml:space="preserve"> ${f} </w:instrText></w:r><w:r><w:rPr><w:color w:val="555555"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:color w:val="555555"/><w:sz w:val="16"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:color w:val="555555"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`;
+    zip.file("word/footer1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="CCCCCC"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="${o.orient==="p"?9746:14678}"/></w:tabs><w:spacing w:after="0"/></w:pPr>${fr2(o.footer)}<w:r><w:tab/></w:r>${fr2("Page ")}${fld("PAGE")}${fr2(" of ")}${fld("NUMPAGES")}</w:p></w:ftr>`); }
   const NS = `xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"`;
-  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`);
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${ftrCT}</Types>`);
   zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
   zip.file("word/_rels/document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${rels.join("")}</Relationships>`);
   const font = `<w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:eastAsia="Tahoma" w:cs="Tahoma"/>`;
@@ -4486,6 +4521,373 @@ async function docxSave(body, rels, zip, name){
   zip.file("word/document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${sect}</w:body></w:document>`);
   const blob = await zip.generateAsync({type:"blob", mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
   await saveFile(name, blob);
+}
+
+// ===== หมวด: เอกสารตามแบบฟอร์ม (FRD / SRS / UAT / Change Request) =====
+/* Form documents (user 2026-12-15): FRD, SRS, UAT and CR laid out like the user's sample documents: A4 portrait, navy title band,
+   navy table headers with white text, light-blue FR header rows, footer "Doc No. | title | Page x of y", dark text on white.
+   Only data the app has is filled in; everything else (Doc No., CR No., priority, names, definitions, interfaces, screenshots,
+   purpose, sign-off dates) is left blank on purpose (empty cells / "________") for the user to complete in Word.
+   FR-xx = one Level-1 step of a flow; its Level-2/3 steps (until the next Level-1) = main flow; a flow with no Level-2/3 steps
+   = ONE FR for the whole flow. state.crItems = [{part "A"|"B", module, func, detail}] = To-Be items of the Change Request. */
+// FM_BL = ช่องว่างให้กรอกเอง; FM_DATE = ช่องวันที่ลงนาม; FM_LINE = บรรทัดว่างยาวสำหรับย่อหน้าที่ต้องเขียนเอง
+const FM_BL = "________", FM_DATE = "___/___/______", FM_LINE = "_".repeat(86);
+// fmLvl: ระดับหัวข้อของขั้นตอน (ว่าง = 1, "1.1" = 2, สูงสุด 3)
+const fmLvl = s => { const v=String(s?.level||"").trim(); if (!v) return 1; if (/^\d+(\.\d+)+$/.test(v)) return Math.min(3, v.split(".").length); return Math.min(3, Math.max(1, parseInt(v,10)||1)); };
+// fmUniq: ตัดค่าว่างและค่าซ้ำ (เทียบหลังตัดช่องว่าง)
+const fmUniq = a => [...new Set(a.map(x=>String(x??"").trim()).filter(Boolean))];
+// fmSafe: ทำข้อความให้ใช้เป็นส่วนหนึ่งของชื่อไฟล์ได้
+const fmSafe = s => String(s||"").replace(/[^\p{L}\p{M}\p{N}+_-]+/gu,"_").replace(/^_+|_+$/g,"").slice(0,40);
+// fmBrief: ข้อความสั้นหนึ่งบรรทัดของช่องข้อความยาว (ข้อความมีโครงสร้าง = บรรทัดหัวเรื่อง)
+const fmBrief = v => ctRich(v) ? ctBrief(v) : String(v||"").trim();
+// fmOne: ข้อความหลายบรรทัดเป็นบรรทัดเดียว (ชื่อขั้นตอนที่ขึ้นบรรทัดใหม่ในกล่อง)
+const fmOne = v => String(v||"").replace(/\s*\n\s*/g," ").trim();
+// fmClient: ชื่อลูกค้าจากข้อมูลเอกสาร (ว่างได้)
+const fmClient = () => String(state.info?.client||"").trim();
+// FMS = ขอบเขตที่เลือกของแต่ละเอกสาร (จำไว้ระหว่างใช้งาน ไม่บันทึกกับโปรไฟล์): main = ฟังก์ชันหลัก ("" = ทุกฟังก์ชัน), off = Flow ที่ไม่เอา, uat = รหัส Scenario ที่เลือก
+const FMS = {frd:{main:"", off:new Set()}, srs:{main:"", off:new Set()}, uat:null};
+
+// fmGroups: แบ่งขั้นตอนของ Flow เป็น FR: ขั้น Level 1 = หัว FR, ขั้น Level 2/3 ที่ตามมา = ขั้นย่อย (main flow)
+// Flow ที่ไม่มีขั้น Level 2/3 เลย = FR เดียวทั้ง Flow; คืนค่า {steps, frs:[{head, title, subs, all, a, b}]} (a–b = ลำดับขั้นใน Flow)
+function fmGroups(f){
+  const steps=state.steps.filter(s=>flowOf(s)===f.id), frs=[];
+  if (!steps.some(s=>fmLvl(s)>1)){ if (steps.length) frs.push({head:null, title:f.name||f.id, subs:steps, all:steps, a:1, b:steps.length}); return {steps, frs}; }
+  steps.forEach((s,i)=>{ if (fmLvl(s)===1 || !frs.length) frs.push({head:s, title:fmOne(s.name), subs:[], all:[s], a:i+1, b:i+1}); else { const g=frs[frs.length-1]; g.subs.push(s); g.all.push(s); g.b=i+1; } });
+  frs.forEach(g=>{ if (!g.subs.length) g.subs=[g.head]; });
+  return {steps, frs};
+}
+// fmStepLine: ข้อความหนึ่งข้อของ Main flow (ชื่อขั้นตอน + ทางเลือกของ Decision)
+function fmStepLine(s){
+  const br = s.type==="Decision" ? parseNext(s.next).map(n=>`${n.label||"→"} → ${fmOne(stepById(n.to)?.name)||n.to}`).join(" / ") : "";
+  return fmOne(s.name) + (br ? ` (${br})` : "");
+}
+// fmFR: ข้อมูลของ FR หนึ่งข้อ (ผู้ทำ ระบบ ขั้นตอน กฎ Interface แหล่งที่มา) จากกลุ่มขั้นตอน g ของ Flow f
+function fmFR(f, g, id){
+  const rules = fmUniq(g.all.flatMap(stepRuleIds)).map(x=>state.rules.find(r=>r.id===x)).filter(Boolean);
+  return {id, f, g, title:g.title, actors:fmUniq(g.all.map(s=>s.lane)), systems:fmUniq(g.all.map(s=>s.system)),
+    steps:g.subs.map(fmStepLine), rules, ruleLines:rules.map(r=>`${r.id} ${fmOne(r.name)}${fmBrief(r.cond)?` — ${fmBrief(r.cond)}`:""}`),
+    iface:fmUniq(g.all.filter(s=>s.type==="Data" || /interface/i.test(String(s.system||""))).map(s=>fmOne(s.name))),
+    desc:g.head ? fmBrief(g.head.desc) : "", src:`${f.id} Step ${g.a===g.b ? g.a : `${g.a}–${g.b}`}`};
+}
+// fmFRs: รายการ FR ของทุก Flow ในขอบเขต เลขรหัส FR-01 (FRD) หรือ FR-001 (SRS) เรียงต่อกันข้าม Flow
+function fmFRs(flows, pad){ let n=0; return flows.flatMap(f=>fmGroups(f).frs.map(g=>fmFR(f, g, `FR-${String(++n).padStart(pad,"0")}`))); }
+// fmCtRules: บล็อกเงื่อนไขโดยละเอียดของกฎใน FR (เฉพาะข้อความมีโครงสร้าง และพิมพ์ครั้งแรกที่พบในเอกสารเท่านั้น)
+function fmCtRules(fr, seen){ return fr.rules.flatMap(r=>CT_RULE_F.filter(([k])=>ctRich(r[k]) && !seen.has(r.id+"|"+k)).map(([k,l])=>{ seen.add(r.id+"|"+k); return {k:"ct", head:`${r.id} ${fmOne(r.name)} · ${l}`, t:r[k]}; })); }
+// fmFlows: Flow ในขอบเขตของเอกสาร kind (frd / srs): ตามฟังก์ชันหลักที่เลือก ยกเว้น Flow ที่ไม่ได้เลือก
+function fmFlows(kind){ const S=FMS[kind]; return flowList().filter(f=>!S.main || f.main===S.main).filter(f=>!S.off.has(f.id)); }
+// fmPics: วาดภาพ Flow สำหรับเอกสารแนวตั้ง (ใช้ทิศทาง/Lane ของแผนภาพบนจอ) ภาพใหญ่เกิน fit → หน้าของตัวเอง; คืนค่า Map flowId → ภาพ
+async function fmPics(flows){ const out=new Map();
+  for (const f of flows){ try{ const L=await layoutFlow(state.steps.filter(s=>flowOf(s)===f.id), {dir:$("#optDir").value, lanes:$("#optLane").checked, flow:f.id}); if (L.count) out.set(f.id, (await flowPics(L, {w:700, h:820}))[0]); }catch(e){ console.error(e); } }
+  return out; }
+// fmSign: ตารางลงนาม (ชื่อหน่วยงานเป็นแถวหัว) rows = [[บทบาท, ชื่อ]]; order "srs" = ลงชื่อก่อนชื่อ (ตามตัวอย่าง SRS)
+function fmSign(title, rows, order){
+  const S = order==="srs";
+  return {k:"t", title, tall:true, head: S ? ["ลงชื่อ (Signature)","ชื่อ-นามสกุล (Name)","ตำแหน่ง (Role/Title)","วันที่ (Date)"] : ["ตำแหน่ง (Role)","ชื่อ-นามสกุล (Name)","ลงชื่อ (Signature)","วันที่ (Date)"],
+    w: S ? [26,28,28,18] : [30,28,24,18], rows: rows.map(([role,name])=>S ? ["", name||"", role, FM_DATE] : [role, name||"", "", FM_DATE])};
+}
+// fmStepTable: ตารางคำอธิบายขั้นตอนของ Flow (FRD 2.3 หรือ SRS 3.x); ขั้น Level 2/3 ย่อหน้าด้วย •
+function fmStepTable(f, kind){
+  const steps=state.steps.filter(s=>flowOf(s)===f.id), nm=s=>(fmLvl(s)>1 ? "  ".repeat(fmLvl(s)-1)+"• " : "")+fmOne(s.name);
+  const desc=s=>fmBrief(s.desc) || fmBrief(s.note) || stepRuleIds(s).map(x=>{ const r=state.rules.find(y=>y.id===x); return r ? `${r.id} ${fmOne(r.name)}` : x; }).join("\n");
+  return kind==="frd" ? {k:"t", head:["Step","Process","System","Actor","Interface","Description"], w:[7,24,12,13,12,32], rows:steps.map((s,i)=>[String(i+1), nm(s), s.system||"", s.lane||"", "", desc(s)])}
+    : {k:"t", title:`${f.id} ${f.name||""}`, head:["Step","Process","Description","System / Owner"], w:[7,27,44,22], rows:steps.map((s,i)=>[String(i+1), nm(s), desc(s), fmUniq([s.system, s.lane]).join(" / ")])};
+}
+
+/* ---------- FRD ---------- */
+// frdModel: โครงเอกสาร FRD (Functional Requirement Document) ตามตัวอย่าง: แถบชื่อ, ข้อมูลเอกสาร, ประวัติ, อนุมัติ,
+// 1 Introduction, 2 Business Process Overview (ภาพ + ตารางขั้นตอน), 3 Functional Requirements, 4 Interface, 5 User Interface
+async function frdModel(){
+  const i=state.info, cl=fmClient(), S=FMS.frd, flows=fmFlows("frd"); if (!flows.length) throw new Error("ไม่มี Flow ในขอบเขตที่เลือก");
+  const FR=fmFRs(flows, 2), pics=await fmPics(flows), title=S.main || i.title || "Functional Requirements", systems=fmUniq(flows.flatMap(f=>state.steps.filter(s=>flowOf(s)===f.id).map(s=>s.system)));
+  const B=[], seen=new Set(), multi=flows.length>1;
+  B.push({k:"band", kick:"FUNCTIONAL REQUIREMENT DOCUMENT (FRD)", title, sub:flows.map(f=>f.name||f.id).join(" / "), foot:[[cl||FM_BL, systems.join(" ↔ ")].filter(Boolean).join("  |  "), ""]});
+  B.push({k:"kv", title:"Document Information", w:[28,72], rows:[["Document No.",""],["Project",i.project||""],["Version",i.ver||""],["Date",i.date||""],["Prepared by",i.by||""],["Reviewed by",""],["Systems",systems.join(", ")]]});
+  B.push({k:"h", t:"Revision History"}, {k:"t", head:["Version","Date","Author","Description of change"], w:[12,16,22,50], rows:[[i.ver||"", i.date||"", "", "จัดทำจาก Rules & Flow Builder"],["","","",""]]});
+  B.push({k:"h", t:"Approval"}, {k:"t", tall:true, head:["Role","Name","Signature","Date"], w:[34,28,22,16], rows:["Business Owner (ลูกค้า)","Key User (ลูกค้า)","Functional Consultant","Project Manager"].map(r=>[r,"","",""])});
+  B.push({k:"h", t:"1. Introduction"}, {k:"h2", t:"1.1 Purpose"}, {k:"blank", n:3});
+  B.push({k:"h2", t:"1.2 Scope"}, {k:"ul", items:FR.map(x=>`${x.id} ${x.title}`)});
+  B.push({k:"h2", t:"1.3 Definitions and Abbreviations"}, {k:"t", head:["Term","Definition"], w:[24,76], rows:[["",""],["",""],["",""],["",""]]});
+  B.push({k:"h", t:"2. Business Process Overview"}, {k:"h2", t:"2.1 Process Summary"});
+  flows.forEach(f=>{ const L=fmGroups(f); const names=(L.frs.length>1 || L.frs[0]?.head ? L.frs.map(g=>g.title) : L.steps.map(s=>fmOne(s.name)));
+    B.push({k:"p", t:(multi?`${f.id} ${f.name||""}: `:"")+names.join(" → ")}); });
+  B.push({k:"h2", t:"2.2 Process Flow"}); flows.forEach((f,n)=>{ const p=pics.get(f.id); B.push(p ? {k:"fig", pic:p, title:`${f.id} ${f.name||""}`, cap:`Figure ${n+1}: ${f.name||f.id}`} : {k:"shot", t:`ภาพ Flow ${f.id} ${f.name||""}`}); });
+  B.push({k:"h2", t:"2.3 Process Step Description"}); flows.forEach(f=>{ if (multi) B.push({k:"h3", t:`${f.id} ${f.name||""}`}); B.push(fmStepTable(f, "frd")); });
+  B.push({k:"h", t:"3. Functional Requirements"}, {k:"h2", t:"3.1 Requirement Summary"}, {k:"t", head:["ID","Requirement","Priority","Source"], w:[12,52,14,22], rows:FR.map(x=>[x.id, x.title, "", x.src])});
+  B.push({k:"h2", t:"3.2 Detailed Requirements"});
+  FR.forEach(x=>{ B.push({k:"fr", title:`${x.id}   ${x.title}`, rows:[["Priority",""],["Actor",x.actors.join(", ")],["Trigger",""],["Pre-condition",""],["Main flow",{ol:x.steps}],["Post-condition",""],["Interface",x.iface.join(", ")],["Business rules",x.ruleLines.length?{ol:x.ruleLines, bul:1}:""]]}, ...fmCtRules(x, seen)); });
+  B.push({k:"h", t:"4. Interface Requirements"}, {k:"t", head:["Transaction","Trigger","Target Document","Direction","Note"], w:[28,14,22,14,22], rows:[["","","","",""],["","","","",""],["","","","",""],["","","","",""]]});
+  B.push({k:"h", t:"5. User Interface"}); FR.forEach((x,n)=>B.push({k:"h3", t:`${n+1}. หน้าจอ ${x.title}`}, {k:"shot", t:"แทรกภาพหน้าจอ"}));
+  return {blocks:B, footer:`Document No.: ${FM_BL} | ${title} (Version ${i.ver||FM_BL})`, name:`FRD_${fmSafe(cl||"Client")}_${fmSafe(S.main||"All")}`};
+}
+
+/* ---------- SRS ---------- */
+// srsModel: โครงเอกสาร SRS ตามตัวอย่าง: หน้าปก, สารบัญ, 1 ประวัติ, 2 ภาพรวม, 3 Process Flow, 4 FR, 5 หน้าจอ,
+// 6 Acceptance Criteria (จาก System Test Case ที่ผ่านขั้นของ FR), 7 การลงนาม
+async function srsModel(){
+  const i=state.info, cl=fmClient(), S=FMS.srs, flows=fmFlows("srs"); if (!flows.length) throw new Error("ไม่มี Flow ในขอบเขตที่เลือก");
+  const FR=fmFRs(flows, 3), pics=await fmPics(flows), title=S.main || i.title || "Software Requirements Specification", B=[];
+  B.push({k:"band", kick:"SOFTWARE REQUIREMENTS SPECIFICATION", title, sub:i.project||"", foot:[`Client: ${cl||FM_BL}`, `Presented by: ${FM_BL}`]});
+  const toc=[["1. History Revised Version"],["2. Requirements Specification Overview"],["3. Process Flow"], ...flows.map((f,n)=>[`    3.${n+1} ${f.name||f.id}`]),["4. Functional Requirements"],["    4.1 User Roles & Permissions"],["    4.2 Functional Requirements"],["5. Screen Overview"],["6. Acceptance Criteria"],["7. Sign-off and Acceptance"]];
+  B.push({k:"h", t:"Contents"}, {k:"t", head:["Section","Ref."], w:[88,12], rows:toc.map(r=>[r[0],""])});
+  B.push({k:"h", t:"1. History Revised Version"}, {k:"t", head:["Version","Date","Description of Changes","Author","Reviewer / Approver"], w:[11,14,41,17,17], rows:[[i.ver||"", i.date||"", "จัดทำจาก Rules & Flow Builder", i.by||"", ""],["","","","",""]]});
+  B.push({k:"h", t:"2. Requirements Specification Overview"}, {k:"kv", w:[22,78], rows:[["System",""],["Path Menu",""],["Objective",""]]});
+  B.push({k:"h", t:"3. Process Flow"});
+  // ภาพที่ได้หน้าของตัวเอง (solo) มีหัวข้อ 3.n บนหน้าภาพอยู่แล้ว จึงไม่ใส่หัวข้อซ้ำ
+  flows.forEach((f,n)=>{ const p=pics.get(f.id), t=`3.${n+1} ${f.name||f.id}`; if (!p?.solo) B.push({k:"h2", t}); B.push(p ? {k:"fig", pic:p, title:t, cap:`รูปภาพ: ${f.name||f.id}`} : {k:"shot", t:`ภาพ Flow ${f.id}`}, fmStepTable(f, "srs")); });
+  B.push({k:"h", t:"4. Functional Requirements"}, {k:"h2", t:"4.1 User Roles & Permissions"}, {k:"t", head:["User Role","Function / Menu","Permission"], w:[26,44,30], rows:[["","",""],["","",""],["","",""]]});
+  B.push({k:"h2", t:"4.2 Functional Requirements"}, {k:"p", t:"อ้างอิงตาม (3.) Process Flow ของแต่ละกระบวนการ เพื่อระบุรายละเอียดความต้องการของผู้ใช้งาน และเงื่อนไขการทำงานของระบบในแต่ละ Process จึงแทนด้วย Functional Requirements (FR-00x) ดังต่อไปนี้"});
+  const seen=new Set();
+  FR.forEach(x=>{ B.push({k:"fr", title:`${x.id} ${x.title}`, rows:[["Requirement:", x.desc ? `${x.title}\n${x.desc}` : x.title],["Pre-condition:",""],["Process:",{ol:x.steps, dot:1}],["Expected Result:",""],["Actor:",x.actors.join(" / ")], ...(x.ruleLines.length?[["Business Rules:",{ol:x.ruleLines, bul:1}]]:[])]}, ...fmCtRules(x, seen)); });
+  B.push({k:"h", t:"5. Screen Overview"}); FR.forEach((x,n)=>B.push({k:"h2", t:`5.${n+1} ${x.title}`}, {k:"shot", t:"แทรกภาพหน้าจอ"}));
+  // ac: เกณฑ์ยอมรับของ FR จาก System Test Case ที่มีแถวผ่านขั้นของ FR (ไม่มี = แถว Given / When / Then ว่าง)
+  const ac=x=>{ const ids=new Set(x.g.all.map(s=>s.id)); return (state.scenarios||[]).filter(sc=>sc.type==="SYS").map(sc=>({sc, rows:(sc.rows||[]).filter(r=>scArr(r.steps).some(t=>ids.has(t)))})).filter(o=>o.rows.length); };
+  const gwt=(g,w,t)=>({r:[{t:"Given: ",b:1},{t:(g||FM_BL)+"\n"},{t:"When: ",b:1},{t:(w||FM_BL)+"\n"},{t:"Then: ",b:1},{t:t||FM_BL}]});
+  const rows=[]; FR.forEach((x,n)=>{ const L=ac(x);
+    if (!L.length) rows.push([String(n+1), {r:[{t:`${x.id} ${x.title}`,b:1}]}, gwt("","",""), ""]);
+    L.forEach((o,k)=>{ const sc=o.sc, R=o.rows; rows.push([k?"":String(n+1), {r:[...(k?[]:[{t:`${x.id} ${x.title}\n`,b:1}]), {t:`${sc.id} ${sc.name||""}`}]},
+      gwt(fmUniq([sc.precondition, R[0].input]).join("\n"), fmUniq(R.map(r=>fmOne(r.name))).join("; "), fmUniq(R.map(r=>r.expected)).join("\n")), fmUniq([sc.expected, ...R.map(r=>r.expStatus)]).join("\n")]); }); });
+  B.push({k:"h", t:"6. Acceptance Criteria"}, {k:"p", t:"รายการสำหรับใช้ตรวจสอบกระบวนการทำงานตาม Requirement เพื่อยอมรับมอบระบบ มีดังนี้ (ใช้สำหรับ User Acceptance Test (UAT))"},
+    {k:"t", head:["#","Functional Requirement","Acceptance Criteria","Expected Result"], w:[6,26,42,26], rows});
+  B.push({k:"h", t:"7. Sign-off and Acceptance"}, {k:"p", t:`ทางเจ้าหน้าที่/ผู้ใช้งานหลักของ ${cl||FM_BL} ได้ตรวจสอบและพิจารณาข้อกำหนดความต้องการทางซอฟต์แวร์ (SRS) ฉบับนี้อย่างครบถ้วนแล้ว พร้อมทั้งลงนามเพื่ออนุมัติและยอมรับว่าเนื้อหา ขอบเขต รวมถึงเงื่อนไขทั้งหมดมีความถูกต้อง ตรงตามวัตถุประสงค์ของโครงการทุกประการ ทั้งนี้ การขอแก้ไข เพิ่มเติม หรือเปลี่ยนแปลงข้อกำหนดใด ๆ หลังจากวันที่ลงนามในเอกสารฉบับนี้ จะต้องดำเนินงานผ่านกระบวนการจัดการการเปลี่ยนแปลง (Change Request Process) ซึ่งอาจส่งผลต่อระยะเวลาในการดำเนินการ การส่งมอบงาน และค่าใช้จ่ายตามที่ตกลงกันไว้`},
+    fmSign(cl||"ลูกค้า (Customer)", [["เจ้าหน้าที่/ผู้ใช้งานหลัก\n(Product Owner/Key User)",""],["ผู้บริหารโครงการ\n(Project Manager)",""]], "srs"),
+    fmSign("ผู้ส่งมอบ (Vendor)", [["ผู้จัดทำเอกสาร\n(Business Analyst)",""],["ผู้บริหารโครงการ\n(Project Manager)",""]], "srs"));
+  return {blocks:B, footer:`SRS - ${title}`, name:`SRS_${fmSafe(cl||"Client")}_${fmSafe(S.main||"All")}`};
+}
+
+/* ---------- UAT ---------- */
+// fmUatList: Scenario ที่เลือกสำหรับ UAT (ค่าเริ่มต้น = E2E ทั้งหมด หากไม่มี E2E = ทุก Scenario) ตามลำดับในรายการ
+function fmUatList(){ const all=state.scenarios||[], key=FB.ws+"|"+PF.cur; if (FMS.uatKey!==key){ FMS.uat=null; FMS.uatKey=key; } if (!FMS.uat){ const e=all.filter(s=>s.type==="E2E"); FMS.uat=new Set((e.length?e:all).map(s=>s.id)); } return all.filter(s=>FMS.uat.has(s.id)); }
+// uatModel: โครงเอกสาร UAT ตามตัวอย่าง: แถบหัว, ข้อมูลการทดสอบ, วิธีบันทึกผล, สรุปผล, Defect / Issue Log, การรับรองผล, Test Execution Scripts
+async function uatModel(){
+  scEnsure(); const i=state.info, cl=fmClient(), list=fmUatList(); if (!list.length) throw new Error("เลือก Scenario อย่างน้อย 1 รายการ");
+  scChkReset(); const FL=flowList(), C=new Map(list.map(sc=>[sc, scChk(sc)]));
+  const mains=fmUniq(list.flatMap(sc=>[scMain(sc), ...C.get(sc).flows.map(f=>FL.find(x=>x.id===f)?.main), ...tokSplit(sc.mains).map(mainKey)]));
+  const sys=fmUniq(list.flatMap(sc=>(sc.rows||[]).flatMap(r=>[r.system, ...scArr(r.steps).map(t=>stepById(t)?.system)])));
+  const nRows=list.reduce((a,sc)=>a+(sc.rows||[]).length,0), B=[];
+  B.push({k:"band", title:`${cl?`[${cl}] `:""}User Acceptance Test`, sub:"แบบทดสอบและรับรองผลการทดสอบโดยผู้ใช้งาน", side:[`Doc ID: ${FM_BL}  |  Version: ${i.ver||FM_BL}`, `Issued: ${FM_BL}  |  Process: ${mains.join(", ")||FM_BL}`]});
+  B.push({k:"kv", w:[18,32,16,34], rows:[["Company",cl,"Stage","User Acceptance Test (UAT)"],["Category / หมวดหมู่",mains.join(", "),"System",sys.join(", ")],
+    ["รายการที่ต้องเปิดทดสอบ",{ul:list.map(sc=>`${sc.id}: ${sc.name||""}`)}],["สถานที่ / Environment",fmUniq(list.map(s=>s.env)).join(", "),"รอบทดสอบ / Round",fmUniq(list.map(s=>s.round)).join(", ")]]});
+  B.push({k:"note", r:[{t:"วิธีบันทึกผล: ",b:1},{t:"ผู้ทดสอบทำเครื่องหมาย ✓ ในช่อง Result (Pass / Fail / N/A) ระบุชื่อผู้ทดสอบและเวลาในช่อง Test By / Time บันทึกเลขอ้างอิงในช่อง Remark หากไม่ผ่านให้บันทึกใน Defect / Issue Log ท้ายเอกสาร"}]});
+  // cnt: จำนวนแถวตามผลทดสอบ; box: ช่องผลรวมของเคส (☑ เมื่อหาได้จากผลที่บันทึก)
+  const cnt=(sc,x)=>(sc.rows||[]).filter(r=>r.result===x).length;
+  const box=sc=>{ const o=scOverall(sc); return `${o==="Pass"?"☑":"☐"} ผ่านทั้งหมด (Pass)   ☐ ผ่านแบบมีเงื่อนไข (Pass with Conditions)   ${o==="Fail"?"☑":"☐"} ไม่ผ่าน (Fail)`; };
+  const tot=x=>String(list.reduce((a,sc)=>a+cnt(sc,x),0));
+  B.push({k:"h", t:"สรุปผลการทดสอบ (Test Summary)"}, {k:"t", head:["สรุปผลการทดสอบ (Summary)","Total","Pass","Fail","N/A","ผลรวมของเคส (Overall Result)"], w:[25,8,8,8,8,43],
+    rows:[...list.map(sc=>[`${sc.id} – ${sc.name||""}`, String((sc.rows||[]).length), String(cnt(sc,"Pass")), String(cnt(sc,"Fail")), String(cnt(sc,"N/A")), box(sc)]), [{r:[{t:"รวมทั้งหมด (Total)",b:1}]}, String(nRows), tot("Pass"), tot("Fail"), tot("N/A"), ""]]});
+  const defects=list.flatMap(sc=>(sc.rows||[]).map((r,k)=>({sc,r,k})).filter(x=>String(x.r.defect||"").trim()));
+  B.push({k:"h", t:"Defect / Issue Log"}, {k:"t", head:["No.","Control ID","รายละเอียดปัญหา (Issue Description)","Severity","ผู้แจ้ง (Reported By)","Action / Status"], w:[6,15,37,11,15,16],
+    rows:defects.length ? defects.map((x,n)=>[String(n+1), `${x.sc.id}-${String(x.k+1).padStart(2,"0")}`, [x.r.defect, x.r.actual].filter(Boolean).join(": "), "", x.r.tester||"", ""]) : [1,2,3,4].map(n=>[String(n),"","","","",""])});
+  // signers: ผู้ลงนามจาก state.signoff ที่ใช้กับทุกเอกสาร / ฟังก์ชันในขอบเขต / E2E; nm: ชื่อของบทบาทนั้น (ไม่มี = ว่าง)
+  const signers=(state.signoff||[]).filter(x=>!String(x.main||"").trim() || mains.some(m=>nmEq(mainKey(x.main), m)) || /^e2e/i.test(String(x.main||"")));
+  const nm=role=>signers.filter(x=>x.role===role).map(x=>x.name).filter(Boolean).join(", ");
+  B.push({k:"h", t:"การรับรองผลการทดสอบ (Sign-off)"}, {k:"p", t:`ข้าพเจ้าผู้ใช้งานของ ${cl||FM_BL} ได้ดำเนินการทดสอบและตรวจสอบผลการทดสอบ ${mains.join(", ")||FM_BL} จำนวน ${list.length} เคส (${nRows} ขั้นตอน) ตามเอกสารฉบับนี้แล้ว ขอยืนยันว่าผลการทดสอบที่บันทึกไว้ถูกต้องตามที่เกิดขึ้นจริง และขอลงนามรับรองผลดังกล่าว`},
+    fmSign(`${cl||"ลูกค้า"} – ผู้ใช้งาน (User)`, [["ผู้ทดสอบ (Tester)", nm("Tested by")],["ผู้ใช้งานหลัก (Key User)",""],["ผู้อนุมัติ / Product Owner", nm("Approved by (Customer)")]]),
+    fmSign("ผู้ส่งมอบ (Vendor)", [["ผู้ดูแลการทดสอบ (Business Analyst / Tester)", nm("Prepared by")]]));
+  // remark: เลขเอกสารที่ได้จากแถว (เลขจริงจาก Actual Doc No / เลขในไฟล์ หรือเว้น ________ ให้จด) + หมายเหตุ
+  const remark=(sc,r)=>{ const M=new Map(); tokSplit(r.actualDoc).forEach(t=>{ const m=/^(#[^=]+)=\s*(.+)$/.exec(t); if (m) M.set(m[1].trim().toLowerCase(), m[2].trim()); });
+    const docs=tokSplit(r.docOut).map(t=>{ const m=/^([^:]+):\s*(.*)$/.exec(t), ty=m?m[1].trim():t, v=m?m[2].trim():""; const real=v.startsWith("#") ? M.get(v.toLowerCase()) : v; return `${ty}#\n${real||FM_BL}`; });
+    return [...docs, r.remark||""].filter(Boolean).join("\n"); };
+  const rows=[]; list.forEach(sc=>{ rows.push({band:[sc.id, sc.name||"", fmUniq(C.get(sc).flows.map(f=>FL.find(x=>x.id===f)?.name||f)).join(" → ")].filter(Boolean).join("  |  ")});
+    (sc.rows||[]).forEach((r,k)=>{ const st=scArr(r.steps).map(t=>`${t} ${fmOne(stepById(t)?.name)}`.trim());
+      rows.push([`${sc.id}-${String(k+1).padStart(2,"0")}\nStep ${k+1}`, fmUniq([r.system, r.lane||r.actor]).join(" / ") || stepById(scArr(r.steps)[0])?.system || "",
+        {r:[{t:fmOne(r.name)||st[0]||"",b:1}, ...[r.input, st.length?`Flow: ${st.join(", ")}`:""].filter(Boolean).map(t=>({t:"\n"+t}))]}, r.expected||"",
+        [r.tester, r.testDate].filter(Boolean).join("\n"), ["Pass","Fail","N/A"].map(x=>`${r.result===x?"☑":"☐"} ${x}`).join("\n"), remark(sc,r)]); }); });
+  B.push({k:"h", t:"รายละเอียดขั้นตอนการทดสอบ (Test Execution Scripts)"}, {k:"t", head:["Control ID","Function","Test Case / Description","Expected Result","Test By / Time","Result","Remark"], w:[11,10,27,23,10,9,10], rows});
+  const scope = list.length===1 ? list[0].id : mains.length && mains.length<=2 ? mains.join("+") : "Selected";
+  return {blocks:B, footer:`Doc ID: ${FM_BL} | Version: ${i.ver||FM_BL} | Process: ${mains.join(", ")||FM_BL}`, name:`UAT_${fmSafe(cl||"Client")}_${fmSafe(scope)}`};
+}
+
+/* ---------- Change Request ---------- */
+// crEnsure: ให้ state.crItems เป็น array ของ {part A|B, module, func, detail} เสมอ
+function crEnsure(){ if (!Array.isArray(state.crItems)) state.crItems=[]; state.crItems.forEach(x=>{ x.part = x.part==="B" ? "B" : "A"; ["module","func","detail"].forEach(k=>{ if (x[k]==null) x[k]=""; }); }); }
+// crModel: โครงเอกสาร Change Request ตามตัวอย่าง: แถบหัว, 1 ข้อมูลทั่วไป, 2 รายละเอียด (As-Is ว่าง, To-Be จากรายการ CR แยกส่วน A / B),
+// 3 เหตุผล, 4 ผลประเมินผู้ส่งมอบ, 5 ผลพิจารณา, 6 การลงนาม (ทุกช่องที่ระบบไม่มีข้อมูลเว้นว่าง)
+async function crModel(){
+  crEnsure(); const i=state.info, cl=fmClient(), B=[];
+  B.push({k:"band", title:"CHANGE REQUEST", side:[`Version: ${FM_BL}  |  Date: ${FM_BL}`], slim:1});
+  B.push({k:"h", t:"1. ข้อมูลทั่วไป (General Information)"}, {k:"kv", w:[17,33,17,33], rows:[["CR No.","","Request Date",""],["Project Name",i.project||"","Customer",cl],["Requested By","","Reference Doc.",""],
+    ["Priority","☐ High   ☐ Medium   ☐ Low","Change Type","☐ Scope   ☐ Functional   ☐ Schedule\n☐ Cost   ☐ Other: ________"]]});
+  B.push({k:"h", t:"2. รายละเอียดการเปลี่ยนแปลง (Change Description)"}, {k:"kv", w:[22,78], rows:[["สถานะปัจจุบัน (As-Is)","\n\n"]]});
+  // part: แถวของส่วน A / B (แถวหัวกลุ่ม + รายการ หรือแถวว่างเมื่อไม่มีรายการ)
+  const part=(p,label)=>{ const L=state.crItems.filter(x=>x.part===p); return [{band:`${label} (${L.length} รายการ)`}, ...(L.length ? L.map((x,n)=>[String(n+1), fmUniq([x.module, x.func]).join(" / "), ctRich(x.detail) ? {ct:x.detail} : (x.detail||"")]) : [["","",""]])]; };
+  B.push({k:"t", title:"สิ่งที่ต้องการเปลี่ยนแปลง (To-Be)", head:["#","Module / Function","รายละเอียด"], w:[6,26,68], rows:[...part("A","ส่วนที่ A — มีค่าใช้จ่าย"), ...part("B","ส่วนที่ B — ไม่มีค่าใช้จ่าย")]});
+  B.push({k:"h", t:"3. เหตุผล / ความจำเป็น (Business Justification)"}, {k:"blank", n:3});
+  B.push({k:"h", t:"4. ผลการประเมินโดยผู้ส่งมอบ (Vendor Assessment)"}, {k:"kv", w:[17,33,17,33], rows:[["Estimated Effort","","Additional Cost",""],["New Delivery Date","","Assessed By",""]]});
+  B.push({k:"h", t:"5. ผลการพิจารณา (Decision)"}, {k:"kv", w:[22,78], rows:[["ผลการพิจารณา","☐ Approved   ☐ Approved with Conditions   ☐ Rejected   ☐ Deferred"],["เงื่อนไข / หมายเหตุ","\n"]]});
+  B.push({k:"h", t:"6. การลงนาม (Approval)"}, {k:"p", t:"เมื่อได้รับการอนุมัติ การเปลี่ยนแปลงนี้ถือเป็นส่วนหนึ่งของข้อกำหนดโครงการ และส่งผลต่อขอบเขต ระยะเวลา และค่าใช้จ่ายตามที่ระบุในเอกสารฉบับนี้"},
+    fmSign(`${cl||"ลูกค้า"} – Customer`, [["ผู้ขอเปลี่ยนแปลง (Requester)",""],["ผู้อนุมัติ (Approver)",""]]),
+    fmSign("ผู้ส่งมอบ – Vendor", [["ผู้ประเมิน (Function Consultant)",""],["ผู้บริหารโครงการ (Project Manager)",""]]));
+  return {blocks:B, footer:`CR No.: ${FM_BL} | ${i.project||i.title||FM_BL} | Version ${FM_BL}`, name:`CR_${fmSafe(cl||"Client")}${i.project?"_"+fmSafe(i.project):""}`};
+}
+
+/* ---------- renderers: one block model → PDF HTML (#report) and Word XML ---------- */
+// fmCellH: แปลงค่าช่องตาราง (ข้อความ | {r:[{t,b}]} ข้อความหลายแบบ | {ol} ลำดับเลข | {ul} | {ct} ข้อความเงื่อนไข) เป็น HTML
+function fmCellH(v){
+  if (v==null) return ""; if (typeof v!=="object") return esc(v).replace(/\n/g,"<br>");
+  if (v.ct) return ctHTML(v.ct);
+  if (v.ol) return v.ol.map((x,n)=>`<div class="fm-li"><span>${v.bul?"•":v.dot?`${n+1}.`:`${n+1})`}</span>${esc(x)}</div>`).join("");
+  if (v.ul) return v.ul.map(x=>`<div class="fm-li"><span>•</span>${esc(x)}</div>`).join("");
+  if (v.r) return v.r.map(x=>{ const t=esc(x.t).replace(/\n/g,"<br>"); return x.b ? `<b>${t}</b>` : t; }).join("");
+  return "";
+}
+// fmHTML: แปลงโครงเอกสาร M เป็น HTML สำหรับ reportPdf (ภาพ Flow ที่ใหญ่เกินได้หน้าของตัวเองผ่าน RPT_SOLO)
+function fmHTML(M){ RPT_SOLO=[];
+  // tbl: ตาราง HTML (แถวหัวเรื่อง title, หัวคอลัมน์ head, แถวกลุ่ม band, ช่องป้าย kv) ความกว้างเป็น %
+  const tbl=(b,cls)=>{ const n=b.w.length, KV=/kv/.test(cls||""); return `<table class="fm-t ${cls||""}${b.tall?" tall":""}"><colgroup>${b.w.map(w=>`<col style="width:${w}%">`).join("")}</colgroup><thead>`
+    + (b.title?`<tr><td class="${/fr/.test(cls||"")?"fm-fr":"fm-tt"}" colspan="${n}">${esc(b.title)}</td></tr>`:"") + (b.head?`<tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>`:"") + `</thead><tbody>`
+    + b.rows.map(r=>r.band!=null ? `<tr class="fm-gb"><td colspan="${n}">${esc(r.band)}</td></tr>` : `<tr>${r.map((v,j)=>`<td${KV&&j%2===0?' class="k"':""}${j===r.length-1&&r.length<n?` colspan="${n-r.length+1}"`:""}>${fmCellH(v)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`; };
+  /* a heading stays with the start of the next block: that block's first page-break point is switched off (data-nobr) */
+  let keep=false;
+  return `<div class="fmd">` + M.blocks.map(b=>{ const h=fmBlockH(b), k=keep; keep=["h","h2","h3"].includes(b.k); return k ? h.replace('<div class="blk','<div data-nobr class="blk').replace("<table","<table data-nobr") : h; }).join("") + `</div>`;
+  // fmBlockH: HTML ของบล็อกหนึ่งบล็อก
+  function fmBlockH(b){
+    if (b.k==="band") return `<div class="blk fm-band${b.slim?" slim":""}"><div class="fm-bm"><div>${b.kick?`<div class="fm-kick">${esc(b.kick)}</div>`:""}<div class="fm-title">${esc(b.title)}</div>${b.sub?`<div class="fm-sub">${esc(b.sub)}</div>`:""}</div>${b.side?`<div class="fm-side">${b.side.map(esc).join("<br>")}</div>`:""}</div>${b.foot?`<div class="fm-bf"><span>${esc(b.foot[0])}</span><span>${esc(b.foot[1])}</span></div>`:""}</div>`;
+    if (b.k==="h") return `<div class="blk"><h2 class="fm-h">${esc(b.t)}</h2></div>`;
+    if (b.k==="h2") return `<div class="blk"><h3 class="fm-h2">${esc(b.t)}</h3></div>`;
+    if (b.k==="h3") return `<div class="blk"><h4>${esc(b.t)}</h4></div>`;
+    if (b.k==="p") return `<div class="blk"><p class="fm-p">${esc(b.t)}</p></div>`;
+    if (b.k==="note") return `<div class="blk"><p class="fm-note">${fmCellH(b)}</p></div>`;
+    if (b.k==="blank") return Array.from({length:b.n||2},()=>`<div class="blk"><p class="fm-p fm-bl">${FM_LINE}</p></div>`).join("");
+    if (b.k==="ul") return b.items.map(t=>`<div class="blk"><div class="fm-li"><span>•</span>${esc(t)}</div></div>`).join("");
+    if (b.k==="ct") return `<div class="blk ctd"><h5>${esc(b.head)}</h5>${ctHTML(b.t)}</div>`;
+    if (b.k==="shot") return `<div class="blk"><div class="fm-shot">${esc(b.t)}</div></div>`;
+    if (b.k==="fig"){ const p=b.pic; return p.solo ? `<div class="blk solo" data-solo="${RPT_SOLO.push({...p, title:b.title, cap:b.cap+" (ทั้ง Flow ย่อให้พอดี 1 หน้า)"})-1}" style="height:4px"></div>`
+      : `<div class="blk fig"><img src="${p.dataUrl}" alt="" style="width:${Math.round(p.dw)}px;height:auto"><div class="cap">${esc(b.cap)}</div></div>`; }
+    if (b.k==="kv") return `<div class="blk">${tbl(b,"kv")}</div>`;
+    if (b.k==="fr") return `<div class="blk">${tbl({w:[22,78], title:b.title, rows:b.rows},"kv fr")}</div>`;
+    return `<div class="blk">${tbl(b)}</div>`;
+  }
+}
+// FM_TW = ความกว้างเนื้อหาหน้า A4 แนวตั้งใน Word (twip); FM_NAVY / FM_HEAD / FM_FR / FM_KEY = สีพื้นแถบชื่อ หัวตาราง แถว FR และช่องป้าย
+const FM_TW = 9746, FM_NAVY = "14304F", FM_HEAD = "1F3347", FM_FR = "DCE9F5", FM_KEY = "EEF3F7";
+// fmCellX: แปลงค่าช่องตาราง (รูปแบบเดียวกับ fmCellH) เป็นย่อหน้า Word; o = {b, color} สำหรับหัวตาราง
+function fmCellX(v, o={}){
+  const P=(inner, ind)=>`<w:p><w:pPr><w:spacing w:after="0"/>${ind?`<w:ind w:left="300" w:hanging="300"/>`:""}</w:pPr>${inner}</w:p>`, sz={sz:18, ...o};
+  if (v==null || v==="") return P("");
+  if (typeof v!=="object") return P(run(v, sz));
+  if (v.ct) return ctDocx(v.ct) || P("");
+  if (v.ol) return v.ol.map((x,n)=>P(run(`${v.bul?"•":v.dot?`${n+1}.`:`${n+1})`} ${x}`, sz), 1)).join("") || P("");
+  if (v.ul) return v.ul.map(x=>P(run(`• ${x}`, sz), 1)).join("") || P("");
+  if (v.r) return P(v.r.map(x=>run(x.t, {...sz, b:x.b||o.b})).join(""));
+  return P("");
+}
+// fmTblX: ตาราง Word จากบล็อก b (title = แถวหัวเรื่องสีน้ำเงิน, head = หัวคอลัมน์สีน้ำเงินเข้มตัวขาว ซ้ำทุกหน้า, band = แถวกลุ่มสีฟ้าอ่อน,
+// kv = คอลัมน์คู่ (0, 2) เป็นช่องป้ายพื้นเทาฟ้า, fr = แถวหัวเรื่องสีฟ้าอ่อน, tall = แถวสูงสำหรับลงนาม)
+function fmTblX(b, kind){
+  const s=b.w.reduce((a,x)=>a+x,0), W=b.w.map(x=>Math.round(x/s*FM_TW)), n=W.length;
+  // tc: ช่องตาราง 1 ช่อง (span = จำนวนคอลัมน์ที่รวม, fill = สีพื้น)
+  const tc=(inner, j, span, fill)=>`<w:tc><w:tcPr><w:tcW w:w="${W.slice(j,j+span).reduce((a,x)=>a+x,0)}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:""}${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:""}</w:tcPr>${inner}</w:tc>`;
+  const tr=(cells, o={})=>`<w:tr><w:trPr>${o.hdr?"<w:tblHeader/>":""}${o.h?`<w:trHeight w:val="${o.h}"/>`:""}<w:cantSplit/></w:trPr>${cells}</w:tr>`;
+  let x=`<w:tbl><w:tblPr><w:tblW w:w="${FM_TW}" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(k=>`<w:${k} w:val="single" w:sz="4" w:color="B9C6D0"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`;
+  if (b.title) x+=tr(tc(fmCellX(b.title, kind==="fr" ? {b:1, color:"13263A", sz:19} : {b:1, color:"FFFFFF", sz:19}), 0, n, kind==="fr" ? FM_FR : FM_NAVY), {hdr:kind!=="fr"});
+  if (b.head) x+=tr(b.head.map((h,j)=>tc(fmCellX(h,{b:1, color:"FFFFFF"}), j, 1, FM_HEAD)).join(""), {hdr:1});
+  b.rows.forEach(r=>{ if (r.band!=null){ x+=tr(tc(fmCellX(r.band,{b:1, color:"13263A"}), 0, n, FM_FR)); return; }
+    let j=0; x+=tr(r.map((v,k)=>{ const span = k===r.length-1 && r.length<n ? n-k : 1, key = kind && kind!=="t" && j%2===0, c=tc(fmCellX(v, key?{b:1}:{}), j, span, key?FM_KEY:""); j+=span; return c; }).join(""), {h:b.tall?700:0}); });
+  return x + `</w:tbl>` + para("",{after:120});
+}
+// fmDocx: แปลงโครงเอกสาร M เป็น XML เนื้อหา Word (ภาพ Flow ใส่ลง zip + rels); ภาพใหญ่ใช้ dSoloFlow แบบหน้าแนวตั้งรอบภาพ
+function fmDocx(M, zip, rels){
+  let body="", pic=0;
+  M.blocks.forEach(b=>{
+    if (b.k==="band"){ const W=b.side?[Math.round(FM_TW*0.6), FM_TW-Math.round(FM_TW*0.6)]:[FM_TW], T=(t,o)=>`<w:p><w:pPr><w:spacing w:after="${o.after??20}"/>${o.jc?`<w:jc w:val="${o.jc}"/>`:""}</w:pPr>${run(t,{color:o.color||"FFFFFF", b:o.b, sz:o.sz})}</w:p>`;
+      const left=(b.kick?T(b.kick,{sz:16, b:1, color:"9CC3E6"}):"")+T(b.title,{sz:b.slim?32:36, b:1, after:40})+(b.sub?T(b.sub,{sz:19, color:"D6E2EE"}):"")+(b.foot?`<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="5D7A99"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="${FM_TW-200}"/></w:tabs><w:spacing w:before="120" w:after="0"/></w:pPr>${run(b.foot[0],{color:"FFFFFF", b:1, sz:18})}<w:r><w:tab/></w:r>${run(b.foot[1],{color:"FFFFFF", sz:18})}</w:p>`:"");
+      const cell=(inner,w)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${FM_NAVY}"/><w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
+      body+=`<w:tbl><w:tblPr><w:tblW w:w="${FM_TW}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="160" w:type="dxa"/><w:left w:w="200" w:type="dxa"/><w:bottom w:w="160" w:type="dxa"/><w:right w:w="200" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid><w:tr>${cell(left,W[0])}${b.side?cell(b.side.map(t=>T(t,{sz:17, jc:"right", b:1})).join(""),W[1]):""}</w:tr></w:tbl>`+para("",{after:160}); }
+    else if (b.k==="h") body+=para(b.t,{style:"Heading1"});
+    else if (b.k==="h2") body+=para(b.t,{style:"Heading2"});
+    else if (b.k==="h3") body+=para(b.t,{style:"Heading3"});
+    else if (b.k==="p") body+=para(b.t,{after:120});
+    else if (b.k==="note") body+=`<w:p><w:pPr><w:shd w:val="clear" w:color="auto" w:fill="EEF3F7"/><w:spacing w:after="160"/></w:pPr>${b.r.map(x=>run(x.t,{b:x.b, sz:18})).join("")}</w:p>`;
+    else if (b.k==="blank") for (let k=0;k<(b.n||2);k++) body+=para(FM_LINE,{color:"777777", after:60});
+    else if (b.k==="ul") b.items.forEach(t=>{ body+=`<w:p><w:pPr><w:spacing w:after="40"/><w:ind w:left="360" w:hanging="220"/></w:pPr>${run("• "+t)}</w:p>`; });
+    else if (b.k==="ct") body+=para(b.head,{b:1, color:"13263A", after:40}) + ctDocx(b.t) + para("",{after:80});
+    else if (b.k==="shot") body+=fmTblX({w:[100], rows:[[{r:[{t:`[ ${b.t} ]`}]}]], tall:true}, "t").replace('<w:trHeight w:val="700"/>','<w:trHeight w:val="2200"/>').replace(/<w:tblBorders>[\s\S]*?<\/w:tblBorders>/, `<w:tblBorders>${["top","left","bottom","right"].map(k=>`<w:${k} w:val="dashed" w:sz="6" w:color="9AA8B4"/>`).join("")}</w:tblBorders>`);
+    else if (b.k==="fig"){ const p=b.pic, id=++pic, rid="rIdFm"+id; zip.file(`word/media/fm${id}.png`, p.dataUrl.split(",")[1], {base64:true}); rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/fm${id}.png"/>`);
+      body += p.solo ? dSoloFlow(rid, 2000+id, p, b.title, b.cap+" (ทั้ง Flow ย่อให้พอดี 1 หน้า)", "p") : dImage(rid, 2000+id, p.dw, p.dh, 6.7, 8.6) + para(b.cap,{color:"333333", sz:16, jc:"center", after:160}); }
+    else if (b.k==="kv") body+=fmTblX(b,"kv");
+    else if (b.k==="fr") body+=fmTblX({w:[22,78], title:b.title, rows:b.rows},"fr");
+    else body+=fmTblX(b,"t");
+  });
+  return body;
+}
+// FM_DOCS = เอกสารตามแบบฟอร์มทั้ง 4 ชนิด {ชื่อ, คำอธิบาย, ตัวสร้างโครงเอกสาร}
+const FM_DOCS = {
+  frd:{t:"FRD · Functional Requirement Document", d:"FR = ขั้น Level 1 ของ Flow · ขั้น Level 2/3 = Main flow · กฎของขั้นตอน = Business rules", make:frdModel},
+  srs:{t:"SRS · Software Requirements Specification", d:"Process Flow + ตารางขั้นตอน · FR-00x · Acceptance Criteria จาก System Test Case", make:srsModel},
+  uat:{t:"UAT · User Acceptance Test", d:"จาก Scenario ที่เลือก (E2E เป็นหลัก) · สรุปผล · Defect Log · ลงนาม · Test Execution Scripts", make:uatModel},
+  cr:{t:"CR · Change Request", d:"รายการ To-Be จากแบบฟอร์มรายการ CR · ส่วนอื่นเว้นว่างให้กรอกใน Word", make:crModel}};
+// fmExport: สร้างเอกสาร kind เป็น PDF หรือ Word (แนวตั้ง A4 พร้อมท้ายหน้า) แล้วดาวน์โหลด
+async function fmExport(kind, fmt){
+  if (fmt==="pdf" && (!window.html2canvas || !window.jspdf)) throw new Error("ตัวสร้าง PDF ยังโหลดไม่เสร็จ"); if (fmt==="docx" && !window.JSZip) throw new Error("ตัวสร้าง Word ยังโหลดไม่เสร็จ");
+  const M=await FM_DOCS[kind].make();
+  if (fmt==="pdf") await reportPdf(fmHTML(M), M.name+".pdf", {orient:"p", footer:M.footer});
+  else { const zip=new JSZip(), rels=[]; const body=fmDocx(M, zip, rels); await docxSave(body, rels, zip, M.name+".docx", {orient:"p", footer:M.footer}); }
+}
+/* ---------- Spec tab: "เอกสารตามแบบฟอร์ม" cards ---------- */
+// renderFormDocs: วาดการ์ดเอกสาร 4 ชนิด (ขอบเขต: ฟังก์ชันหลัก + Flow / Scenario / รายการ CR) พร้อมปุ่ม ⤓ PDF / ⤓ Word
+function renderFormDocs(){
+  const box=$("#fmCards"); if (!box) return; crEnsure(); scEnsure();
+  const FL=flowList(), mains=[...new Set(FL.map(f=>f.main).filter(Boolean))], ro=isRO();
+  ["frd","srs"].forEach(k=>{ if (FMS[k].main && !mains.includes(FMS[k].main)) FMS[k].main=""; });
+  // flowPick: ตัวเลือกฟังก์ชันหลัก + รายการ Flow (ช่องเลือก) ของเอกสาร k
+  const flowPick=k=>{ const S=FMS[k], L=FL.filter(f=>!S.main || f.main===S.main), on=L.filter(f=>!S.off.has(f.id)).length;
+    return `<label class="help">ฟังก์ชันหลัก <select class="field" data-fmmain="${k}"><option value="">ทุกฟังก์ชัน</option>${mains.map(m=>`<option${m===S.main?" selected":""}>${esc(m)}</option>`).join("")}</select></label>
+      <details class="fmpick"><summary>Flow ${on}/${L.length} ▾</summary><div class="fmlist">${L.map(f=>`<label class="ck"><input type="checkbox" data-fmflow="${k}" value="${esc(f.id)}"${S.off.has(f.id)?"":" checked"}> <span class="mono">${esc(f.id)}</span> ${esc(f.name)}</label>`).join("")||`<span class="help">ยังไม่มี Flow</span>`}</div></details>`; };
+  const SC=state.scenarios, U=fmUatList(), A=state.crItems.filter(x=>x.part==="A").length, Bn=state.crItems.length-A;
+  const scope={frd:flowPick("frd"), srs:flowPick("srs"),
+    uat:`<details class="fmpick"><summary>Scenario ${U.length}/${SC.length} ▾</summary><div class="fmlist">${SC.map(sc=>`<label class="ck"><input type="checkbox" data-fmsc value="${esc(sc.id)}"${FMS.uat.has(sc.id)?" checked":""}> <span class="mono">${esc(sc.id)}</span> ${esc(sc.name||"")} <span class="m">· ${sc.type==="E2E"?"E2E":"System"}</span></label>`).join("")||`<span class="help">ยังไม่มี Scenario (สร้างได้ที่แท็บ 🧪 Scenario)</span>`}</div></details>`,
+    cr:`<button id="crEdit" title="${ro?"ดูรายการเปลี่ยนแปลง (To-Be) ของ Change Request":"เพิ่ม / แก้ไข / เรียงลำดับรายการเปลี่ยนแปลง (To-Be) ของ Change Request"}">${ro?"👁 ดูรายการ CR":"✎ รายการ CR"} (${state.crItems.length})</button><span class="help">ส่วน A ${A} · ส่วน B ${Bn}</span>`};
+  const dis={frd:!FL.length, srs:!FL.length, uat:!U.length, cr:false};
+  box.innerHTML = Object.entries(FM_DOCS).map(([k,D])=>`<div class="fmcard"><div class="fmh"><b>${esc(D.t)}</b><span class="help">${esc(D.d)}</span></div><div class="fmscope">${scope[k]}</div><div class="fmgo"><button data-fmgo="${k}:pdf"${dis[k]?" disabled":""}>⤓ PDF</button><button data-fmgo="${k}:docx"${dis[k]?" disabled":""}>⤓ Word</button></div></div>`).join("");
+}
+// การ์ดเอกสาร: เปลี่ยนฟังก์ชันหลัก / เลือก Flow / เลือก Scenario (ขอบเขตจำไว้ใน FMS) และปุ่มส่งออก / แก้รายการ CR
+$("#fmCards").addEventListener("change", e=>{ const t=e.target;
+  if (t.dataset.fmmain){ FMS[t.dataset.fmmain].main=t.value; FMS[t.dataset.fmmain].off.clear(); renderFormDocs(); return; }
+  if (t.dataset.fmflow){ const S=FMS[t.dataset.fmflow]; t.checked ? S.off.delete(t.value) : S.off.add(t.value); const d=t.closest("details"); renderFormDocs(); if (d) $(`#fmCards [data-fmflow="${t.dataset.fmflow}"]`)?.closest("details")?.setAttribute("open",""); return; }
+  if (t.dataset.fmsc!==undefined){ t.checked ? FMS.uat.add(t.value) : FMS.uat.delete(t.value); renderFormDocs(); $("#fmCards [data-fmsc]")?.closest("details")?.setAttribute("open",""); } });
+$("#fmCards").addEventListener("click", e=>{ const g=e.target.closest("[data-fmgo]"); if (g){ const [k,fmt]=g.dataset.fmgo.split(":"); busy(g, "กำลังสร้าง…", ()=>fmExport(k, fmt)); return; }
+  if (e.target.closest("#crEdit")) crModal(); });
+
+/* ---------- CR items form (state.crItems, saved with the profile; viewers read only) ---------- */
+// crModal: หน้าต่างรายการเปลี่ยนแปลง (To-Be): ส่วน A (มีค่าใช้จ่าย) / B (ไม่มีค่าใช้จ่าย), Module, Function, รายละเอียดหลายบรรทัด
+// เพิ่ม / แก้ไข / ลบ / เลื่อนขึ้นลง และ ＋ เพิ่มจากกฎ / Flow; ทุกการแก้ไข pushUndo + save; ผู้ดูอย่างเดียวเปิดอ่านได้อย่างเดียว
+function crModal(){
+  crEnsure(); const ro=isRO(), dis=ro?" disabled":"";
+  // rowsH: แถว HTML ของรายการ CR
+  const rowsH=()=>state.crItems.length ? state.crItems.map((x,i)=>`<tr data-cri="${i}"><td class="mono">${i+1}</td>
+    <td><select class="field" data-crk="part" aria-label="ส่วนของรายการ ${i+1}"${dis}><option value="A"${x.part==="A"?" selected":""}>A · มีค่าใช้จ่าย</option><option value="B"${x.part==="B"?" selected":""}>B · ไม่มีค่าใช้จ่าย</option></select></td>
+    <td><input class="field" data-crk="module" value="${esc(x.module)}" placeholder="Module" aria-label="Module ของรายการ ${i+1}"${ro?" readonly":""}><input class="field" data-crk="func" value="${esc(x.func)}" placeholder="Function" aria-label="Function ของรายการ ${i+1}" style="margin-top:4px"${ro?" readonly":""}></td>
+    <td><textarea class="field ctta crta" data-crk="detail" rows="4" aria-label="รายละเอียดของรายการ ${i+1}"${ro?" readonly":""}>${esc(x.detail)}</textarea></td>
+    <td class="cract">${ro?"":`<button class="ghost" data-crmv="-1" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น"${i?"":" disabled"}>↑</button><button class="ghost" data-crmv="1" title="เลื่อนลง" aria-label="เลื่อนลง"${i<state.crItems.length-1?"":" disabled"}>↓</button><button class="ghost danger" data-crdel title="ลบรายการ" aria-label="ลบรายการ">✕</button>`}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="help">ยังไม่มีรายการ${ro?"":" · กด ＋ เพิ่มรายการ หรือ ＋ เพิ่มจากกฎ / Flow"}</td></tr>`;
+  const md=modal({title:ro?"👁 รายการเปลี่ยนแปลง (To-Be) ของ Change Request":"✎ รายการเปลี่ยนแปลง (To-Be) ของ Change Request", wide:true,
+    body:`<p class="help" style="margin:0 0 8px">ส่วน A = มีค่าใช้จ่าย · ส่วน B = ไม่มีค่าใช้จ่าย · รายละเอียดเขียนหลายบรรทัดได้ และใช้รูปแบบเงื่อนไข (ขั้นที่ n, • ข้อย่อย, ตารางคั่นด้วย Tab) ได้ · บันทึกไปกับโปรไฟล์${ro?" · ดูอย่างเดียว":""}</p>
+      <div class="tablebox"><table class="tm crtab"><thead><tr><th>#</th><th>ส่วน</th><th>Module / Function</th><th>รายละเอียด</th><th></th></tr></thead><tbody id="crRows">${rowsH()}</tbody></table></div>
+      ${ro?"":`<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="crAdd" class="primary">＋ เพิ่มรายการ</button><button id="crFrom">＋ เพิ่มจากกฎ / Flow</button></div>`}`,
+    actions:[{label:"ปิด", cls:"primary", onClick:()=>{ closeModal(); renderFormDocs(); }}]});
+  const redraw=()=>{ md.querySelector("#crRows").innerHTML=rowsH(); renderFormDocs(); };
+  md.addEventListener("change", e=>{ const t=e.target, tr=t.closest("[data-cri]"); if (ro || !tr || !t.dataset.crk) return; pushUndo(); state.crItems[+tr.dataset.cri][t.dataset.crk]=t.value; save(); renderFormDocs(); });
+  md.addEventListener("keydown", e=>{ if (e.key==="Tab" && !e.shiftKey && !ro && e.target.matches?.("textarea[data-crk]")){ e.preventDefault(); e.target.setRangeText("\t", e.target.selectionStart, e.target.selectionEnd, "end"); } });
+  md.addEventListener("click", e=>{ if (ro) return; const tr=e.target.closest("[data-cri]"), i=tr?+tr.dataset.cri:-1;
+    if (e.target.id==="crAdd"){ pushUndo(); state.crItems.push({part:"A", module:"", func:"", detail:""}); save(); redraw(); md.querySelector("#crRows tr:last-child input")?.focus(); return; }
+    if (e.target.id==="crFrom"){ crFromModal(); return; }
+    const mv=e.target.closest("[data-crmv]"); if (mv && i>=0){ const j=i+(+mv.dataset.crmv); if (j<0 || j>=state.crItems.length) return; pushUndo(); const L=state.crItems; [L[i],L[j]]=[L[j],L[i]]; save(); redraw(); return; }
+    if (e.target.closest("[data-crdel]") && i>=0){ pushUndo(); state.crItems.splice(i,1); save(); redraw(); toast("ลบรายการแล้ว · กด Ctrl+Z เพื่อย้อนกลับ"); } });
+}
+// crFromModal: เลือกกฎ / Flow ที่มีอยู่เพื่อสร้างรายการ CR: กฎ → Module = ฟังก์ชันหลัก, Function = Sub Function หรือชื่อกฎ, รายละเอียด = เงื่อนไข;
+// Flow → Module = ฟังก์ชันหลัก, Function = ชื่อ Flow, รายละเอียด = ขั้น Level 1; แล้วกลับไปหน้าต่างรายการ CR
+function crFromModal(){
+  const G=ruleGroups(), FL=flowList();
+  const md=modal({title:"＋ เพิ่มรายการ CR จากกฎ / Flow", wide:true, body:`<label class="help" style="display:flex;gap:8px;align-items:center;margin:0 0 8px">ใส่ในส่วน <select class="field" id="crPart" style="max-width:220px"><option value="A">A · มีค่าใช้จ่าย</option><option value="B">B · ไม่มีค่าใช้จ่าย</option></select></label>
+    <div class="crfrom"><div><h4 style="margin:0 0 6px">กฎ (${state.rules.length})</h4>${G.map(g=>`<div class="help" style="margin:6px 0 2px"><b>${esc(g.main)}</b></div>${g.rules.map(r=>`<label class="ck"><input type="checkbox" data-crr="${esc(r.id)}"> <span class="mono">${esc(r.id)}</span> ${esc(r.sub||r.name||"")}</label>`).join("")}`).join("")||`<span class="help">ยังไม่มีกฎ</span>`}</div>
+    <div><h4 style="margin:0 0 6px">Flow (${FL.length})</h4>${FL.map(f=>`<label class="ck"><input type="checkbox" data-crf="${esc(f.id)}"> <span class="mono">${esc(f.id)}</span> ${esc(f.name)}${f.main?` <span class="m">· ${esc(f.main)}</span>`:""}</label>`).join("")||`<span class="help">ยังไม่มี Flow</span>`}</div></div>`,
+    actions:[{label:"ยกเลิก", cls:"ghost", onClick:()=>crModal()},{label:"＋ เพิ่มรายการที่เลือก", cls:"primary", onClick:()=>{
+      const part=md.querySelector("#crPart").value, R=[...md.querySelectorAll("[data-crr]:checked")].map(x=>state.rules.find(r=>r.id===x.dataset.crr)).filter(Boolean), F=[...md.querySelectorAll("[data-crf]:checked")].map(x=>FL.find(f=>f.id===x.dataset.crf)).filter(Boolean);
+      if (!R.length && !F.length) return toast("เลือกกฎหรือ Flow อย่างน้อย 1 รายการ");
+      pushUndo(); crEnsure();
+      R.forEach(r=>state.crItems.push({part, module:mainKey(r.main)||"", func:String(r.sub||r.name||"").trim(), detail:String(r.cond||r.action||r.name||"")}));
+      F.forEach(f=>{ const L1=state.steps.filter(s=>flowOf(s)===f.id && fmLvl(s)===1); state.crItems.push({part, module:f.main||"", func:f.name||f.id, detail:L1.map(s=>"• "+fmOne(s.name)).join("\n")}); });
+      save(); toast(`เพิ่ม ${R.length+F.length} รายการแล้ว · กด Ctrl+Z เพื่อย้อนกลับ`); crModal(); }}]});
 }
 
 // ===== หมวด: โปรไฟล์ (บันทึก / เปิด / sync) และ Firebase =====

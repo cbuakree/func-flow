@@ -83,7 +83,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 12:42** (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 15:14** (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -248,6 +248,35 @@ Import / Export
   section 2 flows grouped 2.g Main → 2.g.m Flow. 📄 เอกสาร Spec tab: tick which Main Functions/rules go into the spec
   (`state.docEx` = excluded rule IDs, saved with profile); flows using a chosen rule follow; file name gets `_<Main>` suffix.
 - Excel edits outside the app: change raw XML; openpyxl drops the x14 dropdowns.
+Form documents (เอกสารตามแบบฟอร์ม, user decisions 2026-12-15, Ver 2026-12-15 15:14)
+- 📄 เอกสาร Spec tab → panel "เอกสารตามแบบฟอร์ม" (step 4): cards FRD / SRS / UAT / CR, each with a scope picker and
+  ⤓ PDF / ⤓ Word. FRD / SRS scope = Main Function select ("" = all) + Flow checkboxes; UAT = scenario checkboxes (default
+  all E2E, else all); scope is kept in memory only (`FMS`), not saved. Viewers can export, not edit CR items.
+- Layout follows the user's sample documents (client files: layout reference ONLY, never copy names/data into the repo):
+  A4 portrait, navy title band, navy table headers with white text, light-blue FR / group rows, label cells grey-blue,
+  footer "Doc No. / title | Page x of y" (PDF via `reportPdf(html,name,{orient:"p",footer})`, Word via
+  `docxSave(...,{orient:"p",footer})` = footer1.xml with PAGE / NUMPAGES). One block model (`frdModel` / `srsModel` /
+  `uatModel` / `crModel`) → `fmHTML` (PDF) and `fmDocx` (Word). Big flow pictures get their own page (`dSoloFlow(..., "p")`).
+- Data the app does not have is LEFT BLANK on purpose (empty cells / "________" / ___/___/______): Doc No., CR No.,
+  priority, names, definitions, interface table, screenshots (dashed placeholder boxes), purpose, sign-off dates.
+  Filled from: info (project, client, version, date, prepared by), rules, flows, steps (lane = Actor, step System),
+  scenarios, `state.signoff` (UAT signers), flow pictures. CR General Information fills Project Name + Customer from info.
+- FR mapping: FR = each Level-1 step of a flow; its Level-2/3 steps until the next Level-1 = Main flow / Process
+  (Decision steps list their branches); Actor = lanes, rules of those steps = Business rules (ID + name + condition
+  title; full structured text follows once per rule); Source = "F01 Step a–b". A flow with NO Level-2/3 steps = ONE FR
+  for the whole flow (chosen as cleaner than one FR per step). FRD numbers FR-01, SRS FR-001.
+- SRS 6 Acceptance Criteria = SYS scenarios with a row on the FR's steps (Given = precondition / input, When = row
+  names, Then = expected, Expected = scenario expected / expected status); none ⇒ blank Given / When / Then.
+- UAT: Test Summary counts Pass / Fail / N/A per scenario; Overall ☑ only when derivable (all Pass ⇒ ผ่านทั้งหมด, any
+  Fail ⇒ ไม่ผ่าน); Defect log from row defects else 4 blank rows; Test Execution Scripts Control ID `<ID>-NN` + Step n,
+  Result ☐/☑ Pass / Fail / N/A, Remark = doc-out "TYPE#" + real number or ________.
+- CR: `state.crItems = [{part "A"|"B", module, func, detail}]` saved with the profile (undo / backup / sync like other
+  state). Form ✎ รายการ CR: add / edit / delete / ↑↓, detail multi-line (structured condition format, Tab = column);
+  ＋ เพิ่มจากกฎ / Flow: rule → Module = Main Function, Function = Sub Function or rule name, detail = Condition;
+  flow → Module = Main Function, Function = flow name, detail = Level-1 steps as bullets. To-Be table grouped
+  "ส่วนที่ A — มีค่าใช้จ่าย (n รายการ)" / "ส่วนที่ B — ไม่มีค่าใช้จ่าย (n รายการ)"; everything else in the CR is blank.
+- File names: FRD_<Client>_<Main|All>, SRS_<Client>_<Main|All>, UAT_<Client>_<scenario ID | mains | Selected>,
+  CR_<Client>_<Project> + `_YYYYMMDD-HHMM`.
 UI (2026-12-08 regroup; user wants less crowding, functions grouped by task in workflow order, rounded corners, primary
 add buttons on the left, dark theme with light exports; the user will say what to change)
 - UI wording is formal (user 2026-12-15): never 'ติ๊ก'; use 'เลือก' (also 'ใด' / 'หาก' rather than 'ไหน' / 'ถ้า').
