@@ -69,8 +69,18 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
 - Flow note box: bold title/headings, hanging bullets, table columns aligned with a rule under the header, dashed line
   above the example. draw.io note = HTML (bold + table) and is read back to the same text (tabs and lines kept).
 - Excel export keeps lines and tabs and sets wrap text on multi-line cells; import normalises CR LF.
-- Spec PDF / Word: the rule / step table shows the title line + "(รายละเอียดอยู่ใต้ตาราง)"; the full text follows under the
-  table ("เงื่อนไขโดยละเอียด · <Main>", "เงื่อนไขของขั้นตอน · F01"): bold ขั้นที่, bullets, real tables, shaded example.
+- Exported documents keep structured text INSIDE the table, never in blocks under it (user 2026-12-15, Ver 2026-12-15 17:32):
+  Spec PDF / Word = the rule / step cell shows the title line only; right under that row a full-width row (all columns
+  merged, light background, small label "รายละเอียดเงื่อนไข · <ID>") holds the full text per field (bold "Condition (IF)" /
+  "Action (THEN)" / "Exception" / "Implementation Detail"; steps "รายละเอียด" / "Flow Note"): bold ขั้นที่, bullets, real
+  tables, shaded example (`ctRowHTML` / `ctRowDocx` + dTable). Excel unchanged. FRD / SRS: see Form documents.
+- Tables are never split across pages when they fit on one page (user 2026-12-15, Ver 2026-12-15 17:42; ALL exports, PDF +
+  Word): not enough room left ⇒ the whole table starts on the next page, with the heading right above it (no orphan heading).
+  A table taller than one page continues where it is (confirmed by the user 2026-12-15, no forced new page), breaks ONLY between rows, repeats its header rows (PDF draws the
+  thead again; Word tblHeader), and a rule/step row stays with its detail row. Only a single row taller than a page is cut
+  inside (PDF between text lines). PDF: `reportPdf` (fit tables = one block, `fine` breaks only as fallback). Word: every
+  row cantSplit; `wRows` puts keepNext on all rows but the last when the table is estimated to fit (`wLines` estimate),
+  else only on header rows and row+detail pairs; `docxSave` gives keepNext to a text paragraph right before a table.
 - AI prompt asks for this format (`\n` lines, `\t` tables). The rules template Instructions sheet has a short FICTITIOUS
   example (shipping fee by weight), never client data.
 
@@ -83,7 +93,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 16:55** (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 17:42** (tables never split across pages if they fit one page; long tables break between rows with repeated header). Before: Ver 2026-12-15 17:32 (structured condition text inside the tables: FRD / SRS Rule details row, Spec rule / step detail rows). Before: Ver 2026-12-15 16:55 (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -263,14 +273,19 @@ Form documents (เอกสารตามแบบฟอร์ม, user decisi
   scenarios, `state.signoff` (UAT signers), flow pictures. CR General Information fills Project Name + Customer from info.
 - FR mapping: FR = each Level-1 step of a flow; its Level-2/3 steps until the next Level-1 = Main flow / Process
   (Decision steps list their branches); Actor = lanes, rules of those steps = Business rules (ID + name + condition
-  title; full structured text follows once per rule); Source = "F01 Step a–b". A flow with NO Level-2/3 steps = ONE FR
+  title); Source = "F01 Step a–b". A flow with NO Level-2/3 steps = ONE FR
   for the whole flow (chosen as cleaner than one FR per step). FRD numbers FR-01, SRS FR-001.
 - FRD only (user 2026-12-15, Ver 2026-12-15 16:55): FR detail rows Main flow → Alternative flow → Exception flow.
   Main flow: a Decision shows ONLY its main line (first Next Step), e.g. "ตรวจ… (Seller own fleet → แบ่ง CO)" (`fmMainLine`).
   Alternative flow = every other branch of the FR's Decision steps, A1, A2…: "<decision> = <label> → <target>", + " (FR-xx)"
   when the target is in another FR, target at or before the decision in row order ⇒ "→ ↩ กลับไปที่ <target>" (`fmAltLines`).
   Exception flow = Exception of the FR's rules, E1, E2…: "<Rule ID>: <title / brief>" (`fmExcLines`); structured text
-  still prints in full once under the table (fmCtRules). None ⇒ empty cell. SRS Process keeps all branches (`fmStepLine`).
+  goes into the Rule details row (below). None ⇒ empty cell. SRS Process keeps all branches (`fmStepLine`).
+- FRD / SRS FR table (user 2026-12-15, Ver 2026-12-15 17:32): last row "Rule details" (FRD) / "Rule Details:" (SRS) holds the
+  structured text (Condition / Action / Exception / Implementation Detail) of the FR's rules: bold "<Rule ID> <name> · <field>"
+  + the text, full width of the value cell (Word: nested table limited to the cell width). Plain text is not repeated (it is in
+  Business rules). A rule field already printed in an earlier FR ⇒ one line "<Rule ID> · <field>: ดูรายละเอียดที่ FR-xx".
+  Nothing to show ⇒ no row (`fmRuleDetail`). No condition blocks under the FR tables.
 - SRS 6 Acceptance Criteria = SYS scenarios with a row on the FR's steps (Given = precondition / input, When = row
   names, Then = expected, Expected = scenario expected / expected status); none ⇒ blank Given / When / Then.
 - UAT: Test Summary counts Pass / Fail / N/A per scenario; Overall ☑ only when derivable (all Pass ⇒ ผ่านทั้งหมด, any
