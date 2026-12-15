@@ -83,7 +83,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 15:14** (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 16:55** (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -265,6 +265,12 @@ Form documents (เอกสารตามแบบฟอร์ม, user decisi
   (Decision steps list their branches); Actor = lanes, rules of those steps = Business rules (ID + name + condition
   title; full structured text follows once per rule); Source = "F01 Step a–b". A flow with NO Level-2/3 steps = ONE FR
   for the whole flow (chosen as cleaner than one FR per step). FRD numbers FR-01, SRS FR-001.
+- FRD only (user 2026-12-15, Ver 2026-12-15 16:55): FR detail rows Main flow → Alternative flow → Exception flow.
+  Main flow: a Decision shows ONLY its main line (first Next Step), e.g. "ตรวจ… (Seller own fleet → แบ่ง CO)" (`fmMainLine`).
+  Alternative flow = every other branch of the FR's Decision steps, A1, A2…: "<decision> = <label> → <target>", + " (FR-xx)"
+  when the target is in another FR, target at or before the decision in row order ⇒ "→ ↩ กลับไปที่ <target>" (`fmAltLines`).
+  Exception flow = Exception of the FR's rules, E1, E2…: "<Rule ID>: <title / brief>" (`fmExcLines`); structured text
+  still prints in full once under the table (fmCtRules). None ⇒ empty cell. SRS Process keeps all branches (`fmStepLine`).
 - SRS 6 Acceptance Criteria = SYS scenarios with a row on the FR's steps (Given = precondition / input, When = row
   names, Then = expected, Expected = scenario expected / expected status); none ⇒ blank Given / When / Then.
 - UAT: Test Summary counts Pass / Fail / N/A per scenario; Overall ☑ only when derivable (all Pass ⇒ ผ่านทั้งหมด, any
@@ -275,6 +281,11 @@ Form documents (เอกสารตามแบบฟอร์ม, user decisi
   ＋ เพิ่มจากกฎ / Flow: rule → Module = Main Function, Function = Sub Function or rule name, detail = Condition;
   flow → Module = Main Function, Function = flow name, detail = Level-1 steps as bullets. To-Be table grouped
   "ส่วนที่ A — มีค่าใช้จ่าย (n รายการ)" / "ส่วนที่ B — ไม่มีค่าใช้จ่าย (n รายการ)"; everything else in the CR is blank.
+- UAT Control ID pattern (user 2026-12-15): input "รูปแบบ Control ID" on the UAT card with live preview (first selected
+  scenario, row 1) and token help; saved as `state.info.uatIdFmt` (empty ⇒ `{ID}-{NN}` = old IDs; not on the Excel cover
+  sheet; one undo step per field edit; viewers read only). Tokens {ID}, {S}/{SS} scenario order in the document, {N}/{NN}
+  row number, {STEP} first Step ID of the row (`fmCtlId`), e.g. SR{SS}-{NN} → SR01-01. Used in Test Execution Scripts
+  (second line "Step n" kept) and the Defect / Issue Log.
 - File names: FRD_<Client>_<Main|All>, SRS_<Client>_<Main|All>, UAT_<Client>_<scenario ID | mains | Selected>,
   CR_<Client>_<Project> + `_YYYYMMDD-HHMM`.
 UI (2026-12-08 regroup; user wants less crowding, functions grouped by task in workflow order, rounded corners, primary

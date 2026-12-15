@@ -459,7 +459,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-15 15:14</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-15 16:55</span></h1>
       <p>กฎทางธุรกิจเฉพาะลูกค้า → ขั้นตอนงานและ Flow → Scenario และเอกสาร Spec</p>
     </div>
     <nav class="menus" aria-label="เมนูหลัก">
@@ -2472,7 +2472,7 @@ function undoLink(){ const u=DG.undo.pop(); updUndoUI(); if(!u) return toast("�
 /* a cell edit is one undo step: the snapshot taken when the field got focus is pushed at its first change */
 // UNDO_PEND = สำเนาที่ถ่ายไว้ตอน focus ช่อง; จะถูก push เมื่อพิมพ์ครั้งแรก (แก้ 1 ช่อง = Undo 1 ขั้น)
 let UNDO_PEND=null;
-const UNDO_BOX = "#rulesTable, #stepsTable, #flowHead, #infoGrid";
+const UNDO_BOX = "#rulesTable, #stepsTable, #flowHead, #infoGrid, #uatIdFmt";
 document.addEventListener("focusin", e=>{ if (e.target.matches?.("input,textarea,select") && e.target.closest(UNDO_BOX) && !e.target.closest("[data-cf],[data-sel],[data-selall]") && !e.target.matches("[data-cf],[data-sel],[data-selall]")) UNDO_PEND=undoSnap(); });
 document.addEventListener("input", e=>{ if (UNDO_PEND && e.target.closest?.(UNDO_BOX) && !e.target.matches("[data-cf],[data-sel],[data-selall]")){ pushUndo(UNDO_PEND); UNDO_PEND=null; } }, true);
 // afterLink: หลังแก้เส้นจากแผนภาพ: บันทึก วาดตารางและแผนภาพใหม่ กะพริบแถวที่เปลี่ยน และแจ้งข้อความ
@@ -4561,6 +4561,22 @@ function fmStepLine(s){
   const br = s.type==="Decision" ? parseNext(s.next).map(n=>`${n.label||"→"} → ${fmOne(stepById(n.to)?.name)||n.to}`).join(" / ") : "";
   return fmOne(s.name) + (br ? ` (${br})` : "");
 }
+// fmMainLine: ข้อความหนึ่งข้อของ Main flow ใน FRD (Decision แสดงเฉพาะทางหลัก = ทางแรกตามลำดับ Next Step; ทางอื่นอยู่ในแถว Alternative flow)
+function fmMainLine(s){
+  const n = s.type==="Decision" ? nextList(s)[0] : null, br = n ? `${n.label ? n.label+" " : ""}→ ${fmOne(stepById(n.to)?.name)||n.to}` : "";
+  return fmOne(s.name) + (br ? ` (${br})` : "");
+}
+// fmAltLines: แถว Alternative flow ของ FR x ใน FRD = ทางที่ไม่ใช่ทางแรกของทุก Decision ใน FR
+// "<Decision> = <ป้าย> → <ขั้นปลายทาง>" (+ " (FR-xx)" เมื่อปลายทางอยู่ FR อื่น; ปลายทางอยู่ก่อนหรือเป็นขั้นเดิม = "↩ กลับไปที่ <ขั้น>"); frOf = Map stepId → รหัส FR
+function fmAltLines(x, frOf){
+  const order = state.steps.filter(s=>flowOf(s)===x.f.id).map(s=>s.id);
+  return x.g.all.filter(s=>s.type==="Decision").flatMap(s=>nextList(s).slice(1).map(n=>{
+    const t=stepById(n.to), nm=fmOne(t?.name)||n.to, back = order.indexOf(n.to)>=0 && order.indexOf(n.to)<=order.indexOf(s.id), fr=frOf.get(n.to);
+    return `${fmOne(s.name)}${n.label ? ` = ${n.label}` : ""} → ${back ? "↩ กลับไปที่ " : ""}${nm}${fr && fr!==x.id ? ` (${fr})` : ""}`; }));
+}
+// fmExcLines: แถว Exception flow ของ FR x ใน FRD = ช่อง Exception ของกฎที่ผูกกับขั้นตอนของ FR "<Rule ID>: <บรรทัดหัวเรื่อง/ข้อความสั้น>"
+// (ข้อความเงื่อนไขเต็มของ Exception พิมพ์ใต้ตารางโดย fmCtRules ครั้งเดียว)
+function fmExcLines(x){ return x.rules.filter(r=>fmBrief(r.exception)).map(r=>`${r.id}: ${fmOne(fmBrief(r.exception))}`); }
 // fmFR: ข้อมูลของ FR หนึ่งข้อ (ผู้ทำ ระบบ ขั้นตอน กฎ Interface แหล่งที่มา) จากกลุ่มขั้นตอน g ของ Flow f
 function fmFR(f, g, id){
   const rules = fmUniq(g.all.flatMap(stepRuleIds)).map(x=>state.rules.find(r=>r.id===x)).filter(Boolean);
@@ -4614,7 +4630,11 @@ async function frdModel(){
   B.push({k:"h2", t:"2.3 Process Step Description"}); flows.forEach(f=>{ if (multi) B.push({k:"h3", t:`${f.id} ${f.name||""}`}); B.push(fmStepTable(f, "frd")); });
   B.push({k:"h", t:"3. Functional Requirements"}, {k:"h2", t:"3.1 Requirement Summary"}, {k:"t", head:["ID","Requirement","Priority","Source"], w:[12,52,14,22], rows:FR.map(x=>[x.id, x.title, "", x.src])});
   B.push({k:"h2", t:"3.2 Detailed Requirements"});
-  FR.forEach(x=>{ B.push({k:"fr", title:`${x.id}   ${x.title}`, rows:[["Priority",""],["Actor",x.actors.join(", ")],["Trigger",""],["Pre-condition",""],["Main flow",{ol:x.steps}],["Post-condition",""],["Interface",x.iface.join(", ")],["Business rules",x.ruleLines.length?{ol:x.ruleLines, bul:1}:""]]}, ...fmCtRules(x, seen)); });
+  // frOf: Step ID → รหัส FR (ใช้บอก FR ปลายทางของ Alternative flow); alt / exc: แถว Alternative / Exception flow (ไม่มี = ช่องว่าง)
+  const frOf=new Map(); FR.forEach(x=>x.g.all.forEach(s=>frOf.set(s.id, x.id)));
+  FR.forEach(x=>{ const alt=fmAltLines(x, frOf), exc=fmExcLines(x);
+    B.push({k:"fr", title:`${x.id}   ${x.title}`, rows:[["Priority",""],["Actor",x.actors.join(", ")],["Trigger",""],["Pre-condition",""],["Main flow",{ol:x.g.subs.map(fmMainLine)}],
+      ["Alternative flow",alt.length?{ol:alt, pre:"A"}:""],["Exception flow",exc.length?{ol:exc, pre:"E"}:""],["Post-condition",""],["Interface",x.iface.join(", ")],["Business rules",x.ruleLines.length?{ol:x.ruleLines, bul:1}:""]]}, ...fmCtRules(x, seen)); });
   B.push({k:"h", t:"4. Interface Requirements"}, {k:"t", head:["Transaction","Trigger","Target Document","Direction","Note"], w:[28,14,22,14,22], rows:[["","","","",""],["","","","",""],["","","","",""],["","","","",""]]});
   B.push({k:"h", t:"5. User Interface"}); FR.forEach((x,n)=>B.push({k:"h3", t:`${n+1}. หน้าจอ ${x.title}`}, {k:"shot", t:"แทรกภาพหน้าจอ"}));
   return {blocks:B, footer:`Document No.: ${FM_BL} | ${title} (Version ${i.ver||FM_BL})`, name:`FRD_${fmSafe(cl||"Client")}_${fmSafe(S.main||"All")}`};
@@ -4655,6 +4675,15 @@ async function srsModel(){
 }
 
 /* ---------- UAT ---------- */
+// UAT_ID_DEF = รูปแบบ Control ID เริ่มต้น (เหมือนเดิม: รหัส Scenario-ลำดับแถว 2 หลัก)
+const UAT_ID_DEF = "{ID}-{NN}";
+// fmCtlId: Control ID ของแถว k (เริ่ม 0) ใน Scenario sc ลำดับที่ si (เริ่ม 0) ในเอกสาร ตามรูปแบบ state.info.uatIdFmt (ว่าง = UAT_ID_DEF)
+// รหัสแทนค่า: {ID} รหัส Scenario, {S}/{SS} ลำดับ Scenario (1 / 01), {N}/{NN} ลำดับแถว (1 / 01), {STEP} Step ID แรกของแถว
+function fmCtlId(sc, si, k, fmt){
+  const f = String(fmt ?? state.info?.uatIdFmt ?? "").trim() || UAT_ID_DEF, r=(sc?.rows||[])[k], p2=n=>String(n).padStart(2,"0");
+  const V = {ID:sc?.id||"", S:String(si+1), SS:p2(si+1), N:String(k+1), NN:p2(k+1), STEP:scArr(r?.steps)[0]||""};
+  return f.replace(/\{(ID|SS|S|NN|N|STEP)\}/gi, (m,t)=>V[t.toUpperCase()]);
+}
 // fmUatList: Scenario ที่เลือกสำหรับ UAT (ค่าเริ่มต้น = E2E ทั้งหมด หากไม่มี E2E = ทุก Scenario) ตามลำดับในรายการ
 function fmUatList(){ const all=state.scenarios||[], key=FB.ws+"|"+PF.cur; if (FMS.uatKey!==key){ FMS.uat=null; FMS.uatKey=key; } if (!FMS.uat){ const e=all.filter(s=>s.type==="E2E"); FMS.uat=new Set((e.length?e:all).map(s=>s.id)); } return all.filter(s=>FMS.uat.has(s.id)); }
 // uatModel: โครงเอกสาร UAT ตามตัวอย่าง: แถบหัว, ข้อมูลการทดสอบ, วิธีบันทึกผล, สรุปผล, Defect / Issue Log, การรับรองผล, Test Execution Scripts
@@ -4676,7 +4705,7 @@ async function uatModel(){
     rows:[...list.map(sc=>[`${sc.id} – ${sc.name||""}`, String((sc.rows||[]).length), String(cnt(sc,"Pass")), String(cnt(sc,"Fail")), String(cnt(sc,"N/A")), box(sc)]), [{r:[{t:"รวมทั้งหมด (Total)",b:1}]}, String(nRows), tot("Pass"), tot("Fail"), tot("N/A"), ""]]});
   const defects=list.flatMap(sc=>(sc.rows||[]).map((r,k)=>({sc,r,k})).filter(x=>String(x.r.defect||"").trim()));
   B.push({k:"h", t:"Defect / Issue Log"}, {k:"t", head:["No.","Control ID","รายละเอียดปัญหา (Issue Description)","Severity","ผู้แจ้ง (Reported By)","Action / Status"], w:[6,15,37,11,15,16],
-    rows:defects.length ? defects.map((x,n)=>[String(n+1), `${x.sc.id}-${String(x.k+1).padStart(2,"0")}`, [x.r.defect, x.r.actual].filter(Boolean).join(": "), "", x.r.tester||"", ""]) : [1,2,3,4].map(n=>[String(n),"","","","",""])});
+    rows:defects.length ? defects.map((x,n)=>[String(n+1), fmCtlId(x.sc, list.indexOf(x.sc), x.k), [x.r.defect, x.r.actual].filter(Boolean).join(": "), "", x.r.tester||"", ""]) : [1,2,3,4].map(n=>[String(n),"","","","",""])});
   // signers: ผู้ลงนามจาก state.signoff ที่ใช้กับทุกเอกสาร / ฟังก์ชันในขอบเขต / E2E; nm: ชื่อของบทบาทนั้น (ไม่มี = ว่าง)
   const signers=(state.signoff||[]).filter(x=>!String(x.main||"").trim() || mains.some(m=>nmEq(mainKey(x.main), m)) || /^e2e/i.test(String(x.main||"")));
   const nm=role=>signers.filter(x=>x.role===role).map(x=>x.name).filter(Boolean).join(", ");
@@ -4687,9 +4716,9 @@ async function uatModel(){
   const remark=(sc,r)=>{ const M=new Map(); tokSplit(r.actualDoc).forEach(t=>{ const m=/^(#[^=]+)=\s*(.+)$/.exec(t); if (m) M.set(m[1].trim().toLowerCase(), m[2].trim()); });
     const docs=tokSplit(r.docOut).map(t=>{ const m=/^([^:]+):\s*(.*)$/.exec(t), ty=m?m[1].trim():t, v=m?m[2].trim():""; const real=v.startsWith("#") ? M.get(v.toLowerCase()) : v; return `${ty}#\n${real||FM_BL}`; });
     return [...docs, r.remark||""].filter(Boolean).join("\n"); };
-  const rows=[]; list.forEach(sc=>{ rows.push({band:[sc.id, sc.name||"", fmUniq(C.get(sc).flows.map(f=>FL.find(x=>x.id===f)?.name||f)).join(" → ")].filter(Boolean).join("  |  ")});
+  const rows=[]; list.forEach((sc,si)=>{ rows.push({band:[sc.id, sc.name||"", fmUniq(C.get(sc).flows.map(f=>FL.find(x=>x.id===f)?.name||f)).join(" → ")].filter(Boolean).join("  |  ")});
     (sc.rows||[]).forEach((r,k)=>{ const st=scArr(r.steps).map(t=>`${t} ${fmOne(stepById(t)?.name)}`.trim());
-      rows.push([`${sc.id}-${String(k+1).padStart(2,"0")}\nStep ${k+1}`, fmUniq([r.system, r.lane||r.actor]).join(" / ") || stepById(scArr(r.steps)[0])?.system || "",
+      rows.push([`${fmCtlId(sc, si, k)}\nStep ${k+1}`, fmUniq([r.system, r.lane||r.actor]).join(" / ") || stepById(scArr(r.steps)[0])?.system || "",
         {r:[{t:fmOne(r.name)||st[0]||"",b:1}, ...[r.input, st.length?`Flow: ${st.join(", ")}`:""].filter(Boolean).map(t=>({t:"\n"+t}))]}, r.expected||"",
         [r.tester, r.testDate].filter(Boolean).join("\n"), ["Pass","Fail","N/A"].map(x=>`${r.result===x?"☑":"☐"} ${x}`).join("\n"), remark(sc,r)]); }); });
   B.push({k:"h", t:"รายละเอียดขั้นตอนการทดสอบ (Test Execution Scripts)"}, {k:"t", head:["Control ID","Function","Test Case / Description","Expected Result","Test By / Time","Result","Remark"], w:[11,10,27,23,10,9,10], rows});
@@ -4721,11 +4750,11 @@ async function crModel(){
 }
 
 /* ---------- renderers: one block model → PDF HTML (#report) and Word XML ---------- */
-// fmCellH: แปลงค่าช่องตาราง (ข้อความ | {r:[{t,b}]} ข้อความหลายแบบ | {ol} ลำดับเลข | {ul} | {ct} ข้อความเงื่อนไข) เป็น HTML
+// fmCellH: แปลงค่าช่องตาราง (ข้อความ | {r:[{t,b}]} ข้อความหลายแบบ | {ol} ลำดับเลข (pre = ตัวอักษรนำ เช่น A1, E1) | {ul} | {ct} ข้อความเงื่อนไข) เป็น HTML
 function fmCellH(v){
   if (v==null) return ""; if (typeof v!=="object") return esc(v).replace(/\n/g,"<br>");
   if (v.ct) return ctHTML(v.ct);
-  if (v.ol) return v.ol.map((x,n)=>`<div class="fm-li"><span>${v.bul?"•":v.dot?`${n+1}.`:`${n+1})`}</span>${esc(x)}</div>`).join("");
+  if (v.ol) return v.ol.map((x,n)=>`<div class="fm-li"><span>${v.pre?v.pre+(n+1):v.bul?"•":v.dot?`${n+1}.`:`${n+1})`}</span>${esc(x)}</div>`).join("");
   if (v.ul) return v.ul.map(x=>`<div class="fm-li"><span>•</span>${esc(x)}</div>`).join("");
   if (v.r) return v.r.map(x=>{ const t=esc(x.t).replace(/\n/g,"<br>"); return x.b ? `<b>${t}</b>` : t; }).join("");
   return "";
@@ -4766,7 +4795,7 @@ function fmCellX(v, o={}){
   if (v==null || v==="") return P("");
   if (typeof v!=="object") return P(run(v, sz));
   if (v.ct) return ctDocx(v.ct) || P("");
-  if (v.ol) return v.ol.map((x,n)=>P(run(`${v.bul?"•":v.dot?`${n+1}.`:`${n+1})`} ${x}`, sz), 1)).join("") || P("");
+  if (v.ol) return v.ol.map((x,n)=>P(run(`${v.pre?v.pre+(n+1):v.bul?"•":v.dot?`${n+1}.`:`${n+1})`} ${x}`, sz), 1)).join("") || P("");
   if (v.ul) return v.ul.map(x=>P(run(`• ${x}`, sz), 1)).join("") || P("");
   if (v.r) return P(v.r.map(x=>run(x.t, {...sz, b:x.b||o.b})).join(""));
   return P("");
@@ -4812,7 +4841,7 @@ function fmDocx(M, zip, rels){
 }
 // FM_DOCS = เอกสารตามแบบฟอร์มทั้ง 4 ชนิด {ชื่อ, คำอธิบาย, ตัวสร้างโครงเอกสาร}
 const FM_DOCS = {
-  frd:{t:"FRD · Functional Requirement Document", d:"FR = ขั้น Level 1 ของ Flow · ขั้น Level 2/3 = Main flow · กฎของขั้นตอน = Business rules", make:frdModel},
+  frd:{t:"FRD · Functional Requirement Document", d:"FR = ขั้น Level 1 ของ Flow · ขั้น Level 2/3 = Main flow · ทางอื่นของ Decision = Alternative flow · Exception ของกฎ = Exception flow · กฎของขั้นตอน = Business rules", make:frdModel},
   srs:{t:"SRS · Software Requirements Specification", d:"Process Flow + ตารางขั้นตอน · FR-00x · Acceptance Criteria จาก System Test Case", make:srsModel},
   uat:{t:"UAT · User Acceptance Test", d:"จาก Scenario ที่เลือก (E2E เป็นหลัก) · สรุปผล · Defect Log · ลงนาม · Test Execution Scripts", make:uatModel},
   cr:{t:"CR · Change Request", d:"รายการ To-Be จากแบบฟอร์มรายการ CR · ส่วนอื่นเว้นว่างให้กรอกใน Word", make:crModel}};
@@ -4835,11 +4864,17 @@ function renderFormDocs(){
       <details class="fmpick"><summary>Flow ${on}/${L.length} ▾</summary><div class="fmlist">${L.map(f=>`<label class="ck"><input type="checkbox" data-fmflow="${k}" value="${esc(f.id)}"${S.off.has(f.id)?"":" checked"}> <span class="mono">${esc(f.id)}</span> ${esc(f.name)}</label>`).join("")||`<span class="help">ยังไม่มี Flow</span>`}</div></details>`; };
   const SC=state.scenarios, U=fmUatList(), A=state.crItems.filter(x=>x.part==="A").length, Bn=state.crItems.length-A;
   const scope={frd:flowPick("frd"), srs:flowPick("srs"),
-    uat:`<details class="fmpick"><summary>Scenario ${U.length}/${SC.length} ▾</summary><div class="fmlist">${SC.map(sc=>`<label class="ck"><input type="checkbox" data-fmsc value="${esc(sc.id)}"${FMS.uat.has(sc.id)?" checked":""}> <span class="mono">${esc(sc.id)}</span> ${esc(sc.name||"")} <span class="m">· ${sc.type==="E2E"?"E2E":"System"}</span></label>`).join("")||`<span class="help">ยังไม่มี Scenario (สร้างได้ที่แท็บ 🧪 Scenario)</span>`}</div></details>`,
+    uat:`<label class="help">รูปแบบ Control ID <input class="field mono" id="uatIdFmt" value="${esc(state.info.uatIdFmt||"")}" placeholder="${UAT_ID_DEF}" style="width:130px" aria-label="รูปแบบ Control ID ของเอกสาร UAT"${ro?" readonly":""}></label><span class="help" id="uatIdPrev">${esc(uatIdPrev())}</span>
+      <details class="fmpick"><summary>ⓘ รหัสที่ใช้ได้</summary><div class="fmlist help">{ID} = รหัส Scenario<br>{S} / {SS} = ลำดับ Scenario ในเอกสาร (1 / 01)<br>{N} / {NN} = ลำดับแถวใน Scenario (1 / 01)<br>{STEP} = Step ID แรกของแถว<br>ค่าเริ่มต้น ${UAT_ID_DEF} · ตัวอย่าง SR{SS}-{NN} → SR01-01</div></details>
+      <details class="fmpick"><summary>Scenario ${U.length}/${SC.length} ▾</summary><div class="fmlist">${SC.map(sc=>`<label class="ck"><input type="checkbox" data-fmsc value="${esc(sc.id)}"${FMS.uat.has(sc.id)?" checked":""}> <span class="mono">${esc(sc.id)}</span> ${esc(sc.name||"")} <span class="m">· ${sc.type==="E2E"?"E2E":"System"}</span></label>`).join("")||`<span class="help">ยังไม่มี Scenario (สร้างได้ที่แท็บ 🧪 Scenario)</span>`}</div></details>`,
     cr:`<button id="crEdit" title="${ro?"ดูรายการเปลี่ยนแปลง (To-Be) ของ Change Request":"เพิ่ม / แก้ไข / เรียงลำดับรายการเปลี่ยนแปลง (To-Be) ของ Change Request"}">${ro?"👁 ดูรายการ CR":"✎ รายการ CR"} (${state.crItems.length})</button><span class="help">ส่วน A ${A} · ส่วน B ${Bn}</span>`};
   const dis={frd:!FL.length, srs:!FL.length, uat:!U.length, cr:false};
   box.innerHTML = Object.entries(FM_DOCS).map(([k,D])=>`<div class="fmcard"><div class="fmh"><b>${esc(D.t)}</b><span class="help">${esc(D.d)}</span></div><div class="fmscope">${scope[k]}</div><div class="fmgo"><button data-fmgo="${k}:pdf"${dis[k]?" disabled":""}>⤓ PDF</button><button data-fmgo="${k}:docx"${dis[k]?" disabled":""}>⤓ Word</button></div></div>`).join("");
 }
+// uatIdPrev: ข้อความตัวอย่าง Control ID ของแถวแรกของ Scenario แรกที่เลือก (ไม่มี Scenario = ใช้รหัสสมมติ)
+function uatIdPrev(){ const sc=fmUatList()[0] || {id:"E2E-001", rows:[{steps:"F01-01"}]}; return `ตัวอย่าง: ${fmCtlId(sc, 0, 0)}`; }
+// ช่องรูปแบบ Control ID: บันทึกลง state.info.uatIdFmt (ไปกับโปรไฟล์ / Undo) และอัปเดตตัวอย่างทันที; ผู้ดูอย่างเดียวแก้ไม่ได้
+$("#fmCards").addEventListener("input", e=>{ if (e.target.id!=="uatIdFmt" || isRO()) return; state.info.uatIdFmt=e.target.value; $("#uatIdPrev").textContent=uatIdPrev(); save(); });
 // การ์ดเอกสาร: เปลี่ยนฟังก์ชันหลัก / เลือก Flow / เลือก Scenario (ขอบเขตจำไว้ใน FMS) และปุ่มส่งออก / แก้รายการ CR
 $("#fmCards").addEventListener("change", e=>{ const t=e.target;
   if (t.dataset.fmmain){ FMS[t.dataset.fmmain].main=t.value; FMS[t.dataset.fmmain].off.clear(); renderFormDocs(); return; }
