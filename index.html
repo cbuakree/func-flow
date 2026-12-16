@@ -309,6 +309,21 @@ body:not(.ro) .rdct .rdpv:hover{border-color:var(--accent)}
 .rduse .rdlink:hover{border-color:var(--accent)}
 .rduse .mono{font-family:var(--mono);font-size:12px;color:var(--accent)}
 .rduse .sub{display:block;font-size:12px;color:var(--muted)}
+/* หน้า Flow (ระยะที่ 4): รายการ Flow จัดกลุ่มตามฟังก์ชันหลัก (#flowListBox ใช้กลุ่ม .rgrp เดียวกับหน้ากฎ) และแถบนำทางหน้ารายละเอียด (#fdTop) */
+.frow{border-top:1px solid var(--line)}
+.frow.flash{animation:rowflash 2.4s ease-out}
+.fgo{display:grid;grid-template-columns:76px minmax(0,1fr) 84px 84px 64px 104px 14px;gap:12px;align-items:center;width:100%;border:0;border-radius:0;background:transparent;padding:10px 14px;text-align:left;white-space:normal;font-size:14px}
+.fgo:hover{background:var(--surface-2);border-color:transparent}
+.fgo .rid{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
+.fgo .rnm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fgo .rnm b,.fgo .rnm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fgo .rnm span{font-size:12px;color:var(--muted)}
+.fgo .rmeta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgo .rarr{color:var(--muted)}
+.fgo .pill.none{background:var(--amber-soft);color:var(--amber)}
+@media (max-width:760px){.fgo{grid-template-columns:64px minmax(0,1fr) auto;row-gap:4px}.fgo .rmeta.dec,.fgo .rmeta.rul,.fgo .rarr{display:none}.fgo .scp{grid-column:2/-1}}
+.fgo .pill{white-space:nowrap}
+#fdTop .seg{margin-left:6px}
 /* ตัวเลือก Flow (flowpick) และหน้าต่าง modal (.fm / .md) */
 .flows{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .flowpick{min-width:0;max-width:min(520px,100%);padding:7px 12px;font-size:14px;justify-content:space-between}
@@ -582,7 +597,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 14:12</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 14:41</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
@@ -678,12 +693,16 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     <div id="ruleDetail" hidden style="flex-direction:column;gap:12px"></div>
   </section>
 
-  <!-- หน้า 3 Flow: ตัวเลือก Flow, แถบ "Flow นี้", ตารางขั้นตอน (#stepsTable) และแผนภาพ (#diagram) -->
+  <!-- หน้า 3 Flow (ระยะที่ 4): รายการ Flow จัดกลุ่มตามฟังก์ชันหลัก (#flowListBox) และหน้ารายละเอียด Flow (#flowDetail):
+       แถบนำทาง (#fdTop), แถบ "Flow นี้", ตารางขั้นตอน (#stepsTable) และแผนภาพ (#diagram) -->
   <section id="pane-flow" class="pane" aria-labelledby="nav-flow" hidden style="flex-direction:column;gap:12px">
-    <div class="bar">
-      <div class="left"><div class="flows" id="flowChips"></div><button id="addFlow" class="primary" data-ro title="สร้าง Flow ใหม่ (Start → End) · สร้างจาก Scenario ได้ที่แท็บ 🧪 Scenario">＋ เพิ่ม Flow</button></div>
-      <div class="right"><span class="seg" role="group" aria-label="มุมมอง Flow"><button data-fview="table" aria-pressed="false" title="แสดงเฉพาะตารางขั้นตอน">▤ ตาราง</button><button data-fview="both" aria-pressed="true" title="ตารางและแผนภาพคู่กัน (จอกว้างวางซ้าย-ขวา)">▤+◇ ทั้งคู่</button><button data-fview="diagram" aria-pressed="false" title="แสดงเฉพาะแผนภาพ Flow">◇ แผนภาพ</button></span></div>
+    <div class="bar" id="flowListBar">
+      <div class="left"><button id="addFlow" class="primary" data-ro title="สร้าง Flow ใหม่ (Start → End) แล้วเปิดหน้ารายละเอียด · สร้างจาก Scenario ได้ที่แท็บ 🧪 Scenario">＋ เพิ่ม Flow</button><button data-undo data-ro title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)" disabled>↶ ย้อนกลับ</button><span class="help" id="flowStat"></span></div>
     </div>
+    <div class="rlist" id="flowListBox"></div>
+    <div id="flowDetail" hidden style="display:flex;flex-direction:column;gap:12px;min-width:0">
+    <div class="rdtop" id="fdTop"><span id="fdNav" style="display:contents"></span><span class="seg" role="group" aria-label="มุมมอง Flow"><button data-fview="table" aria-pressed="false" title="แสดงเฉพาะตารางขั้นตอน">▤ ตาราง</button><button data-fview="both" aria-pressed="true" title="ตารางและแผนภาพคู่กัน (จอกว้างวางซ้าย-ขวา)">▤+◇ ทั้งคู่</button><button data-fview="diagram" aria-pressed="false" title="แสดงเฉพาะแผนภาพ Flow">◇ แผนภาพ</button></span></div>
+    <div class="flows" id="flowChips" hidden></div>
     <div class="flowbar panel">
       <div class="flowhead" id="flowHead"></div>
       <span class="flowfile" id="flowFile" role="group" aria-label="ไฟล์ของ Flow นี้"><button id="flowExp" title="ไปหน้า 5 เอกสาร &amp; ส่งออก ที่การ์ดภาพ Flow (เลือก Flow นี้ไว้ให้): ⤓ PDF เฉพาะ Flow นี้ / ⤓ draw.io">⤓ ส่งออก…</button><label class="btn" data-ro title="นำเข้าไฟล์ draw.io ที่แก้ไขแล้วกลับเข้า Flow นี้ (กล่อง เส้น Lane Rule และตำแหน่ง)">⤒ draw.io<input type="file" id="dioIn" accept=".drawio,.xml,.svg"></label></span>
@@ -709,6 +728,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
         <div class="paper" id="diagram" aria-live="polite"></div>
         <details class="legend-wrap"><summary class="legend-sum">คำอธิบายสัญลักษณ์ <small>เลือกใช้ได้ในคอลัมน์ Type</small></summary><div class="legend" id="legend"></div></details>
       </div>
+    </div>
     </div>
   </section>
 
@@ -994,6 +1014,9 @@ let state, curFlow = null, toastT;
 // RV = สถานะหน้ากฎ: view "list" | "table" (จำในเบราว์เซอร์ "rfb-rview"), open = Rule ID ที่เปิดหน้ารายละเอียดอยู่ (null = รายการ/ตาราง),
 // closed = ฟังก์ชันหลักที่ยุบกลุ่มไว้ในมุมมองรายการ (จำเฉพาะในหน้าที่เปิดอยู่)
 const RV = {view:"list", open:null, closed:new Set()};
+// FV = สถานะหน้า Flow (ระยะที่ 4): open = true เมื่อแสดงหน้ารายละเอียดของ Flow curFlow (false = รายการ Flow),
+// closed = ฟังก์ชันหลักที่ยุบกลุ่มไว้ในรายการ (จำเฉพาะในหน้าที่เปิดอยู่ ไม่จำข้ามการโหลดหน้า เหมือนหน้ากฎ)
+const FV = {open:false, closed:new Set()};
 try{ if (localStorage.getItem("rfb-rview")==="table") RV.view="table"; }catch(e){}
 
 // fromArrays: สร้าง state ใหม่จากข้อมูล {rules, steps} (คัดลอกลึก) พร้อมข้อมูลเอกสาร (info) ตัวอย่าง
@@ -1432,13 +1455,24 @@ document.addEventListener("keydown", e=>{ if (e.key!=="Escape" || !RV.open || $(
 // ออกจากช่องข้อความยาว: แสดงกล่องแสดงผลแบบมีโครงสร้างอีกครั้ง (ช่องว่างยังเป็นช่องกรอก)
 $("#ruleDetail").addEventListener("focusout", e=>{ const ta=e.target; if (!ta.matches?.("[data-ctk] textarea")) return; const w=ta.closest("[data-ctk]"), pv=w.querySelector("[data-pv]"), has=ta.value.trim()!=="";
   pv.innerHTML = has ? ctHTML(ta.value) : "(ว่าง)"; pv.classList.toggle("empty", !has); if (has){ ta.hidden=true; pv.hidden=false; } });
-// gotoStep: เปิด Flow fid ในหน้า Flow แล้วเลื่อนไปและกระพริบแถวขั้นตอน sid (ถ้า Flow ถูกตัวกรองซ่อน จะล้างคำค้นก่อน)
+// gotoStep: เปิดหน้ารายละเอียดของ Flow fid แล้วเลื่อนไปและกระพริบแถวขั้นตอน sid (ถ้า Flow ถูกคำค้นซ่อน จะล้างคำค้นก่อน)
 function gotoStep(fid, sid){
   if (!visibleFlows().some(f=>f.id===fid)){ $("#gSearch").value=""; renderRules(); }
-  if (!visibleFlows().some(f=>f.id===fid)) toast(`Flow ${fid} ถูกซ่อนโดยตัวกรอง Site / ผู้ใช้ · ล้างตัวกรองก่อน`, 5000);
-  curFlow=fid; showTab("flow"); renderFlowAll();
-  const i=state.steps.findIndex(s=>s.id===sid && flowOf(s)===fid), tr=$(`#stepsTable tr[data-row="${i}"]`);
-  if (tr){ tr.scrollIntoView({block:"center"}); tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash"); } }
+  openFlow(fid, sid); }
+// openFlow: เปิดหน้ารายละเอียดของ Flow id (ใช้ได้จากทุกหน้า: ลิงก์ในหน้ากฎ / Scenario, นำเข้า draw.io, Flow ที่สร้างใหม่ ฯลฯ)
+// เปิดหน้า Flow ถ้ายังไม่ได้เปิด แล้วเลื่อนขึ้นบนสุด; sid = Step ID ที่จะเลื่อนไปและกระพริบแถว (ถ้ามี); คืนค่า false ถ้าไม่พบ Flow
+function openFlow(id, sid){
+  if (!flowList().some(f=>f.id===id)){ toast(`ไม่พบ Flow ${id}`); return false; }
+  curFlow=id; FV.open=true;
+  if ($("#pane-flow").hidden) showTab("flow"); renderFlowAll();
+  const c=$("#content"); if (c && c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"});
+  if (sid){ const i=state.steps.findIndex(s=>s.id===sid && flowOf(s)===id), tr=$(`#stepsTable tr[data-row="${i}"]`);
+    if (tr){ tr.scrollIntoView({block:"center"}); tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash"); STEP_SEL=sid; updStepHint(); } }
+  return true; }
+// closeFlow: กลับจากหน้ารายละเอียดไปรายการ Flow แล้วเลื่อนไปและกระพริบแถวของ Flow ที่เพิ่งดู
+function closeFlow(){ const id=curFlow; FV.open=false; renderFlowChips();
+  const row = id && document.querySelector(`#flowListBox .frow[data-fid="${CSS.escape(id)}"]`);
+  if (row){ row.closest("details").open=true; row.scrollIntoView({block:"center"}); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); } }
 // RULE_EDIT = กล่องที่มีช่องกรอกของกฎ: ตารางและหน้ารายละเอียด (ใช้ตัวจัดการเดียวกัน)
 const RULE_EDIT = ["#rulesTable","#ruleDetail"];
 // พิมพ์ในตารางกฎ / หน้ารายละเอียด → แก้ state.rules ทันทีแล้วบันทึก
@@ -1493,19 +1527,74 @@ function flowList(){
 }
 // mainNames: ชื่อกฎหลัก (Main Function) ทั้งหมดที่มีในกฎและขั้นตอน (ไม่ซ้ำ)
 function mainNames(){ return [...new Set([...state.rules.map(r=>String(r.main||"").trim()), ...state.steps.map(s=>String(s.main||"").trim())].filter(Boolean))]; }
-// renderFlowChips: วาดปุ่มเลือก Flow (◀ ▶) และแถบ "Flow นี้" (ID, ชื่อ, Main Function, ดูกฎ, ลบ Flow)
-// ถ้า Flow ปัจจุบันถูกกรองออก จะเลือก Flow แรกที่แสดงแทน
+// renderFlowChips: วาดหน้า Flow ตามมุมมอง (รายการ Flow / หน้ารายละเอียด ผ่าน renderFlowPage) ปุ่มเลือก Flow เดิม (ซ่อนไว้)
+// และแถบ "Flow นี้" (ID, ชื่อ, Main Function, ดูกฎ, ลบ Flow)
+// Flow ที่เปิดอยู่ถูกลบ → กลับไปรายการ; ในรายการ ถ้า Flow ปัจจุบันถูกกรองออก จะเลือก Flow แรกที่แสดงแทน
+// (หน้ารายละเอียดคง Flow ที่เปิดไว้แม้ตัวกรองจะซ่อน Flow นั้น)
 function renderFlowChips(){
-  const fl = visibleFlows(); if (!fl.find(f=>f.id===curFlow)) curFlow = fl[0]?.id ?? null;
+  const all = flowList(), fl = visibleFlows();
+  if (FV.open && !all.some(f=>f.id===curFlow)) FV.open=false;
+  if (!FV.open && !fl.find(f=>f.id===curFlow)) curFlow = fl[0]?.id ?? null;
+  if (curFlow==null) FV.open=false;
   const k = fl.findIndex(f=>f.id===curFlow), cur0 = fl[k];
   $("#flowChips").innerHTML = cur0
     ? `<button class="flowpick" id="flowPick" aria-haspopup="dialog" title="เลือก Flow (Ctrl+K)"><span class="lbl">${cur0.main?`<span class="fmain">${esc(cur0.main)} ›</span> `:""}<span class="mono">${esc(cur0.id)}</span> ${esc(cur0.name)}</span><span class="caret">🔍 ▾</span></button><button class="flownav" id="flowPrev" title="Flow ก่อนหน้า" aria-label="Flow ก่อนหน้า"${k<=0?" disabled":""}>‹</button><button class="flownav" id="flowNext" title="Flow ถัดไป" aria-label="Flow ถัดไป"${k>=fl.length-1?" disabled":""}>›</button><span class="help">Flow ${k+1} จาก ${fl.length}</span>`
     : (gq() ? `<span class="help">ไม่มี Flow ที่ตรงกับตัวกรอง "${esc(gq())}"</span>` : `<span class="help">ยังไม่มี Flow · กด "เพิ่ม Flow" เพื่อเริ่ม</span>`);
   renderFilterStat();
-  const cur = fl.find(f=>f.id===curFlow);
+  const cur = all.find(f=>f.id===curFlow);
+  renderFlowPage();
   $("#flowHead").innerHTML = cur ? `<label>Flow ID<input class="field" id="fh-id" value="${esc(cur.id)}"></label><label>ชื่อ Flow · Flow Name<input class="field" id="fh-name" value="${esc(cur.name)}"></label><label title="Flow นี้อยู่ภายใต้ฟังก์ชันหลัก (กฎหลัก) ใด · เว้นว่าง = ระบบหาจากกฎที่ใช้ใน Flow">ฟังก์ชันหลัก · Main Function<input class="field" id="fh-main" list="fh-mainList" value="${esc(cur.auto?"":cur.main)}" placeholder="${esc(cur.auto?cur.main+" (อัตโนมัติจากกฎ)":"เลือกหรือพิมพ์ชื่อกฎหลัก")}"><datalist id="fh-mainList">${mainNames().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="flowRules" title="กรองหน้ากฎให้เหลือเฉพาะกฎที่ Flow นี้ใช้">ดูกฎของ Flow นี้</button><button class="danger" id="delFlow">ลบ Flow นี้</button></div>` : "";
 }
-// ปุ่มเลือก Flow / Flow ก่อนหน้า / ถัดไป
+// flGroups: จัดกลุ่ม Flow [{id,name,main,auto}] ตามฟังก์ชันหลัก (main ผ่าน mainKey แล้ว เช่น "Packing (PAK)" รวมกับ "Packing")
+// ตามลำดับที่พบครั้งแรก (เหมือน rlGroups ของหน้ากฎ); "" = ไม่ระบุฟังก์ชันหลัก
+function flGroups(list){ const g=new Map(); list.forEach(f=>{ const k=f.main||""; if (!g.has(k)) g.set(k,[]); g.get(k).push(f); }); return [...g].map(([main,list])=>({main, list})); }
+// flowOrder: Flow ID ตามลำดับที่แสดงในรายการ (ผ่านตัวกรองแล้ว รวม Flow ที่เปิดอยู่เสมอ) ใช้กับปุ่ม ก่อนหน้า / ถัดไป
+function flowOrder(){ const vis=new Set(visibleFlows().map(f=>f.id));
+  return flGroups(flowList().filter(f=>vis.has(f.id) || (FV.open && f.id===curFlow))).flatMap(g=>g.list.map(f=>f.id)); }
+// scFlowsOf: ชุด Flow ID ที่ Scenario sc อ้างถึง (Flow ของ Test Case, Flow ในแถว และ Flow ของ Step ID ในแถว); SM = Map Step ID → ขั้นตอน
+function scFlowsOf(sc, SM){ const s=new Set(); if (sc.flow) s.add(String(sc.flow).trim());
+  (sc.rows||[]).forEach(r=>{ if (r.flow) s.add(String(r.flow).trim()); scArr(r.steps).forEach(t=>{ const st=SM.get(t); if (st) s.add(flowOf(st)); }); });
+  return s; }
+// flowStats: สรุปต่อ Flow → Map id → {n ขั้นตอน, dec จำนวน Decision, rules จำนวนกฎที่ใช้ (ไม่ซ้ำ), sc จำนวน Scenario ที่อ้าง, first / last ชื่อขั้นแรก / ขั้นสุดท้าย}
+function flowStats(){ const m=new Map(), SM=new Map(state.steps.map(s=>[s.id,s]));
+  state.steps.forEach(s=>{ const f=flowOf(s); if (!m.has(f)) m.set(f,{n:0, dec:0, rules:new Set(), sc:0, first:"", last:""}); const o=m.get(f);
+    o.n++; if (s.type==="Decision") o.dec++; stepRuleIds(s).forEach(id=>o.rules.add(id)); if (o.n===1) o.first=String(s.name||"").trim(); o.last=String(s.name||"").trim(); });
+  (state.scenarios||[]).forEach(sc=>scFlowsOf(sc, SM).forEach(f=>{ if (m.has(f)) m.get(f).sc++; }));
+  return m; }
+// renderFlowPage: สลับหน้า Flow ระหว่างรายการ (FV.open = false) กับหน้ารายละเอียดของ curFlow แล้ววาดส่วนที่แสดง
+function renderFlowPage(){ const det=FV.open && curFlow!=null;
+  $("#flowListBar").hidden=det; $("#flowListBox").hidden=det; $("#flowDetail").hidden=!det;
+  if (det) renderFlowNav(); else renderFlowList();
+  const n=flowList().length; $("#flowStat").textContent = n ? `ทั้งหมด ${n} Flow · ${state.steps.length} ขั้นตอน` : ""; }
+// renderFlowList: วาดรายการ Flow จัดกลุ่มตามฟังก์ชันหลัก (ยุบ/ขยายได้ พร้อมจำนวน) แถวละ 1 Flow:
+// Flow ID · ชื่อ (บรรทัดสอง = ฟังก์ชันหลัก · ขั้นแรก → ขั้นสุดท้าย) · จำนวนขั้นตอน · Decision · กฎที่ใช้ · Scenario · ›; คลิกแถว = หน้ารายละเอียด
+function renderFlowList(){
+  const box=$("#flowListBox"), fl=visibleFlows(), fs=filterSets();
+  if (!fl.length){ box.innerHTML = `<div class="panel rlempty help">${flowList().length ? "ไม่มี Flow ที่ตรงกับตัวกรอง · ล้างตัวกรองได้ที่ปุ่ม ✕ ล้างตัวกรอง" : `ยังไม่มี Flow<span data-ro> · กด <b>＋ เพิ่ม Flow</b> เพื่อเริ่ม หรือนำเข้าไฟล์ Excel</span>`}</div>`; return; }
+  const ST=flowStats();
+  box.innerHTML = `<div class="rlhead"><span>คลิก Flow เพื่อดูและแก้ไขขั้นตอนและแผนภาพ${fs?" · แสดงเฉพาะ Flow ที่ตรงกับตัวกรอง":""}</span></div>` + flGroups(fl).map(g=>`<details class="rgrp" data-fgrp="${esc(g.main)}"${FV.closed.has(g.main)?"":" open"}><summary><b>${esc(g.main||"(ไม่ระบุฟังก์ชันหลัก)")}</b><span class="help">${g.list.length} Flow</span></summary>${g.list.map(f=>{
+      const s=ST.get(f.id)||{n:0,dec:0,rules:new Set(),sc:0,first:"",last:""};
+      const path = s.n>2 ? `${s.first} → … → ${s.last}` : s.n===2 ? `${s.first} → ${s.last}` : s.first;
+      const line2 = [f.main ? f.main+(f.auto?" (อัตโนมัติจากกฎ)":"") : "", path].filter(Boolean).join(" · ");
+      return `<div class="frow" data-fid="${esc(f.id)}"><button type="button" class="fgo" data-flowopen="${esc(f.id)}" title="เปิดรายละเอียด Flow ${esc(f.id)}"><span class="rid">${esc(f.id)}</span><span class="rnm"><b>${esc(f.name||"(ยังไม่มีชื่อ Flow)")}</b>${line2?`<span>${esc(line2)}</span>`:""}</span><span class="rmeta" title="จำนวนขั้นตอน">${s.n} ขั้นตอน</span><span class="rmeta dec" title="จำนวนขั้นตอนแบบ Decision">${s.dec} Decision</span><span class="rmeta rul" title="จำนวนกฎที่ขั้นตอนใน Flow นี้ใช้">${s.rules.size} กฎ</span><span class="scp">${s.sc?`<span class="pill" title="จำนวน Scenario ที่อ้าง Flow นี้">Scenario ${s.sc}</span>`:`<span class="pill none">ยังไม่มี Scenario</span>`}</span><span class="rarr" aria-hidden="true">›</span></button></div>`; }).join("")}</details>`).join("");
+}
+// renderFlowNav: แถบบนของหน้ารายละเอียด Flow: ← กลับไปรายการ, เส้นทาง Flow › ฟังก์ชันหลัก › Flow ID, ↶, ‹ ก่อนหน้า n / N ถัดไป ›
+function renderFlowNav(){ const f=flowList().find(x=>x.id===curFlow); if (!f) return; const ord=flowOrder(), k=ord.indexOf(f.id);
+  $("#fdNav").innerHTML = `<button type="button" id="fdBack" title="กลับไปรายการ Flow (Esc)">← กลับไปรายการ Flow</button><span class="crumb">Flow › ${esc(f.main||"(ไม่ระบุฟังก์ชันหลัก)")} › <b>${esc(f.id)}</b></span><span class="sp"></span><button data-undo data-ro title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)"${DG.undo.length?"":" disabled"}>↶ ย้อนกลับ</button><button type="button" id="fdPrev"${k<=0?" disabled":""} title="Flow ก่อนหน้า">‹ ก่อนหน้า</button><span class="help">${k+1} / ${ord.length}</span><button type="button" id="fdNext"${k<0||k>=ord.length-1?" disabled":""} title="Flow ถัดไป">ถัดไป ›</button>`;
+  $("#fdNav").querySelectorAll("[data-undo]").forEach(b=>b.addEventListener("click", undoLink));
+  if (isRO()) roLock(); }
+// คลิกแถวในรายการ Flow = เปิดหน้ารายละเอียด; ยุบ/ขยายกลุ่ม = จำไว้ใน FV.closed
+$("#flowListBox").addEventListener("click", e=>{ const b=e.target.closest("[data-flowopen]"); if (b) openFlow(b.dataset.flowopen); });
+$("#flowListBox").addEventListener("toggle", e=>{ const d=e.target; if (!d.matches?.("[data-fgrp]")) return; d.open ? FV.closed.delete(d.dataset.fgrp) : FV.closed.add(d.dataset.fgrp); }, true);
+// แถบนำทางหน้ารายละเอียด Flow: กลับ / ก่อนหน้า / ถัดไป (ตามลำดับรายการหลังกรอง)
+$("#fdNav").addEventListener("click", e=>{ if (e.target.closest("#fdBack")) return closeFlow();
+  const pn=e.target.closest("#fdPrev,#fdNext"); if (pn){ const o=flowOrder(), k=o.indexOf(curFlow)+(pn.id==="fdNext"?1:-1); if (o[k]) openFlow(o[k]); } });
+// ลิงก์ใดๆ ที่มี data-openflow="<Flow ID>" (เช่นในรายการ Scenario) = เปิดหน้ารายละเอียดของ Flow นั้น
+document.addEventListener("click", e=>{ const a=e.target.closest?.("[data-openflow]"); if (!a) return; e.preventDefault(); openFlow(a.dataset.openflow); });
+// Esc ขณะดูหน้ารายละเอียด Flow = กลับไปรายการ (ยกเว้นอยู่ในช่องกรอก, มีหน้าต่าง/เมนู/รายการให้เลือกเปิดอยู่ หรือกำลังแก้ไข/เลือกเส้นในแผนภาพ)
+document.addEventListener("keydown", e=>{ if (e.key!=="Escape" || !FV.open || $("#pane-flow").hidden || $("#mdBack") || $("#fmBack") || PICK.el || DG.edit || DG.sel || DG.node || document.querySelector("details.menu[open]")) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")) return; closeFlow(); });
+// ปุ่มเลือก Flow / Flow ก่อนหน้า / ถัดไป (ชุดเดิม ซ่อนไว้ ใช้หน้ารายการและปุ่มในแถบนำทางแทน)
 $("#flowChips").addEventListener("click", e => {
   const fl=visibleFlows(), k=fl.findIndex(f=>f.id===curFlow);
   if (e.target.closest("#flowPick")) openFlowModal();
@@ -1530,9 +1619,9 @@ function openFlowModal(){
   });
   fmSel = -1; renderFlowModal(); q.focus();
 }
-// closeFlowModal: ปิดหน้าต่างเลือก Flow; pickFlow: เลือก Flow id แล้ววาดแท็บ Flow ใหม่
+// closeFlowModal: ปิดหน้าต่างเลือก Flow; pickFlow: เลือก Flow id แล้วเปิดหน้ารายละเอียดของ Flow นั้น
 function closeFlowModal(){ $("#fmBack")?.remove(); $("#flowPick")?.focus(); }
-function pickFlow(id){ curFlow=id; closeFlowModal(); renderFlowAll(); }
+function pickFlow(id){ closeFlowModal(); openFlow(id); }
 // hl: escape ข้อความและครอบส่วนที่ตรงคำค้น q ด้วย <mark>
 function hl(text, q){ const t=String(text), i=t.toLowerCase().indexOf(q); return i<0 ? esc(t) : esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length)); }
 // renderFlowModal: วาดรายการ Flow ในหน้าต่างเลือก จัดกลุ่มตาม Main Function (ค้นได้จาก ID ชื่อ หรือชื่อขั้นตอน/กฎ/Lane ในนั้น)
@@ -1577,14 +1666,14 @@ $("#flowHead").addEventListener("click", e => { if (e.target.id==="flowRules"){ 
 $("#flowHead").addEventListener("click", e => {
   if (e.target.id!=="delFlow") return;
   if (!delArmed){ delArmed=true; e.target.textContent="กดอีกครั้งเพื่อยืนยันการลบ"; e.target.classList.add("warn"); clearTimeout(delT); delT=setTimeout(()=>{delArmed=false; renderFlowChips();},3500); return; }
-  delArmed=false; pushUndo(); state.steps = state.steps.filter(s=>(s.flow||"(ไม่ระบุ)")!==curFlow); curFlow=null; pruneRefs(); save(); renderFlowAll(); toast("ลบ Flow แล้ว · กด Ctrl+Z เพื่อย้อนกลับ");
+  const gone=curFlow; delArmed=false; pushUndo(); state.steps = state.steps.filter(s=>(s.flow||"(ไม่ระบุ)")!==curFlow); curFlow=null; FV.open=false; pruneRefs(); save(); renderFlowAll(); toast(`ลบ Flow ${gone} แล้ว · กด Ctrl+Z เพื่อย้อนกลับ`);
 });
-// ＋ เพิ่ม Flow: สร้าง Flow รหัสถัดไป (F01, F02, …) พร้อมขั้น Start และ End ที่ต่อกันแล้ว
+// ＋ เพิ่ม Flow: สร้าง Flow รหัสถัดไป (F01, F02, …) พร้อมขั้น Start และ End ที่ต่อกันแล้ว แล้วเปิดหน้ารายละเอียดของ Flow ใหม่ (เลือกชื่อ Flow ไว้ให้พิมพ์)
 $("#addFlow").addEventListener("click", () => {
   pushUndo(); const ids = new Set(flowList().map(f=>f.id)); let n=1; while(ids.has("F"+String(n).padStart(2,"0"))) n++;
   const id="F"+String(n).padStart(2,"0"); const used=allIds(); const a=nextStepId(id,used); used.add(a); const b=nextStepId(id,used);
   state.steps.push({...blankRow(STEP_COLS),flow:id,flowName:"Flow ใหม่",id:a,name:"เริ่มต้น",type:"Start",next:b},{...blankRow(STEP_COLS),flow:id,flowName:"Flow ใหม่",id:b,name:"สิ้นสุด",type:"End"});
-  curFlow=id; $("#gSearch").value=""; save(); renderRules(); renderFlowAll(); $("#fh-name")?.select();
+  $("#gSearch").value=""; save(); renderRules(); openFlow(id); $("#fh-name")?.select();
 });
 // ===== หมวด: ตัวช่วยแบ่ง CO (📦 boxPlan) และหน้าต่าง 🧪 สร้าง Scenario (แบบเดิม) =====
 /* ---------- Scenario (system flow from real quantities) ---------- */
@@ -1791,7 +1880,7 @@ function manualBuild(name, txt, t){
   state.steps.push(row(s0, "เริ่ม: "+name, "Start", P[0].lane, ids[0], "", t.label?`อ้างอิง ${t.label}${ruleIds.length?`\nRule: ${ruleIds.join(", ")}`:""}`:""),
     ...P.map((x,k)=>row(ids[k], `${x.no} ${x.name}`, "Process", x.lane, ids[k+1]||se, x.level, "")),
     row(se, "จบ: "+name, "End", P[P.length-1].lane, "", "", ""));
-  curFlow=fid; $("#gSearch").value=""; save(); renderRules(); renderFlowAll(); toast(`สร้าง ${fid} ${fname} แล้ว (${P.length} ขั้นตอน) ใส่ Type / Rule / Lane เพิ่มได้ในตาราง`, 6000); return true;
+  curFlow=fid; FV.open=true; $("#gSearch").value=""; save(); renderRules(); renderFlowAll(); toast(`สร้าง ${fid} ${fname} แล้ว (${P.length} ขั้นตอน) ใส่ Type / Rule / Lane เพิ่มได้ในตาราง`, 6000); return true;
 }
 // scenBuild: สร้าง Flow ระบบจากผลแบ่ง CO (📦): Order → คำนวณกล่อง → สร้าง CO → Pick/Pack/Confirm ทีละ CO →
 // รอ Package ครบ → Goods Issue/Invoice → Ready to ship → Confirm ราย Package → จบ; คืนค่า true ถ้าสร้างได้
@@ -1823,7 +1912,7 @@ function scenBuild(md){
     row(SD, `ส่ง Confirm ราย Package เมื่อ CO ของ Tracking เบอร์แรกของ Package นั้น Delivered`, "Data", "Platform", "Interface", SE, rid("Confirm ราย Package","Tracking เบอร์แรก"), PK.map(p=>`${p.id} → Tracking ของ ${p.first}`).join("\n")),
     row(SE, `Order เสร็จ: ทุก Package ครบ (${P.pkgs.length}/${P.pkgs.length})`, "End", "OMS", "OMS", "", "", "")
   ];
-  state.steps.push(...steps); curFlow=fid; $("#gSearch").value=""; save(); renderRules(); renderFlowAll();
+  state.steps.push(...steps); curFlow=fid; FV.open=true; $("#gSearch").value=""; save(); renderRules(); renderFlowAll();
   toast(`สร้าง ${fid} ${fname} แล้ว (${steps.length} ขั้นตอน) แก้ไขต่อ / Export PDF / draw.io ได้เหมือน Flow ปกติ`, 6000); return true;
 }
 // ปุ่ม 🧪 สร้าง Scenario (แบบเดิม)
@@ -1906,7 +1995,7 @@ function aiToFlow(g, sc){
   state.steps.push(row(s0, sc.title, "Start", steps[0]?.actor||"", ids[0]||se, "", `${sc.kind||""} · ${g.topic}\n${sc.given||""}`.trim()),
     ...steps.map((t,k)=>row(ids[k], t.action, /wms|platform|ผู้ใช้/i.test(t.actor)?"Process":"System", t.actor, ids[k+1]||se, (t.rules||[]).filter(x=>ruleOk.has(x)).join("; "), t.result?`ผลที่ต้องได้: ${t.result}`:"")),
     row(se, sc.expected||"จบ Scenario", "End", steps[steps.length-1]?.actor||"", "", "", (sc.checks||[]).map(c=>"☐ "+c).join("\n")));
-  curFlow=fid; save(); renderRules(); showTab("flow"); renderFlowAll(); toast(`สร้าง ${fid} ${fname} แล้ว`, 5000);
+  save(); renderRules(); openFlow(fid); toast(`สร้าง ${fid} ${fname} แล้ว`, 5000);
 }
 // aiXlsx: ส่งออกผล AI เป็น Excel (ถ้าบันทึกเป็น Scenario แล้วใช้ scXlsx แทน)
 async function aiXlsx(g){
@@ -2804,8 +2893,8 @@ const undoSnap = () => JSON.stringify({ws:FB.ws, cur:PF.cur, flow:curFlow, state
 function updUndoUI(){ document.querySelectorAll("[data-undo]").forEach(b=>b.disabled=!DG.undo.length); }
 // pushUndo: เก็บสำเนาก่อนแก้ลง DG.undo (สูงสุด 40 ขั้น); ผู้ดูอย่างเดียวไม่เก็บ
 function pushUndo(snap){ if (isRO()) return; DG.undo.push(snap||undoSnap()); if (DG.undo.length>40) DG.undo.shift(); updUndoUI(); }
-// undoClear: ล้างรายการ Undo (เรียกเมื่อเปลี่ยนโปรไฟล์/workspace) และปิดหน้ารายละเอียดกฎที่เปิดค้างไว้
-function undoClear(){ DG.undo=[]; UNDO_PEND=null; RV.open=null; updUndoUI(); }
+// undoClear: ล้างรายการ Undo (เรียกเมื่อเปลี่ยนโปรไฟล์/workspace) และปิดหน้ารายละเอียดกฎ / Flow ที่เปิดค้างไว้ (กลับไปหน้ารายการ)
+function undoClear(){ DG.undo=[]; UNDO_PEND=null; RV.open=null; FV.open=false; updUndoUI(); }
 // undoLink: ย้อนกลับ 1 ขั้น (↶ / Ctrl+Z); ถ้าสำเนามาจาก workspace หรือโปรไฟล์อื่นจะไม่ย้อนและล้างรายการทิ้ง
 function undoLink(){ const u=DG.undo.pop(); updUndoUI(); if(!u) return toast("ไม่มีการแก้ไขให้ย้อนกลับ");
   const o=JSON.parse(u); if (o.ws!==FB.ws || o.cur!==PF.cur){ undoClear(); return toast("ย้อนกลับไม่ได้: เปลี่ยนโปรไฟล์หรือลูกค้าแล้ว"); }
@@ -3144,7 +3233,7 @@ async function dioImport(file){
     added.sort((a,b)=>a.box.y-b.box.y || a.box.x-b.box.x).forEach(n=>{ state.steps.splice(at++, 0, {...blankRow(STEP_COLS), flow:fl.id, flowName, id:n.id, name:n.name, type:n.type, lane:n.lane, system:n.system, rule:n.rule, desc:n.desc, next:n.next, note:n.note}); });
     state.dlayout ||= {}; if (keepLayout) state.dlayout[fl.id]=DL; else delete state.dlayout[fl.id];
     if (state.routes) Object.keys(state.routes).forEach(k=>{ if (k.startsWith(fl.id+"|") && k.endsWith("|dio")) delete state.routes[k]; });
-    curFlow=fl.id; pruneRefs(); impCommit(); renderFlowAll();
+    pruneRefs(); impCommit(); openFlow(fl.id);
     toast(`นำเข้าจาก draw.io เข้า ${fl.id} แล้ว · แก้ไข ${changed.length} · เพิ่ม ${added.length} · ลบ ${gone.length} ขั้นตอน${keepLayout?" · ใช้ตำแหน่งตาม draw.io":""} (กด ↶ ย้อนกลับได้)`, 6000);
   }}]});
   md.addEventListener("change", e=>{
@@ -3220,14 +3309,14 @@ function showTab(t){
   document.querySelectorAll(".sidenav [data-nav]").forEach(b=>{ if (b.dataset.nav===t && (t!=="io" || b.id==="navTpl")) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   $("#gfBar").hidden = !(t==="rules" || t==="flow");
   try{ localStorage.setItem("rfb-tab",t); }catch(e){}
-  if (t==="flow") renderDiagram();
+  if (t==="flow"){ renderFlowChips(); renderDiagram(); }
   if (t==="doc"){ renderExFlow(curFlow); renderDocOutline(); }
   if (t==="scen") renderScenList();
   if (t==="info") renderSiteCard();
 }
 // ปุ่มใดๆ ที่มี data-nav (เมนูซ้าย ลิงก์ในหน้า) เปิดหน้านั้นและเลื่อนขึ้นบนสุด; ปุ่ม 1-2-3 ในหน้าเอกสารเลื่อนไปยังส่วนนั้น
-// (กดเมนู "กฎทางธุรกิจ" ขณะเปิดหน้ารายละเอียดกฎ = กลับไปรายการกฎ)
-document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-nav]"); if (!b) return; if (b.dataset.nav==="rules" && RV.open){ RV.open=null; renderRules(); } showTab(b.dataset.nav); const c=$("#content"); if (c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"}); });
+// (กดเมนู "กฎทางธุรกิจ" / "Flow" ขณะเปิดหน้ารายละเอียด = กลับไปรายการกฎ / รายการ Flow)
+document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-nav]"); if (!b) return; if (b.dataset.nav==="rules" && RV.open){ RV.open=null; renderRules(); } if (b.dataset.nav==="flow" && FV.open){ FV.open=false; renderFlowChips(); } showTab(b.dataset.nav); const c=$("#content"); if (c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"}); });
 // renderExFlow: เติมรายการ Flow ในการ์ดภาพ Flow ของหน้า 5 และเลือก Flow id (ไม่พบ = Flow แรก); ไม่มี Flow = ปิดปุ่ม PDF / draw.io
 function renderExFlow(id){ const sel=$("#exFlow"), FL=flowList(); if (!sel) return;
   sel.innerHTML = FL.map(f=>`<option value="${esc(f.id)}">${esc(f.id)} · ${esc(f.name||"")}</option>`).join("") || `<option value="">ยังไม่มี Flow</option>`;
@@ -3872,6 +3961,8 @@ function scImportFile(f){ return (async()=>{
 const SCF = {type:"", main:"", flow:"", status:"", chk:""};
 // scProfileKB: ขนาดข้อมูลโปรไฟล์ (KB) เทียบกับขีดจำกัด 240 KB
 function scProfileKB(){ try{ return Math.round(JSON.stringify(state).length/1024); }catch(e){ return 0; } }
+// scFlowLink: Flow ID ในรายการ Scenario เป็นลิงก์เปิดหน้ารายละเอียด Flow (data-openflow); Flow ที่ไม่มีอยู่ = ข้อความธรรมดา
+const scFlowLink = id => { id=String(id||"").trim(); return !id ? "" : flowList().some(f=>f.id===id) ? `<a href="#" data-openflow="${esc(id)}" title="เปิด Flow ${esc(id)}">${esc(id)}</a>` : esc(id); };
 // renderScenList: วาดตัวกรองและตาราง Scenario (ป้ายผลตรวจ, สรุปผลทดสอบ, ปุ่มแก้ไข/ลบ) และความครอบคลุม
 function renderScenList(){
   scEnsure(); scChkReset(); const L=state.scenarios, FL=flowList(); $("#cntScen").textContent=L.length;
@@ -3890,7 +3981,7 @@ function renderScenList(){
   $("#scenList").innerHTML = !L.length ? `<p class="help" style="margin:0">ยังไม่มี Scenario · กด <b>＋ เพิ่ม Scenario</b> เพื่อเขียนเอง, <b>🤖 AI / ตัวช่วย</b> ให้ AI สร้างจาก Flow / กฎ, หรือ <b>⤒ นำเข้า Scenario</b> จากไฟล์แม่แบบ (ดาวน์โหลดที่ ⤓ แม่แบบ Scenario)</p>`
     : !shown.length ? `<p class="help" style="margin:0">ไม่มี Scenario ตามตัวกรอง</p>`
     : `<table class="tm sctab"><thead><tr><th>ตรวจ</th><th>รหัส</th><th>Scenario</th><th>ประเภท</th><th>ฟังก์ชันหลัก / Flow</th><th>ขั้น</th><th>ผลทดสอบ</th><th>สถานะ</th><th>ที่มา</th><th></th></tr></thead><tbody>${shown.map(sc=>{ const c=C.get(sc), i=L.indexOf(sc), nE=c.issues.filter(x=>x.sev==="E").length, nW=c.issues.filter(x=>x.sev==="W").length;
-      return `<tr><td title="${nE} Error · ${nW} Warning">${SC_BADGE[c.sev]}${nE||nW?`<span class="help"> ${nE?nE+" E":""}${nE&&nW?" · ":""}${nW?nW+" W":""}</span>`:""}</td><td class="mono">${esc(sc.id)}</td><td><a href="#" data-scopen="${i}">${esc(sc.name)}</a></td><td>${sc.type==="E2E"?"E2E UAT":"System"}${sc.caseType&&sc.type==="SYS"?`<div class="help">${esc(sc.caseType)}</div>`:""}</td><td>${sc.type==="SYS"?esc(scMain(sc)||"-")+`<div class="help mono">${esc(sc.flow||"")}</div>`:`<span class="mono">${esc(c.flows.join(" → ")||"-")}</span>`}</td><td>${(sc.rows||[]).length}</td><td>${res(sc)}</td><td>${esc(sc.status||"Draft")}</td><td class="help">${esc(src[sc.source]||sc.source||"")}</td><td style="white-space:nowrap"><button data-scopen="${i}">เปิด</button> <button class="ghost danger" data-ro data-scdel="${i}" aria-label="ลบ ${esc(sc.id)}">✕</button></td></tr>`; }).join("")}</tbody></table>`;
+      return `<tr><td title="${nE} Error · ${nW} Warning">${SC_BADGE[c.sev]}${nE||nW?`<span class="help"> ${nE?nE+" E":""}${nE&&nW?" · ":""}${nW?nW+" W":""}</span>`:""}</td><td class="mono">${esc(sc.id)}</td><td><a href="#" data-scopen="${i}">${esc(sc.name)}</a></td><td>${sc.type==="E2E"?"E2E UAT":"System"}${sc.caseType&&sc.type==="SYS"?`<div class="help">${esc(sc.caseType)}</div>`:""}</td><td>${sc.type==="SYS"?esc(scMain(sc)||"-")+`<div class="help mono">${scFlowLink(sc.flow)}</div>`:`<span class="mono">${c.flows.length?c.flows.map(scFlowLink).join(" → "):"-"}</span>`}</td><td>${(sc.rows||[]).length}</td><td>${res(sc)}</td><td>${esc(sc.status||"Draft")}</td><td class="help">${esc(src[sc.source]||sc.source||"")}</td><td style="white-space:nowrap"><button data-scopen="${i}">เปิด</button> <button class="ghost danger" data-ro data-scdel="${i}" aria-label="ลบ ${esc(sc.id)}">✕</button></td></tr>`; }).join("")}</tbody></table>`;
   renderScenCov();
 }
 // renderScenCov: วาดความครอบคลุมของ Flow ที่เลือก (G01 ทางของ Decision, G02 กฎ, G03 ขั้นตอน ที่ยังไม่มี Scenario)
