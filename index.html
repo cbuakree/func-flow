@@ -455,8 +455,12 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 .flowbar .flowhead{flex:1 1 680px;min-width:0}
 .flowfile{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
 .stepbox{max-height:48vh}
-@media (min-width:1400px){
-  .split[data-view="both"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+/* มุมมอง "ทั้งคู่": วัดความกว้างของหน้า Flow เอง (container query) ไม่ใช่ความกว้างหน้าต่าง เพราะแถบเมนูด้านซ้ายกินที่ 220 px
+   พื้นที่เนื้อหากว้างตั้งแต่ 940 px (หน้าต่าง ~1,200 px ขึ้นไป) = ตารางซ้าย + แผนภาพขวาแบบ sticky; แคบกว่านั้นเรียงบนลงล่าง
+   ตารางเลื่อนแนวนอนในกล่องของตัวเอง; ช่องซ้ายกว้างกว่าเล็กน้อยเพราะตารางมีหลายคอลัมน์ */
+#pane-flow{container-type:inline-size;container-name:flowpane}
+@container flowpane (min-width:940px){
+  .split[data-view="both"]{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
   .split[data-view="both"] .stepbox{max-height:calc(100vh - 260px)}
   .split[data-view="both"] .diag{position:sticky;top:8px}
   .split[data-view="both"] .paper{max-height:calc(100vh - 230px)}
@@ -504,7 +508,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 11:12</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 11:25</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
