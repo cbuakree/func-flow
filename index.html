@@ -309,6 +309,34 @@ body:not(.ro) .rdct .rdpv:hover{border-color:var(--accent)}
 .rduse .rdlink:hover{border-color:var(--accent)}
 .rduse .mono{font-family:var(--mono);font-size:12px;color:var(--accent)}
 .rduse .sub{display:block;font-size:12px;color:var(--muted)}
+/* หน้า Scenario (ระยะที่ 5): รายการจัดกลุ่ม E2E / System (#scenList ใช้กลุ่ม .rgrp เดียวกับหน้ากฎ) และหน้ารายละเอียด (#scenDetail) */
+.srow{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:stretch;border-top:1px solid var(--line)}
+.srow>label{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.srow>label input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.srow.sel{background:var(--accent-soft)}
+.srow.flash{animation:rowflash 2.4s ease-out}
+body.ro .srow{grid-template-columns:minmax(0,1fr)}body.ro .sgo{padding-left:14px}
+.sgo{display:grid;grid-template-columns:104px minmax(0,1fr) 52px 150px minmax(110px,200px) 84px 14px;gap:12px;align-items:center;padding:10px 14px 10px 4px;cursor:pointer;font-size:14px;min-width:0}
+.sgo:hover{background:var(--surface-2)}
+.sgo:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.sgo .rid{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+.sgo .rnm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sgo .rnm b,.sgo .rnm>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgo .rnm>span{font-size:12px;color:var(--muted)}
+.sgo .rnm a{color:var(--accent);font-family:var(--mono);text-decoration:none}.sgo .rnm a:hover{text-decoration:underline}
+.sgo .rmeta{font-size:12px;color:var(--muted);white-space:nowrap}
+.sgo .rarr{color:var(--muted)}
+.schk{white-space:nowrap;font-size:12px}
+.sres{display:flex;flex-wrap:wrap;gap:3px}
+.scsub{padding:6px 14px;font-size:12px;font-weight:600;color:var(--accent);background:var(--surface-2);border-top:1px solid var(--line)}
+@media (max-width:760px){.sgo{grid-template-columns:76px minmax(0,1fr) auto;row-gap:4px}.sgo .rmeta,.sgo .rarr{display:none}.sgo .sres{grid-column:2/-1}}
+#scenDetail .scbox{max-height:70vh}
+.sdhead{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+.sdhead .wide{grid-column:1/-1}
+.sdhead textarea.field{resize:vertical;field-sizing:content;min-height:34px}
+ul.sdis{margin:0;padding-left:16px}ul.sdis [data-isrow]{cursor:pointer;border-radius:6px}ul.sdis [data-isrow]:hover{background:var(--surface-2)}ul.sdis [data-isrow]:focus-visible{outline:2px solid var(--accent)}
+.rduse .sdstep{padding-left:18px;font-size:12px}
+td.scact{white-space:nowrap}
 /* หน้า Flow (ระยะที่ 4): รายการ Flow จัดกลุ่มตามฟังก์ชันหลัก (#flowListBox ใช้กลุ่ม .rgrp เดียวกับหน้ากฎ) และแถบนำทางหน้ารายละเอียด (#fdTop) */
 .frow{border-top:1px solid var(--line)}
 .frow.flash{animation:rowflash 2.4s ease-out}
@@ -597,7 +625,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 14:41</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 15:10</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
@@ -732,20 +760,27 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     </div>
   </section>
 
-  <!-- แท็บ 🧪 Scenario: รายการ Scenario ตัวกรอง และความครอบคลุม -->
+  <!-- หน้า 4 Scenario (ระยะที่ 5): รายการ Scenario จัดกลุ่มตามประเภท (#scenList) + ตัวกรอง + ความครอบคลุม (#scListBox)
+       และหน้ารายละเอียด Scenario (#scenDetail) สร้างโดย renderScenList -->
   <section id="pane-scen" class="pane" aria-labelledby="nav-scen" hidden style="flex-direction:column;gap:12px">
-    <div class="bar">
+    <div class="bar" id="scListBar">
       <div class="left">
-        <details class="menu" id="mScAdd" data-ro><summary class="primary-s" title="เขียน Scenario เอง">＋ เพิ่ม Scenario <span class="car">▾</span></summary><div class="pop l">
+        <details class="menu" id="mScAdd" data-ro><summary class="primary-s" title="เพิ่ม Scenario แล้วเปิดหน้ารายละเอียด">＋ เพิ่ม Scenario <span class="car">▾</span></summary><div class="pop l">
           <button id="scAddE2E"><b>E2E UAT Scenario</b><span class="m">ทดสอบทางธุรกิจต่อเนื่องข้าม Flow ด้วยข้อมูลและเลขเอกสารจริง</span></button>
           <button id="scAddSYS"><b>System Test Case</b><span class="m">ทดสอบ 1 ฟังก์ชัน / 1 Flow (Positive, Negative, Boundary, Rule Check)</span></button></div></details>
         <button id="addScen" data-ro title="เลือก Flow / กฎหลัก / Rule แล้วให้ AI สร้าง Scenario (บันทึกเป็น System Test Case) หรือใช้ตัวช่วย">🤖 AI / ตัวช่วย</button>
+        <button id="scIo" data-nav="io" title="ไปหน้านำเข้าไฟล์ / แม่แบบ &amp; คู่มือ: ⤒ นำเข้า Scenario และ ⤓ แม่แบบ Scenario">⤒ นำเข้า / ⤓ แม่แบบ…</button><button id="scExp" title="ไปหน้า 5 เอกสาร &amp; ส่งออก: ⤓ Excel Test Scenarios และ ⤓ เอกสารรับรองผล">⤓ ส่งออก…</button>
+        <button data-undo data-ro title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)" disabled>↶ ย้อนกลับ</button><button class="danger" id="scBulkDel" data-ro hidden title="ลบ Scenario ทุกรายการที่เลือก (ยืนยันก่อน · ย้อนกลับได้ด้วย Ctrl+Z)">🗑 ลบที่เลือก</button>
+        <span class="help" id="scStat"></span>
       </div>
-      <div class="right"><button id="scIo" data-nav="io" title="ไปหน้านำเข้าไฟล์ / แม่แบบ &amp; คู่มือ: ⤒ นำเข้า Scenario และ ⤓ แม่แบบ Scenario">⤒ นำเข้า / ⤓ แม่แบบ…</button><button id="scExp" title="ไปหน้า 5 เอกสาร &amp; ส่งออก: ⤓ Excel Test Scenarios และ ⤓ เอกสารรับรองผล">⤓ ส่งออก…</button></div>
     </div>
-    <div class="panel scenlist"><div class="scfilters" id="scFilters"></div><div class="help" id="scSize" style="margin:0 0 6px"></div><div id="scenList"></div></div>
-    <details class="panel sccov" id="scCov"><summary><b>ความครอบคลุม (Coverage)</b> <span class="help">ทางของ Decision / กฎ / ขั้นตอนที่ยังไม่มี Scenario</span></summary>
-      <label class="help" style="display:flex;gap:8px;align-items:center;margin:8px 0">Flow <select class="field" id="scCovFlow" style="max-width:360px"></select></label><div id="scCovOut"></div></details>
+    <div id="scListBox" style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <div class="panel scenlist"><div class="scfilters" id="scFilters"></div><div class="help" id="scSize" style="margin:0"></div></div>
+      <div class="rlist" id="scenList"></div>
+      <details class="panel sccov" id="scCov"><summary><b>ความครอบคลุม (Coverage)</b> <span class="help">ทางของ Decision / กฎ / ขั้นตอนที่ยังไม่มี Scenario</span></summary>
+        <label class="help" style="display:flex;gap:8px;align-items:center;margin:8px 0">Flow <select class="field" id="scCovFlow" style="max-width:360px"></select></label><div id="scCovOut"></div></details>
+    </div>
+    <div id="scenDetail" hidden style="display:flex;flex-direction:column;gap:12px;min-width:0"></div>
   </section>
 
   <!-- หน้า 5 เอกสาร & ส่งออก: ศูนย์รวมการส่งออกทุกแบบเป็นการ์ด (ข้อมูล: Excel / Excel Scenario / สำรอง .json · Flow: PDF / draw.io · เอกสาร: Spec / FRD / SRS / UAT / CR / รับรองผล) -->
@@ -1017,6 +1052,9 @@ const RV = {view:"list", open:null, closed:new Set()};
 // FV = สถานะหน้า Flow (ระยะที่ 4): open = true เมื่อแสดงหน้ารายละเอียดของ Flow curFlow (false = รายการ Flow),
 // closed = ฟังก์ชันหลักที่ยุบกลุ่มไว้ในรายการ (จำเฉพาะในหน้าที่เปิดอยู่ ไม่จำข้ามการโหลดหน้า เหมือนหน้ากฎ)
 const FV = {open:false, closed:new Set()};
+// SV = สถานะหน้า Scenario (ระยะที่ 5): open = รหัส Scenario ที่เปิดหน้ารายละเอียด (null = รายการ), closed = กลุ่ม E2E / SYS ที่ยุบไว้,
+// sel = รหัสที่เลือกไว้ลบหลายรายการ, fresh = รหัสที่เพิ่งเพิ่มในหน้านี้ (System เปลี่ยน prefix ตามฟังก์ชันหลักได้) · จำเฉพาะในหน้าที่เปิดอยู่
+const SV = {open:null, closed:new Set(), sel:new Set(), fresh:new Set()};
 try{ if (localStorage.getItem("rfb-rview")==="table") RV.view="table"; }catch(e){}
 
 // fromArrays: สร้าง state ใหม่จากข้อมูล {rules, steps} (คัดลอกลึก) พร้อมข้อมูลเอกสาร (info) ตัวอย่าง
@@ -1385,7 +1423,7 @@ $("#rulesList").addEventListener("toggle", e=>{ const d=e.target; if (!d.matches
 document.querySelectorAll("[data-rview]").forEach(b=>b.addEventListener("click", ()=>{ RV.view=b.dataset.rview; RV.open=null; try{ localStorage.setItem("rfb-rview", RV.view); }catch(e){} renderRules(); }));
 // openRule: เปิดหน้ารายละเอียดของกฎ id (ใช้ได้จากทุกหน้า เช่นลิงก์ภายในแอป) แล้วเลื่อนขึ้นบนสุด; focusName = โฟกัสช่องชื่อกฎ
 function openRule(id, focusName){ if (!state.rules.some(r=>r.id===id)) return toast(`ไม่พบกฎ ${id}`);
-  RV.open=id; if ($("#pane-rules").hidden) showTab("rules"); else renderRules();
+  RV.open=id; if ($("#pane-rules").hidden) showTab("rules"); renderRules();
   const c=$("#content"); if (c && c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"});
   if (focusName && !isRO()) $("#rd-name")?.focus(); }
 // closeRule: กลับจากหน้ารายละเอียดไปมุมมองรายการ/ตาราง และเลื่อนไปที่แถวของกฎที่เพิ่งดู
@@ -1427,7 +1465,7 @@ function renderRuleDetail(){
   const flowHTML = byFlow.size ? [...byFlow].map(([f,ss])=>`<div><b class="mono">${esc(f)}</b> ${esc(FL.get(f)?.name||"")}${ss.map(s=>`<button type="button" class="rdlink" data-goflow="${esc(f)}" data-gostep="${esc(s.id||"")}" title="เปิด Flow ${esc(f)} ที่ขั้นตอนนี้"><span class="mono">${esc(s.id||"")}</span> ${esc(s.name||"")}</button>`).join("")}</div>`).join("") : `<span class="help">ยังไม่มีขั้นตอนใดใน Flow ที่ใช้กฎนี้</span>`;
   const isMine = x => { const t=String(x).trim(); return t===r.id || (r.name && nmEq(t, r.name)); };
   const scs=(state.scenarios||[]).map((sc,idx)=>({sc,idx})).filter(({sc})=>scArr(sc.ruleTarget).some(isMine) || (sc.rows||[]).some(w=>scArr(w.rules).some(isMine)));
-  const scHTML = scs.length ? scs.map(({sc,idx})=>`<button type="button" class="rdlink" data-goscen="${idx}" title="เปิด Scenario ${esc(sc.id||"")}"><span class="mono">${esc(sc.id||"(ใหม่)")}</span> ${esc(sc.name||"")}<span class="sub">${sc.type==="E2E"?"E2E UAT":"System"} · ${esc(sc.status||"Draft")}${scArr(sc.ruleTarget).some(isMine)?" · กฎที่ทดสอบ":""}</span></button>`).join("") : `<span class="help">ยังไม่มี Scenario ที่อ้างกฎนี้</span>`;
+  const scHTML = scs.length ? scs.map(({sc,idx})=>`<button type="button" class="rdlink" data-goscen="${esc(sc.id)}" title="เปิด Scenario ${esc(sc.id||"")}"><span class="mono">${esc(sc.id||"(ใหม่)")}</span> ${esc(sc.name||"")}<span class="sub">${sc.type==="E2E"?"E2E UAT":"System"} · ${esc(sc.status||"Draft")}${scArr(sc.ruleTarget).some(isMine)?" · กฎที่ทดสอบ":""}</span></button>`).join("") : `<span class="help">ยังไม่มี Scenario ที่อ้างกฎนี้</span>`;
   const sec = ([h,ks]) => `<section class="rdcard"><h3 class="rdsec">${esc(h)}</h3><div class="rdgrid">${ks.map(k=>col(k)).filter(Boolean).map(c=>rdField(c,r,i)).join("")}</div></section>`;
   box.innerHTML = `<div id="rdHead">${rdHeadHTML(r)}</div><section class="rdcard"><div class="rdtitle" id="rdTitle">${rdTitleHTML(r)}</div></section>`
     + `<div class="rdwrap"><div class="rdmain">${RD_GROUPS.map(sec).join("")}</div><aside class="rdside"><section class="rdcard"><h3 class="rdsec">ใช้ใน Flow (${byFlow.size} Flow · ${use.length} ขั้นตอน)</h3><div class="rduse">${flowHTML}</div></section><section class="rdcard"><h3 class="rdsec">Scenario (${scs.length})</h3><div class="rduse">${scHTML}</div></section></aside></div>`;
@@ -1445,7 +1483,7 @@ $("#ruleDetail").addEventListener("click", e=>{ const t=e.target;
   if (t.closest("#rdDel")){ const i=state.rules.findIndex(r=>r.id===RV.open); if (i>=0) ruleDelAsk(i); return; }
   const pv=t.closest("[data-pv]"); if (pv && !t.closest("a")) return rdEditCt(pv.dataset.pv);
   const gf=t.closest("[data-goflow]"); if (gf) return gotoStep(gf.dataset.goflow, gf.dataset.gostep);
-  const gs=t.closest("[data-goscen]"); if (gs){ showTab("scen"); scOpen(+gs.dataset.goscen); } });
+  const gs=t.closest("[data-goscen]"); if (gs) openScen(gs.dataset.goscen); });
 // Enter / Space บนกล่องแสดงผล = แก้ไข; Tab ในช่องข้อความยาว = ใส่ตัวคั่นคอลัมน์ตาราง
 $("#ruleDetail").addEventListener("keydown", e=>{ const pv=e.target.closest?.("[data-pv]"); if (pv && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); rdEditCt(pv.dataset.pv); }
   if (e.key==="Tab" && !e.shiftKey && e.target.matches("[data-ctk] textarea") && !e.target.readOnly){ e.preventDefault(); e.target.setRangeText("\t", e.target.selectionStart, e.target.selectionEnd, "end"); e.target.dispatchEvent(new Event("input", {bubbles:true})); } });
@@ -2893,8 +2931,8 @@ const undoSnap = () => JSON.stringify({ws:FB.ws, cur:PF.cur, flow:curFlow, state
 function updUndoUI(){ document.querySelectorAll("[data-undo]").forEach(b=>b.disabled=!DG.undo.length); }
 // pushUndo: เก็บสำเนาก่อนแก้ลง DG.undo (สูงสุด 40 ขั้น); ผู้ดูอย่างเดียวไม่เก็บ
 function pushUndo(snap){ if (isRO()) return; DG.undo.push(snap||undoSnap()); if (DG.undo.length>40) DG.undo.shift(); updUndoUI(); }
-// undoClear: ล้างรายการ Undo (เรียกเมื่อเปลี่ยนโปรไฟล์/workspace) และปิดหน้ารายละเอียดกฎ / Flow ที่เปิดค้างไว้ (กลับไปหน้ารายการ)
-function undoClear(){ DG.undo=[]; UNDO_PEND=null; RV.open=null; FV.open=false; updUndoUI(); }
+// undoClear: ล้างรายการ Undo (เรียกเมื่อเปลี่ยนโปรไฟล์/workspace) และปิดหน้ารายละเอียดกฎ / Flow / Scenario ที่เปิดค้างไว้ (กลับไปหน้ารายการ)
+function undoClear(){ DG.undo=[]; UNDO_PEND=null; RV.open=null; FV.open=false; SV.open=null; SV.sel.clear(); SV.fresh.clear(); updUndoUI(); }
 // undoLink: ย้อนกลับ 1 ขั้น (↶ / Ctrl+Z); ถ้าสำเนามาจาก workspace หรือโปรไฟล์อื่นจะไม่ย้อนและล้างรายการทิ้ง
 function undoLink(){ const u=DG.undo.pop(); updUndoUI(); if(!u) return toast("ไม่มีการแก้ไขให้ย้อนกลับ");
   const o=JSON.parse(u); if (o.ws!==FB.ws || o.cur!==PF.cur){ undoClear(); return toast("ย้อนกลับไม่ได้: เปลี่ยนโปรไฟล์หรือลูกค้าแล้ว"); }
@@ -2902,7 +2940,7 @@ function undoLink(){ const u=DG.undo.pop(); updUndoUI(); if(!u) return toast("�
 /* a cell edit is one undo step: the snapshot taken when the field got focus is pushed at its first change */
 // UNDO_PEND = สำเนาที่ถ่ายไว้ตอน focus ช่อง; จะถูก push เมื่อพิมพ์ครั้งแรก (แก้ 1 ช่อง = Undo 1 ขั้น)
 let UNDO_PEND=null;
-const UNDO_BOX = "#rulesTable, #ruleDetail, #stepsTable, #flowHead, #infoGrid, #uatIdFmt";
+const UNDO_BOX = "#rulesTable, #ruleDetail, #stepsTable, #flowHead, #infoGrid, #uatIdFmt, #scenDetail";
 document.addEventListener("focusin", e=>{ if (e.target.matches?.("input,textarea,select") && e.target.closest(UNDO_BOX) && !e.target.closest("[data-cf],[data-sel],[data-selall]") && !e.target.matches("[data-cf],[data-sel],[data-selall]")) UNDO_PEND=undoSnap(); });
 document.addEventListener("input", e=>{ if (UNDO_PEND && e.target.closest?.(UNDO_BOX) && !e.target.matches("[data-cf],[data-sel],[data-selall]")){ pushUndo(UNDO_PEND); UNDO_PEND=null; } }, true);
 // afterLink: หลังแก้เส้นจากแผนภาพ: บันทึก วาดตารางและแผนภาพใหม่ กะพริบแถวที่เปลี่ยน และแจ้งข้อความ
@@ -3315,8 +3353,8 @@ function showTab(t){
   if (t==="info") renderSiteCard();
 }
 // ปุ่มใดๆ ที่มี data-nav (เมนูซ้าย ลิงก์ในหน้า) เปิดหน้านั้นและเลื่อนขึ้นบนสุด; ปุ่ม 1-2-3 ในหน้าเอกสารเลื่อนไปยังส่วนนั้น
-// (กดเมนู "กฎทางธุรกิจ" / "Flow" ขณะเปิดหน้ารายละเอียด = กลับไปรายการกฎ / รายการ Flow)
-document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-nav]"); if (!b) return; if (b.dataset.nav==="rules" && RV.open){ RV.open=null; renderRules(); } if (b.dataset.nav==="flow" && FV.open){ FV.open=false; renderFlowChips(); } showTab(b.dataset.nav); const c=$("#content"); if (c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"}); });
+// (กดเมนู "กฎทางธุรกิจ" / "Flow" / "Scenario" ขณะเปิดหน้ารายละเอียด = กลับไปรายการกฎ / รายการ Flow / รายการ Scenario)
+document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-nav]"); if (!b) return; if (b.dataset.nav==="rules" && RV.open){ RV.open=null; renderRules(); } if (b.dataset.nav==="flow" && FV.open){ FV.open=false; renderFlowChips(); } if (b.dataset.nav==="scen" && SV.open){ scFinish(SV.open); SV.open=null; } showTab(b.dataset.nav); const c=$("#content"); if (c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"}); });
 // renderExFlow: เติมรายการ Flow ในการ์ดภาพ Flow ของหน้า 5 และเลือก Flow id (ไม่พบ = Flow แรก); ไม่มี Flow = ปิดปุ่ม PDF / draw.io
 function renderExFlow(id){ const sel=$("#exFlow"), FL=flowList(); if (!sel) return;
   sel.innerHTML = FL.map(f=>`<option value="${esc(f.id)}">${esc(f.id)} · ${esc(f.name||"")}</option>`).join("") || `<option value="">ยังไม่มี Flow</option>`;
@@ -3483,6 +3521,8 @@ function scEnsure(){
   // repair single-letter values saved by the old editor bug (value = first letter of the list item), only when unambiguous
   state.scenarios.forEach(sc=>[["caseType","CaseType"],["priority","Priority"],["status","ScenarioStatus"],["env","Environment"]].forEach(([k,L])=>{ const v=sc[k], list=SC_L[L]||[];
     if (typeof v==="string" && v.length===1 && !list.includes(v)){ const m=list.filter(x=>x[0]===v); if (m.length===1) sc[k]=m[0]; } }));
+  // Scenario ที่ไม่มีรหัส (ข้อมูลเก่า) ได้รหัสใหม่ เพื่อให้เปิดหน้ารายละเอียดด้วยรหัสได้
+  if (state.scenarios.some(sc=>!String(sc.id||"").trim())){ const used=new Set(state.scenarios.map(s=>s.id).filter(Boolean)); state.scenarios.forEach(sc=>{ if (!String(sc.id||"").trim()) sc.id=scNextId(sc.type==="E2E"?"E2E":"SYS", scMain(sc), used); }); }
   if (Array.isArray(state.aiGuides)){ const used=new Set(state.scenarios.map(s=>s.id));
     [...state.aiGuides].reverse().forEach(g=>(g.scenarios||[]).forEach(s=>state.scenarios.push(scFromAI(g, s, used)))); delete state.aiGuides; }
 }
@@ -3963,27 +4003,186 @@ const SCF = {type:"", main:"", flow:"", status:"", chk:""};
 function scProfileKB(){ try{ return Math.round(JSON.stringify(state).length/1024); }catch(e){ return 0; } }
 // scFlowLink: Flow ID ในรายการ Scenario เป็นลิงก์เปิดหน้ารายละเอียด Flow (data-openflow); Flow ที่ไม่มีอยู่ = ข้อความธรรมดา
 const scFlowLink = id => { id=String(id||"").trim(); return !id ? "" : flowList().some(f=>f.id===id) ? `<a href="#" data-openflow="${esc(id)}" title="เปิด Flow ${esc(id)}">${esc(id)}</a>` : esc(id); };
-// renderScenList: วาดตัวกรองและตาราง Scenario (ป้ายผลตรวจ, สรุปผลทดสอบ, ปุ่มแก้ไข/ลบ) และความครอบคลุม
+// ===== หน้า 4 Scenario (ระยะที่ 5): รายการจัดกลุ่มตามประเภท → หน้ารายละเอียด Scenario =====
+/* ---------- Scenario page (phase 5, Ver 2026-12-16): overview list grouped by type → detail page (replaces the editor modal);
+   edits go straight into state.scenarios (one undo step per field, like the rule detail page) ---------- */
+// scById: หา Scenario จากรหัส (ไม่พบ = undefined)
+const scById = id => (state.scenarios||[]).find(s=>s.id===id);
+// scToday: วันที่วันนี้ YYYY-MM-DD (ใช้กับ at / upd ของ Scenario)
+const scToday = () => new Date().toISOString().slice(0,10);
+// scRowEmpty: แถวขั้นตอนทดสอบที่ไม่มีข้อมูลเลย
+const scRowEmpty = r => !SC_ROWK.some(k=>Array.isArray(r[k])?r[k].length:String(r[k]||"").trim());
+// scResHTML: ชิปสรุปผลทดสอบของ Scenario (Pass / Fail / Blocked / N/A / Not Run พร้อมจำนวน); ไม่มีแถว = "ยังไม่มีขั้นตอน"
+function scResHTML(sc){ const t={}; (sc.rows||[]).forEach(r=>{ const k=r.result||"Not Run"; t[k]=(t[k]||0)+1; });
+  const ks=[...new Set(["Pass","Fail","Blocked","N/A","Not Run",...Object.keys(t)])].filter(k=>t[k]);
+  return ks.length ? ks.map(k=>`<span class="res ${k.replace(/[^A-Za-z]/g,"").toLowerCase()}">${esc(k)} ${t[k]}</span>`).join(" ") : `<span class="res">ยังไม่มีขั้นตอน</span>`; }
+// scChkHTML: ป้ายผลตรวจ ✓ / ⚠ / ✕ พร้อมจำนวน Error / Warning ของผลตรวจ c
+function scChkHTML(c){ const nE=c.issues.filter(x=>x.sev==="E").length, nW=c.issues.filter(x=>x.sev==="W").length;
+  return `${SC_BADGE[c.sev]}<span class="help">${c.sev==="OK"?" ผ่าน":`${nE?` ${nE} Error`:""}${nE&&nW?" ·":""}${nW?` ${nW} คำเตือน`:""}`}</span>`; }
+// scShown: Scenario ที่ผ่านตัวกรอง SCF (C = Map Scenario → ผลตรวจ, FL = รายการ Flow)
+function scShown(C, FL){ return state.scenarios.filter(sc=>{ const c=C.get(sc); if (SCF.type && sc.type!==SCF.type) return false; if (SCF.flow && !c.flows.includes(SCF.flow)) return false;
+    if (SCF.main && !(sc.type==="E2E" ? c.flows.some(f=>FL.find(x=>x.id===f)?.main===SCF.main) : scMain(sc)===SCF.main)) return false;
+    if (SCF.status && (sc.status||"Draft")!==SCF.status) return false; if (SCF.chk && c.sev!==SCF.chk) return false; return true; }); }
+// scGroups: จัดกลุ่ม Scenario ตามประเภท [{type, title, list}] (E2E ก่อน แล้ว System); ใน System เรียงตามฟังก์ชันหลักตามลำดับที่พบครั้งแรก
+function scGroups(list){ const sys=list.filter(sc=>sc.type!=="E2E"), mo=[...new Set(sys.map(scMain))];
+  return [{type:"E2E", title:"E2E UAT Scenario", list:list.filter(sc=>sc.type==="E2E")}, {type:"SYS", title:"System Test Case", list:[...sys].sort((a,b)=>mo.indexOf(scMain(a))-mo.indexOf(scMain(b)))}].filter(g=>g.list.length); }
+// scenOrder: รหัส Scenario ตามลำดับที่แสดงในรายการ (ผ่านตัวกรองแล้ว รวม Scenario ที่เปิดอยู่เสมอ) ใช้กับปุ่ม ก่อนหน้า / ถัดไป
+function scenOrder(){ scChkReset(); const FL=flowList(), C=new Map(state.scenarios.map(sc=>[sc, scChk(sc)])), vis=new Set(scShown(C, FL));
+  return scGroups(state.scenarios.filter(sc=>vis.has(sc) || sc.id===SV.open)).flatMap(g=>g.list.map(sc=>sc.id)); }
+// renderScenList: วาดหน้า Scenario ตามสถานะ SV: หน้ารายละเอียด (SV.open) หรือรายการ (ตัวกรอง กลุ่ม ความครอบคลุม)
+// (ชื่อเดิมคงไว้ให้โค้ดเดิมเรียกได้ เช่นหลังนำเข้า / AI / ค้นหาและแทนที่); อัปเดตจำนวนบนเมนูซ้ายเสมอ
 function renderScenList(){
-  scEnsure(); scChkReset(); const L=state.scenarios, FL=flowList(); $("#cntScen").textContent=L.length;
-  const C=new Map(L.map(sc=>[sc, scChk(sc)])), mains=[...new Set(L.map(sc=>sc.type==="E2E" ? C.get(sc).flows.map(f=>FL.find(x=>x.id===f)?.main).filter(Boolean) : [scMain(sc)]).flat().filter(Boolean))].sort();
+  scEnsure(); scChkReset(); $("#cntScen").textContent=state.scenarios.length;
+  if (SV.open && !scById(SV.open)) SV.open=null;
+  const det=!!SV.open; $("#scListBar").hidden=det; $("#scListBox").hidden=det; $("#scenDetail").hidden=!det;
+  if (det) renderScenDetail(); else renderScenOverview(); }
+// renderScenOverview: วาดตัวกรอง ขนาดข้อมูล รายการ Scenario จัดกลุ่ม E2E / System (ยุบ/ขยายได้ พร้อมจำนวน) และความครอบคลุม
+// แถวละ 1 Scenario: เลือก (ลบหลายรายการ) · รหัส · ชื่อ (บรรทัดสอง = ฟังก์ชันหลัก / Flow เป็นลิงก์) · จำนวนขั้น · ผลตรวจ · ผลทดสอบ · สถานะ · ›
+function renderScenOverview(){
+  const L=state.scenarios, FL=flowList(), FM=new Map(FL.map(f=>[f.id,f]));
+  const C=new Map(L.map(sc=>[sc, scChk(sc)])), mains=[...new Set(L.map(sc=>sc.type==="E2E" ? C.get(sc).flows.map(f=>FM.get(f)?.main).filter(Boolean) : [scMain(sc)]).flat().filter(Boolean))].sort();
   // sel: drop-down ตัวกรองหนึ่งอัน
   const sel=(id, label, opts)=>`<select class="field" id="${id}" aria-label="${label}"><option value="">${label}: ทั้งหมด</option>${opts.map(([v,t])=>`<option value="${esc(v)}"${SCF[id.slice(3).toLowerCase()]===v?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
   $("#scFilters").innerHTML = sel("scfType","ประเภท",[["E2E","E2E UAT"],["SYS","System Test Case"]]) + sel("scfMain","ฟังก์ชันหลัก",mains.map(m=>[m,m])) + sel("scfFlow","Flow",FL.map(f=>[f.id,`${f.id} ${f.name||""}`]))
     + sel("scfStatus","สถานะ",SC_L.ScenarioStatus.map(s=>[s,s])) + sel("scfChk","ผลตรวจ",[["E","✕ มี Error"],["W","⚠ มีคำเตือน"],["OK","✓ ผ่าน"]]);
   const kb=scProfileKB(); $("#scSize").innerHTML = `ขนาดข้อมูลโปรไฟล์ ~${kb} KB / 240 KB${kb>200?` <b class="dirty">ใกล้เต็ม</b>`:""}`;
-  const shown=L.filter(sc=>{ const c=C.get(sc); if (SCF.type && sc.type!==SCF.type) return false; if (SCF.flow && !c.flows.includes(SCF.flow)) return false;
-    if (SCF.main && !(sc.type==="E2E" ? c.flows.some(f=>FL.find(x=>x.id===f)?.main===SCF.main) : scMain(sc)===SCF.main)) return false;
-    if (SCF.status && (sc.status||"Draft")!==SCF.status) return false; if (SCF.chk && c.sev!==SCF.chk) return false; return true; });
-  // res: สรุปจำนวนผลทดสอบของ Scenario (Pass / Fail / Blocked / Not Run)
-  const res = sc => { const t={}; (sc.rows||[]).forEach(r=>{ const k=r.result||"Not Run"; t[k]=(t[k]||0)+1; }); return ["Pass","Fail","Blocked","Not Run"].filter(k=>t[k]).map(k=>`<span class="res ${k.replace(/\s/g,"").toLowerCase()}">${k} ${t[k]}</span>`).join(" "); };
+  const ids=new Set(L.map(s=>s.id)); [...SV.sel].forEach(k=>{ if (!ids.has(k)) SV.sel.delete(k); });
+  const shown=scShown(C, FL), nE=L.filter(sc=>sc.type==="E2E").length;
+  $("#scStat").textContent = L.length ? `ทั้งหมด ${L.length} Scenario · E2E ${nE} · System ${L.length-nE}` : "";
   const src = {manual:"สร้างเอง", ai:"AI", import:"นำเข้า"};
-  $("#scenList").innerHTML = !L.length ? `<p class="help" style="margin:0">ยังไม่มี Scenario · กด <b>＋ เพิ่ม Scenario</b> เพื่อเขียนเอง, <b>🤖 AI / ตัวช่วย</b> ให้ AI สร้างจาก Flow / กฎ, หรือ <b>⤒ นำเข้า Scenario</b> จากไฟล์แม่แบบ (ดาวน์โหลดที่ ⤓ แม่แบบ Scenario)</p>`
-    : !shown.length ? `<p class="help" style="margin:0">ไม่มี Scenario ตามตัวกรอง</p>`
-    : `<table class="tm sctab"><thead><tr><th>ตรวจ</th><th>รหัส</th><th>Scenario</th><th>ประเภท</th><th>ฟังก์ชันหลัก / Flow</th><th>ขั้น</th><th>ผลทดสอบ</th><th>สถานะ</th><th>ที่มา</th><th></th></tr></thead><tbody>${shown.map(sc=>{ const c=C.get(sc), i=L.indexOf(sc), nE=c.issues.filter(x=>x.sev==="E").length, nW=c.issues.filter(x=>x.sev==="W").length;
-      return `<tr><td title="${nE} Error · ${nW} Warning">${SC_BADGE[c.sev]}${nE||nW?`<span class="help"> ${nE?nE+" E":""}${nE&&nW?" · ":""}${nW?nW+" W":""}</span>`:""}</td><td class="mono">${esc(sc.id)}</td><td><a href="#" data-scopen="${i}">${esc(sc.name)}</a></td><td>${sc.type==="E2E"?"E2E UAT":"System"}${sc.caseType&&sc.type==="SYS"?`<div class="help">${esc(sc.caseType)}</div>`:""}</td><td>${sc.type==="SYS"?esc(scMain(sc)||"-")+`<div class="help mono">${scFlowLink(sc.flow)}</div>`:`<span class="mono">${c.flows.length?c.flows.map(scFlowLink).join(" → "):"-"}</span>`}</td><td>${(sc.rows||[]).length}</td><td>${res(sc)}</td><td>${esc(sc.status||"Draft")}</td><td class="help">${esc(src[sc.source]||sc.source||"")}</td><td style="white-space:nowrap"><button data-scopen="${i}">เปิด</button> <button class="ghost danger" data-ro data-scdel="${i}" aria-label="ลบ ${esc(sc.id)}">✕</button></td></tr>`; }).join("")}</tbody></table>`;
-  renderScenCov();
-}
+  // row: HTML ของแถว Scenario หนึ่งแถว
+  const row = sc => { const c=C.get(sc), fl=sc.type==="SYS" ? [sc.flow].filter(Boolean) : c.flows;
+    const mn = sc.type==="SYS" ? (scMain(sc)||"(ไม่ระบุฟังก์ชันหลัก)") : [...new Set(c.flows.map(f=>FM.get(f)?.main).filter(Boolean))].join(", ");
+    const line2 = [mn ? esc(mn) : "", fl.length ? "Flow "+fl.map(scFlowLink).join(" → ") : "", sc.type==="SYS"&&sc.caseType ? esc(sc.caseType) : "", src[sc.source] ? esc(src[sc.source]) : ""].filter(Boolean).join(" · ");
+    return `<div class="srow" data-sid="${esc(sc.id)}"><label data-ro title="เลือกเพื่อลบหลายรายการ"><input type="checkbox" data-ssel="${esc(sc.id)}" aria-label="เลือก ${esc(sc.id)}"${SV.sel.has(sc.id)?" checked":""}></label>`
+      + `<div class="sgo" data-scopen="${esc(sc.id)}" role="button" tabindex="0" title="เปิดรายละเอียด Scenario ${esc(sc.id)}"><span class="rid">${esc(sc.id)}</span><span class="rnm"><b>${esc(String(sc.name||"").trim()||"(ยังไม่มีชื่อ Scenario)")}</b>${line2?`<span>${line2}</span>`:""}</span>`
+      + `<span class="rmeta" title="จำนวนขั้นตอนทดสอบ">${(sc.rows||[]).length} ขั้น</span><span class="schk">${scChkHTML(c)}</span><span class="sres">${scResHTML(sc)}</span><span class="rmeta st">${esc(sc.status||"Draft")}</span><span class="rarr" aria-hidden="true">›</span></div></div>`; };
+  // body: แถวของกลุ่ม (System แทรกหัวข้อย่อยตามฟังก์ชันหลัก)
+  const body = g => { if (g.type==="E2E") return g.list.map(row).join(""); let last=null;
+    return g.list.map(sc=>{ const m=scMain(sc); const h = m!==last ? `<div class="scsub">${esc(m||"(ไม่ระบุฟังก์ชันหลัก)")} <span class="help">${g.list.filter(x=>scMain(x)===m).length}</span></div>` : ""; last=m; return h+row(sc); }).join(""); };
+  $("#scenList").innerHTML = !L.length ? `<div class="panel rlempty help">ยังไม่มี Scenario<span data-ro> · กด <b>＋ เพิ่ม Scenario</b> เพื่อเขียนเอง, <b>🤖 AI / ตัวช่วย</b> ให้ AI สร้างจาก Flow / กฎ, หรือ <b>⤒ นำเข้า / ⤓ แม่แบบ…</b> เพื่อนำเข้าจากไฟล์แม่แบบ</span></div>`
+    : !shown.length ? `<div class="panel rlempty help">ไม่มี Scenario ตามตัวกรอง</div>`
+    : `<div class="rlhead"><label class="ck" data-ro><input type="checkbox" id="slAll" aria-label="เลือกทั้งหมดที่แสดง"> เลือกทั้งหมด</label><span>คลิก Scenario เพื่อดูและแก้ไขขั้นตอนทดสอบ ผลตรวจ และผลทดสอบ</span></div>`
+      + scGroups(shown).map(g=>`<details class="rgrp" data-sgrp="${g.type}"${SV.closed.has(g.type)?"":" open"}><summary><b>${g.title}</b><span class="help">${g.list.length} รายการ</span></summary>${body(g)}</details>`).join("");
+  updScSel(); renderScenCov(); }
+// updScSel: ทำให้ checkbox แถว / "เลือกทั้งหมด" ตรงกับ SV.sel และแสดงปุ่ม 🗑 ลบที่เลือก (n)
+function updScSel(){ let n=0, on=0; $("#scenList").querySelectorAll("[data-ssel]").forEach(c=>{ const s=SV.sel.has(c.dataset.ssel); c.checked=s; c.closest(".srow")?.classList.toggle("sel",s); n++; if (s) on++; });
+  const a=$("#slAll"); if (a){ a.checked=n>0 && on===n; a.indeterminate=on>0 && on<n; }
+  const b=$("#scBulkDel"); b.hidden=!SV.sel.size; b.textContent=`🗑 ลบที่เลือก (${SV.sel.size})`; }
+// scBulkDelete: ลบ Scenario ทุกรายการใน SV.sel หลังยืนยัน (Undo 1 ขั้น)
+function scBulkDelete(){ if (isRO()) return roToast(); const L=state.scenarios.filter(s=>SV.sel.has(s.id)); if (!L.length) return;
+  modal({title:`ลบ Scenario ${L.length} รายการ?`, body:`<div class="mdwarn">${L.map(s=>`<b>${esc(s.id)}</b> ${esc(s.name||"")} · ${(s.rows||[]).length} ขั้นตอน`).join("<br>")}</div><p class="help">ย้อนกลับได้ด้วย Ctrl+Z</p>`,
+    actions:[{label:"ยกเลิก", cls:"ghost", onClick:closeModal},{label:`ลบ ${L.length} Scenario`, cls:"warn", onClick:()=>{ closeModal(); pushUndo(); const del=new Set(L); state.scenarios=state.scenarios.filter(s=>!del.has(s)); SV.sel.clear(); save(); renderScenList(); toast(`ลบ ${L.length} Scenario แล้ว · กด Ctrl+Z เพื่อย้อนกลับ`); }}]}); }
+// openScen: เปิดหน้ารายละเอียดของ Scenario id (ใช้ได้จากทุกหน้า เช่นแผง Scenario ของหน้ารายละเอียดกฎ) แล้วเลื่อนขึ้นบนสุด
+// focusName = โฟกัสช่องชื่อ (Scenario ที่เพิ่งเพิ่ม); Scenario ที่เปิดค้างอยู่จะถูกจัดรูป (scFinish) ก่อนเปลี่ยน
+function openScen(id, focusName){ if (!scById(id)) return toast(`ไม่พบ Scenario ${id}`);
+  if (SV.open && SV.open!==id) scFinish(SV.open);
+  SV.open=id; if ($("#pane-scen").hidden) showTab("scen"); else renderScenList();
+  const c=$("#content"); if (c && c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"});
+  if (focusName && !isRO()) $("#sd-name")?.focus(); }
+// closeScen: กลับจากหน้ารายละเอียดไปรายการ Scenario แล้วเลื่อนไปและกระพริบแถวของ Scenario ที่เพิ่งดู
+function closeScen(){ const id=SV.open; if (id) scFinish(id); SV.open=null; renderScenList();
+  const row = id && document.querySelector(`#scenList .srow[data-sid="${CSS.escape(id)}"]`);
+  if (row){ row.closest("details").open=true; row.scrollIntoView({block:"center"}); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); } }
+// scFinish: เมื่อออกจากหน้ารายละเอียด: แปลงขั้นตอน / กฎ / Flow เป็นรหัสจริง (scNormalize) และตัดแถวว่างออก (เหมือนกด 💾 บันทึก ในตัวแก้ไขเดิม)
+// บันทึกเฉพาะเมื่อมีการเปลี่ยนแปลง (ผู้ดูอย่างเดียวไม่เปลี่ยน)
+function scFinish(id){ const sc=scById(id); if (!sc || isRO()) return; const before=JSON.stringify(sc);
+  scNormalize(sc); sc.rows=(sc.rows||[]).filter(r=>!scRowEmpty(r)); if (JSON.stringify(sc)!==before) save(); }
+// scAdd: ＋ เพิ่ม Scenario ชนิด type (E2E / SYS): สร้างรายการใหม่พร้อมรหัสทันที (SYS ใช้ Flow ที่เปิดอยู่) แล้วเปิดหน้ารายละเอียด (Undo 1 ขั้น)
+function scAdd(type){ if (isRO()) return roToast(); scEnsure(); pushUndo();
+  const w={id:"", type, name:"", main:"", flow:type==="SYS"?(curFlow||flowList()[0]?.id||""):"", caseType:type==="SYS"?"Positive":"", priority:"", ruleTarget:[], precondition:"", status:"Draft", source:"manual", rows:[{...scBlankRow(), flow:type==="E2E"?(curFlow||""):""}]};
+  w.id=scNextId(type, scMain(w), new Set(state.scenarios.map(s=>s.id))); w.at=scToday(); state.scenarios.push(w); SV.fresh.add(w.id); SCF.type=""; save(); openScen(w.id, true); }
+// scHeadHTML: ช่องข้อมูลระดับหัวของ Scenario w (ชุดเดียวกับตัวแก้ไขเดิม แยก E2E / System) · ro = ดูอย่างเดียว
+function scHeadHTML(w, ro){ const FL=flowList(), dis=ro?" disabled":"";
+  // fld: ช่องกรอกหนึ่งช่อง (ข้อความ / ข้อความหลายบรรทัด / select ที่เก็บค่าเต็มของรายการ)
+  const fld=(k,label,kind="text",opts)=>`<label class="mlabel${kind==="area"?" wide":""}">${label}${kind==="select" ? `<select class="field" id="sd-${k}" data-f="${k}"${dis}><option value=""></option>${[...opts.map(o=>Array.isArray(o)?o:[o,o]), ...(w[k] && !opts.some(o=>(Array.isArray(o)?o[0]:o)===w[k]) ? [[w[k],w[k]]] : [])].map(([v,t])=>`<option value="${esc(v)}"${String(w[k]??"")===String(v)?" selected":""}>${esc(t)}</option>`).join("")}</select>` : kind==="area" ? `<textarea class="field" rows="2" id="sd-${k}" data-f="${k}"${ro?" readonly":""}>${esc(Array.isArray(w[k])?scTxt(w[k]):w[k]||"")}</textarea>` : `<input class="field" id="sd-${k}" data-f="${k}" value="${esc(Array.isArray(w[k])?scTxt(w[k]):w[k]||"")}"${k==="main"?' list="scMains"':""}${ro?" readonly":""}>`}</label>`;
+  return w.type==="E2E" ? fld("name","ชื่อ Scenario")+fld("objective","วัตถุประสงค์")+fld("mains","ฟังก์ชันหลักที่ครอบคลุม")+fld("env","สภาพแวดล้อม","select",SC_L.Environment)+fld("round","รอบทดสอบ")+fld("priority","ความสำคัญ","select",SC_L.Priority)+fld("site","Site")+fld("status","สถานะ","select",SC_L.ScenarioStatus)+fld("plannedDate","วันที่วางแผน")+fld("owner","ผู้รับผิดชอบ")+fld("precondition","เงื่อนไขก่อนเริ่ม","area")+fld("initialDocs","เอกสารตั้งต้น (ประเภท:เลขที่)","area")+fld("remark","หมายเหตุ","area")
+    : fld("name","ชื่อ Test Case")+fld("flow","Flow","select",FL.map(f=>[f.id,`${f.id} ${f.name||""}`]))+fld("main","ฟังก์ชันหลัก (ว่าง = ตาม Flow)")+fld("caseType","ประเภทกรณี","select",SC_L.CaseType)+fld("priority","ความสำคัญ","select",SC_L.Priority)+fld("status","สถานะ","select",SC_L.ScenarioStatus)+fld("ruleTarget","กฎที่ทดสอบ (คั่นด้วย ;)")+fld("precondition","เงื่อนไขก่อนทดสอบ","area")+fld("remark","หมายเหตุ","area"); }
+// scRowsHTML: ตารางขั้นตอนทดสอบของ Scenario w (คอลัมน์ตาม SC_EDCOLS) แก้ไขได้ทุกช่อง + ปุ่ม ↑ ↓ ✕ ต่อแถว · ro = ดูอย่างเดียว
+function scRowsHTML(w, ro){ const cols=SC_EDCOLS[w.type==="E2E"?"E2E":"SYS"], dis=ro?" disabled":"";
+  if (!(w.rows||[]).length) return `<p class="help" style="margin:8px">ยังไม่มีขั้นตอนทดสอบ<span data-ro> · กด ＋ เพิ่มแถว</span></p>`;
+  const tw=44+cols.reduce((a,c)=>a+c[2],0)+(ro?0:84);
+  return `<table class="grid sced" style="width:${tw}px;min-width:${tw}px"><colgroup><col style="width:44px">${cols.map(c=>`<col style="width:${c[2]}px">`).join("")}${ro?"":`<col style="width:84px">`}</colgroup><thead><tr><th>#</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}${ro?"":"<th></th>"}</tr></thead><tbody>${w.rows.map((r,i)=>`<tr data-sr="${i}"><td class="mono">${String(i+1).padStart(2,"0")}</td>${cols.map(([k,h])=>`<td>${k==="result" ? `<select class="cell" data-r="${i}" data-k="${k}" aria-label="${h} ลำดับ ${i+1}"${dis}>${["",...SC_L.Result, ...(r.result && !SC_L.Result.includes(r.result) ? [r.result] : [])].map(v=>`<option${(r.result||"")===v?" selected":""}>${esc(v)}</option>`).join("")}</select>` : `<textarea class="cell" rows="1" data-r="${i}" data-k="${k}" aria-label="${h} ลำดับ ${i+1}"${ro?" readonly":""}>${esc(Array.isArray(r[k])?scTxt(r[k]):r[k]||"")}</textarea>`}${k==="steps"?`<div class="help scnm" data-nm="${i}">${esc(scStepNames(r))}</div>`:""}</td>`).join("")}${ro?"":`<td class="scact"><button class="ghost" data-up="${i}" aria-label="เลื่อนแถว ${i+1} ขึ้น"${i?"":" disabled"}>↑</button><button class="ghost" data-dn="${i}" aria-label="เลื่อนแถว ${i+1} ลง"${i<w.rows.length-1?"":" disabled"}>↓</button><button class="ghost danger" data-rm="${i}" aria-label="ลบแถว ${i+1}">✕</button></td>`}</tr>`).join("")}</tbody></table>`; }
+// sdTopHTML: แถบบนของหน้ารายละเอียด: ← กลับ, เส้นทาง Scenario › E2E / System › รหัส, ↶, ‹ ก่อนหน้า n / N ถัดไป ›
+function sdTopHTML(sc){ const ord=scenOrder(), k=ord.indexOf(sc.id);
+  return `<button type="button" id="sdBack" title="กลับไปรายการ Scenario (Esc)">← กลับไปรายการ Scenario</button><span class="crumb">Scenario › ${sc.type==="E2E"?"E2E":"System"} › <b>${esc(sc.id)}</b></span><span class="sp"></span><button data-undo data-ro title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)"${DG.undo.length?"":" disabled"}>↶ ย้อนกลับ</button><button type="button" id="sdPrev"${k<=0?" disabled":""} title="Scenario ก่อนหน้า">‹ ก่อนหน้า</button><span class="help">${k+1} / ${ord.length}</span><button type="button" id="sdNext"${k<0||k>=ord.length-1?" disabled":""} title="Scenario ถัดไป">ถัดไป ›</button>`; }
+// sdTitleHTML: หัวการ์ด: รหัส · ชื่อ · ประเภท · ป้ายผลตรวจ (c = ผลตรวจล่าสุด) · ผลทดสอบ · สถานะ · ปุ่มลบ Scenario
+const sdTitleHTML = (sc, c) => `<span class="rid">${esc(sc.id)}</span><h2>${esc(String(sc.name||"").trim()||"(ยังไม่มีชื่อ Scenario)")}</h2><span class="pill">${sc.type==="E2E"?"E2E UAT":"System Test Case"}</span><span class="schk">${scChkHTML(c)}</span><span class="sres">${scResHTML(sc)}</span><span class="${stCls(sc.status)}">${esc(sc.status||"Draft")}</span><button type="button" class="danger" id="sdDel" data-ro title="ลบ Scenario นี้ (ยืนยันก่อน · ย้อนกลับได้ด้วย Ctrl+Z)">🗑 ลบ Scenario</button>`;
+// sdCheck: ตรวจสำเนาที่ normalize แล้วของ sc (ไม่แก้ข้อมูลจริง) คืนค่าผล scCheck
+function sdCheck(sc){ const c=JSON.parse(JSON.stringify(sc)); const pre=scNormalize(c); return scCheck(c, pre); }
+// sdIssuesHTML: รายการผลตรวจในหน้ารายละเอียด เรียง Error → Warning → Info; รายการที่มีลำดับแถวคลิกเพื่อไปที่แถวนั้น
+function sdIssuesHTML(L){ if (!L.length) return `<div class="okmsg" style="margin:0">✓ ไม่พบปัญหา (ตรวจขั้นตอน ทางแยก กฎ Lane เอกสาร และผลทดสอบกับ Flow ปัจจุบันแล้ว)</div>`;
+  const ord={E:0,W:1,I:2};
+  return `<ul class="scis sdis">${[...L].sort((a,b)=>ord[a.sev]-ord[b.sev]).map(x=>`<li class="${x.sev.toLowerCase()}"${x.row!=null?` data-isrow="${x.row}" role="button" tabindex="0" title="ไปที่ลำดับ ${x.row+1} ในตารางขั้นตอนทดสอบ"`:""}><b>${SC_SEVTXT[x.sev]}</b> <span class="mono">${x.code}</span> ${x.row!=null?`ลำดับ ${String(x.row+1).padStart(2,"0")}: `:""}${esc(x.msg)}</li>`).join("")}</ul>`; }
+// sdSideHTML: แผงข้าง "Flow ที่เกี่ยวข้อง" (Flow และขั้นตอนที่ Scenario ผ่าน: คลิก = เปิด Flow ที่ขั้นนั้น) และ "กฎที่ทดสอบ" (คลิก = เปิดหน้ารายละเอียดกฎ)
+function sdSideHTML(sc, c){ const FM=new Map(flowList().map(f=>[f.id,f])), byF=new Map();
+  const flows=[...new Set([...(sc.type==="SYS"&&sc.flow?[sc.flow]:[]), ...c.flows])];
+  flows.forEach(f=>byF.set(f,[])); (sc.rows||[]).forEach(r=>scArr(r.steps).forEach(t=>{ const s=stepById(t); if (!s) return; const f=flowOf(s); if (!byF.has(f)) byF.set(f,[]); if (!byF.get(f).some(x=>x.id===s.id)) byF.get(f).push(s); }));
+  const fh = byF.size ? [...byF].map(([f,ss])=>`<div>${FM.has(f)?`<button type="button" class="rdlink" data-goflow="${esc(f)}" data-gostep="" title="เปิด Flow ${esc(f)}"><span class="mono">${esc(f)}</span> ${esc(FM.get(f).name||"")}<span class="sub">${esc(FM.get(f).main||"")}${ss.length?` · ผ่าน ${ss.length} ขั้นตอน`:""}</span></button>`:`<span class="help mono">${esc(f)} (ไม่พบ Flow)</span>`}${ss.map(s=>`<button type="button" class="rdlink sdstep" data-goflow="${esc(f)}" data-gostep="${esc(s.id)}" title="เปิด Flow ${esc(f)} ที่ขั้นตอนนี้"><span class="mono">${esc(s.id)}</span> ${esc(s.name||"")}</button>`).join("")}</div>`).join("") : `<span class="help">ยังไม่ได้อ้าง Flow หรือขั้นตอนใด</span>`;
+  const RT=scArr(sc.ruleTarget), rr=[...new Set([...RT, ...(sc.rows||[]).flatMap(r=>scArr(r.rules))].map(scRuleId))];
+  const rh = rr.length ? rr.map(id=>{ const r=state.rules.find(x=>x.id===id); return r ? `<button type="button" class="rdlink" data-gorule="${esc(id)}" title="เปิดรายละเอียดกฎ ${esc(id)}"><span class="mono">${esc(id)}</span> ${esc(r.name||r.sub||"")}<span class="sub">${esc(mainKey(r.main)||"")}${RT.map(scRuleId).includes(id)?" · กฎที่ทดสอบ":" · ตรวจในขั้นตอนทดสอบ"}</span></button>` : `<span class="help"><span class="mono">${esc(id)}</span> (ไม่พบกฎ)</span>`; }).join("") : `<span class="help">ยังไม่ได้ระบุกฎ</span>`;
+  return {fh, rh, nf:byF.size, nr:rr.length}; }
+// renderScenDetail: วาดหน้ารายละเอียด Scenario SV.open: แถบบน, หัวการ์ด, ข้อความจาก AI (ถ้ามี), ช่องข้อมูล, ตารางขั้นตอนทดสอบ
+// และแผงข้าง ผลตรวจกับ Flow / Flow ที่เกี่ยวข้อง / กฎที่ทดสอบ; ผู้ดูอย่างเดียว = อ่านอย่างเดียว
+function renderScenDetail(){ const sc=scById(SV.open), box=$("#scenDetail"); if (!sc) return; const ro=isRO(), c=sdCheck(sc), S=sdSideHTML(sc, c);
+  const ai = sc.source==="ai" ? `<div class="mdinfo">สร้างโดย AI${sc.aiTopic?` จากหัวข้อ ${esc(sc.aiTopic)}`:""}${sc.expected?` · ผลลัพธ์สุดท้าย: ${esc(sc.expected)}`:""}${(sc.checks||[]).length?`<br>${sc.checks.map(x=>"☐ "+esc(x)).join("<br>")}`:""}${(sc.questions||[]).length?`<br><b>คำถามที่ควรยืนยัน:</b> ${sc.questions.map(esc).join(" · ")}`:""}</div>` : "";
+  box.innerHTML = `<div class="rdtop" id="sdTop">${sdTopHTML(sc)}</div><section class="rdcard"><div class="rdtitle" id="sdTitle">${sdTitleHTML(sc, c)}</div>${ai}</section>`
+    + `<datalist id="scMains">${mainNames().map(m=>`<option value="${esc(m)}">`).join("")}</datalist>`
+    + `<div class="rdwrap sdwrap"><div class="rdmain"><section class="rdcard"><h3 class="rdsec">ข้อมูล ${sc.type==="E2E"?"E2E UAT Scenario":"System Test Case"}</h3><div class="schead sdhead">${scHeadHTML(sc, ro)}</div></section>`
+    + `<section class="rdcard"><div class="bar"><div class="left"><h3 class="rdsec" id="sdRowsH">ขั้นตอนทดสอบ (${(sc.rows||[]).length})</h3><span class="help">ขั้นตอนใน Flow: Step ID หรือเลขลำดับ คั่นด้วย ; · เอกสาร: ประเภท:เลขที่ · เลขชั่วคราว #GR1 และเลขจริง #GR1=GR-0001</span></div><div class="right"><button id="sdRowAdd" class="primary" data-ro>＋ เพิ่มแถว</button></div></div><div class="tablebox scbox" id="sdRows">${scRowsHTML(sc, ro)}</div></section></div>`
+    + `<aside class="rdside"><section class="rdcard"><h3 class="rdsec">ผลตรวจกับ Flow</h3><div id="sdChk">${sdIssuesHTML(c.issues)}</div></section>`
+    + `<section class="rdcard"><h3 class="rdsec" id="sdFlowsH">Flow ที่เกี่ยวข้อง (${S.nf})</h3><div class="rduse" id="sdFlows">${S.fh}</div></section><section class="rdcard"><h3 class="rdsec" id="sdRulesH">กฎที่ทดสอบ (${S.nr})</h3><div class="rduse" id="sdRules">${S.rh}</div></section></aside></div>`;
+  box.querySelectorAll("[data-undo]").forEach(b=>b.addEventListener("click", undoLink));
+  if (ro) roLock(); }
+// sdRecheck: หลังแก้ไข ตรวจ Scenario ที่เปิดอยู่ใหม่ แล้วอัปเดตเฉพาะหัวการ์ด ผลตรวจ และแผงข้าง (ไม่วาดช่องกรอกใหม่ โฟกัสจึงไม่หลุด)
+function sdRecheck(){ const sc=scById(SV.open); if (!sc || $("#scenDetail").hidden) return; const c=sdCheck(sc), S=sdSideHTML(sc, c);
+  $("#sdTitle").innerHTML=sdTitleHTML(sc, c); $("#sdChk").innerHTML=sdIssuesHTML(c.issues); $("#sdFlows").innerHTML=S.fh; $("#sdRules").innerHTML=S.rh;
+  $("#sdFlowsH").textContent=`Flow ที่เกี่ยวข้อง (${S.nf})`; $("#sdRulesH").textContent=`กฎที่ทดสอบ (${S.nr})`; $("#sdRowsH").textContent=`ขั้นตอนทดสอบ (${(sc.rows||[]).length})`;}
+// sdLater: ตรวจใหม่หลังหยุดพิมพ์ 300 ms
+let SD_T; const sdLater = () => { clearTimeout(SD_T); SD_T=setTimeout(sdRecheck, 300); };
+// sdRedrawRows: วาดตารางขั้นตอนทดสอบใหม่ (หลังเพิ่ม / ย้าย / ลบแถว) แล้วตรวจใหม่
+function sdRedrawRows(){ const sc=scById(SV.open); if (!sc) return; $("#sdRows").innerHTML=scRowsHTML(sc, isRO()); sdRecheck(); }
+// sdRePrefix: Scenario System ที่เพิ่งเพิ่มในหน้านี้ (SV.fresh) เมื่อเปลี่ยน Flow / ฟังก์ชันหลัก → ออกรหัสใหม่ตาม prefix ของฟังก์ชันหลัก (SYS-<prefix>-NNN)
+function sdRePrefix(sc){ if (sc.type!=="SYS" || !SV.fresh.has(sc.id)) return; const p="SYS-"+rulePrefix(scMain(sc))+"-"; if (sc.id.startsWith(p)) return;
+  const old=sc.id; sc.id=scNextId("SYS", scMain(sc), new Set(state.scenarios.filter(s=>s!==sc).map(s=>s.id))); SV.fresh.delete(old); SV.fresh.add(sc.id); SV.sel.delete(old); SV.open=sc.id;
+  $("#sdTop").innerHTML=sdTopHTML(sc); $("#sdTop").querySelectorAll("[data-undo]").forEach(b=>b.addEventListener("click", undoLink)); toast(`เปลี่ยนรหัสเป็น ${sc.id} ตามฟังก์ชันหลัก`); }
+// พิมพ์ในหน้ารายละเอียด → แก้ state.scenarios ทันทีแล้วบันทึก (ช่องหัว data-f / ช่องในตาราง data-r + data-k); Undo 1 ขั้นต่อช่อง (UNDO_BOX)
+$("#scenDetail").addEventListener("input", e=>{ const t=e.target, sc=scById(SV.open); if (!sc || isRO()) return;
+  if (t.dataset.f){ sc[t.dataset.f] = t.dataset.f==="ruleTarget" ? tokSplit(t.value) : t.value; }
+  else if (t.dataset.k && t.dataset.r!=null){ const r=sc.rows[+t.dataset.r]; if (!r) return; r[t.dataset.k] = (t.dataset.k==="steps"||t.dataset.k==="rules") ? tokSplit(t.value) : t.value; }
+  else return;
+  sc.upd=scToday(); save(); if (["name","status"].includes(t.dataset.f) || t.dataset.k==="result") sdRecheck(); else sdLater(); });
+// ออกจากช่อง Flow Step / Rule / Flow (ตาราง) หรือ Flow / ฟังก์ชันหลัก / กฎที่ทดสอบ (หัว) → แปลงเป็นรหัสจริงทันที (เหมือนช่อง Next Step)
+/* on leaving a Flow Step / Rule / Flow cell the tokens become Step IDs / Rule IDs; header Flow / Main may re-prefix a new SYS ID */
+$("#scenDetail").addEventListener("focusout", e=>{ const t=e.target, sc=scById(SV.open); if (!sc || isRO()) return;
+  if (t.dataset?.k && ["steps","rules","flow"].includes(t.dataset.k) && t.dataset.r!=null){ const i=+t.dataset.r, r=sc.rows[i]; if (!r) return;
+    const c=JSON.parse(JSON.stringify(sc)); scNormalize(c); const before=JSON.stringify(r);
+    r.steps=c.rows[i].steps; r.rules=c.rows[i].rules; if (sc.type==="E2E" && t.dataset.k==="flow" && c.rows[i].flow) r.flow=c.rows[i].flow;
+    t.value = t.dataset.k==="flow" ? (r.flow||"") : scTxt(r[t.dataset.k]); const nm=$("#scenDetail").querySelector(`[data-nm="${i}"]`); if (nm) nm.textContent=scStepNames(r);
+    if (JSON.stringify(r)!==before) save(); sdRecheck(); return; }
+  if (["flow","main","ruleTarget"].includes(t.dataset?.f)){ if (t.dataset.f==="ruleTarget"){ sc.ruleTarget=scArr(sc.ruleTarget).map(scRuleId); t.value=scTxt(sc.ruleTarget); }
+    sdRePrefix(sc); save(); sdRecheck(); } });
+// คลิกในหน้ารายละเอียด: กลับ / ก่อนหน้า / ถัดไป / ลบ, เพิ่ม / ย้าย / ลบแถว, ผลตรวจ (ไปที่แถว), ลิงก์ Flow และกฎ
+$("#scenDetail").addEventListener("click", e=>{ const t=e.target, sc=scById(SV.open); if (!sc) return;
+  if (t.closest("#sdBack")) return closeScen();
+  const pn=t.closest("#sdPrev,#sdNext"); if (pn){ const o=scenOrder(), k=o.indexOf(SV.open)+(pn.id==="sdNext"?1:-1); if (o[k]) openScen(o[k]); return; }
+  if (t.closest("#sdDel")) return scDelete(state.scenarios.indexOf(sc));
+  const ir=t.closest("[data-isrow]"); if (ir){ const tr=$("#sdRows").querySelector(`tr[data-sr="${ir.dataset.isrow}"]`); if (tr){ tr.scrollIntoView({block:"nearest", inline:"start"}); tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash"); tr.querySelector("textarea,select")?.focus({preventScroll:true}); } return; }
+  const gf=t.closest("[data-goflow]"); if (gf) return gotoStep(gf.dataset.goflow, gf.dataset.gostep);
+  const gr=t.closest("[data-gorule]"); if (gr) return openRule(gr.dataset.gorule);
+  const b=t.closest("button"); if (!b || isRO()) return;
+  if (b.id==="sdRowAdd"){ pushUndo(); sc.rows=sc.rows||[]; sc.rows.push(scBlankRow()); sc.upd=scToday(); save(); sdRedrawRows(); setTimeout(()=>$("#sdRows").querySelector(`[data-r="${sc.rows.length-1}"][data-k="${sc.type==="E2E"?"flow":"steps"}"]`)?.focus(),0); return; }
+  const up=b.dataset.up, dn=b.dataset.dn, rm=b.dataset.rm, R=sc.rows;
+  if (up!=null && +up>0){ pushUndo(); const i=+up; [R[i-1],R[i]]=[R[i],R[i-1]]; }
+  else if (dn!=null && +dn<R.length-1){ pushUndo(); const i=+dn; [R[i+1],R[i]]=[R[i],R[i+1]]; }
+  else if (rm!=null){ pushUndo(); R.splice(+rm,1); }
+  else return;
+  sc.upd=scToday(); save(); sdRedrawRows(); });
+// Enter / Space บนรายการผลตรวจ = ไปที่แถวนั้น (เหมือนคลิก)
+$("#scenDetail").addEventListener("keydown", e=>{ if ((e.key==="Enter"||e.key===" ") && e.target.matches?.("li[data-isrow]")){ e.preventDefault(); e.target.click(); } });
+// Esc (ไม่ได้อยู่ในช่องกรอก ไม่มีหน้าต่าง/เมนูเปิด) ขณะดูหน้ารายละเอียด Scenario = กลับไปรายการ
+document.addEventListener("keydown", e=>{ if (e.key!=="Escape" || !SV.open || $("#pane-scen").hidden || $("#mdBack") || $("#fmBack") || document.querySelector("details.menu[open]")) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")) return; closeScen(); });
 // renderScenCov: วาดความครอบคลุมของ Flow ที่เลือก (G01 ทางของ Decision, G02 กฎ, G03 ขั้นตอน ที่ยังไม่มี Scenario)
 function renderScenCov(){
   const box=$("#scCovOut"), fs=$("#scCovFlow"); if (!box || !fs) return; const FL=flowList(); const cur=fs.value || SCF.flow || curFlow || FL[0]?.id || "";
@@ -3996,62 +4195,14 @@ function renderScenCov(){
     <div><b class="help">กฎที่ยังไม่มี Scenario ตรวจ (G02)</b><ul>${miss(V.rules).map(r=>`<li><span class="mono">${esc(r.id)}</span> ${esc(r.name||"")}</li>`).join("")||"<li class='help'>ครบทุกกฎ</li>"}</ul></div>
     <div><b class="help">ขั้นตอนที่ยังไม่มี Scenario ผ่าน (G03)</b><ul>${miss(V.steps).map(s=>`<li><span class="mono">${esc(s.id)}</span> ${esc(s.name||"")}</li>`).join("")||"<li class='help'>ครบทุกขั้น</li>"}</ul></div></div>`;
 }
-// ===== ตัวแก้ไข Scenario (ใช้กับ Scenario ที่สร้างเอง AI และนำเข้า) =====
-/* ---------- open / edit one scenario (manual scenarios use the same entity and the same checker) ---------- */
-// SC_EDCOLS = คอลัมน์ของตารางขั้นตอนทดสอบในตัวแก้ไข [คีย์, หัวคอลัมน์, ความกว้าง] แยก E2E / SYS
+// ===== คอลัมน์ตารางขั้นตอนทดสอบ และการลบ Scenario (ใช้กับ Scenario ที่สร้างเอง AI และนำเข้า) =====
+// SC_EDCOLS = คอลัมน์ของตารางขั้นตอนทดสอบในหน้ารายละเอียด Scenario [คีย์, หัวคอลัมน์, ความกว้าง] แยก E2E / SYS
 const SC_EDCOLS = {E2E:[["flow","Flow",90],["steps","ขั้นตอนใน Flow",130],["branch","ทางที่เลือก",90],["name","ชื่อขั้นตอนทดสอบ",190],["actor","ผู้ทำ",110],["rules","กฎที่ตรวจ",100],["input","ข้อมูลที่ใช้",160],["docIn","เอกสารที่ใช้",130],["docOut","เอกสารที่ได้",130],["expected","ผลที่คาดหวัง",200],["actual","ผลจริง",150],["actualDoc","เลขเอกสารจริง",140],["result","ผลทดสอบ",100],["tester","ผู้ทดสอบ",110],["testDate","วันที่ทดสอบ",105],["defect","เลขที่ Defect",100]],
   SYS:[["steps","ขั้นตอนใน Flow",130],["branch","ทางที่เลือก",90],["name","สิ่งที่ทำ",200],["actor","ผู้ทำ",110],["input","ข้อมูลทดสอบ",170],["rules","กฎที่ตรวจ",100],["expected","ผลที่คาดหวัง",210],["actual","ผลจริง",150],["result","ผลทดสอบ",100],["tester","ผู้ทดสอบ",110],["testDate","วันที่ทดสอบ",105],["defect","เลขที่ Defect",100]]};
-// scOpen: เปิดตัวแก้ไข Scenario ลำดับ idx (null = สร้างใหม่ชนิด type) แก้บนสำเนา w ตรวจสดด้วย scCheck
-// บันทึกแล้วออกรหัสใหม่ (ถ้าเป็นรายการใหม่) และวาดรายการใหม่; ผู้ดูอย่างเดียวเปิดดูได้อย่างเดียว
-function scOpen(idx, type){
-  scEnsure(); const isNew=idx==null, ro=isRO(), src=isNew ? null : state.scenarios[idx];
-  const w = isNew ? {id:"", type, name:"", main:"", flow:type==="SYS"?(curFlow||flowList()[0]?.id||""):"", caseType:type==="SYS"?"Positive":"", priority:"", ruleTarget:[], precondition:"", status:"Draft", source:"manual", rows:[{...scBlankRow(), flow:type==="E2E"?(curFlow||""):""}]} : JSON.parse(JSON.stringify(src));
-  const E2E=w.type==="E2E", FL=flowList(), dis=ro?" disabled":"";
-  // fld: ช่องกรอกระดับหัว (ข้อความ หรือ select ที่เก็บค่าเต็มของรายการ)
-  const fld=(k,label,kind="text",opts)=>`<label class="mlabel">${label}${kind==="select" ? `<select class="field" data-f="${k}"${dis}><option value=""></option>${opts.map(o=>Array.isArray(o)?o:[o,o]).map(([v,t])=>`<option value="${esc(v)}"${String(w[k]??"")===String(v)?" selected":""}>${esc(t)}</option>`).join("")}</select>` : kind==="area" ? `<textarea class="field" rows="2" data-f="${k}"${dis}>${esc(Array.isArray(w[k])?scTxt(w[k]):w[k]||"")}</textarea>` : `<input class="field" data-f="${k}" value="${esc(Array.isArray(w[k])?scTxt(w[k]):w[k]||"")}"${k==="main"?' list="scMains"':""}${dis}>`}</label>`;
-  const head = E2E ? fld("name","ชื่อ Scenario")+fld("objective","วัตถุประสงค์")+fld("mains","ฟังก์ชันหลักที่ครอบคลุม")+fld("env","สภาพแวดล้อม","select",SC_L.Environment)+fld("round","รอบทดสอบ")+fld("priority","ความสำคัญ","select",SC_L.Priority)+fld("site","Site")+fld("status","สถานะ","select",SC_L.ScenarioStatus)+fld("precondition","เงื่อนไขก่อนเริ่ม","area")+fld("initialDocs","เอกสารตั้งต้น (ประเภท:เลขที่)","area")+fld("plannedDate","วันที่วางแผน")+fld("owner","ผู้รับผิดชอบ")+fld("remark","หมายเหตุ","area")
-    : fld("name","ชื่อ Test Case")+fld("flow","Flow","select",FL.map(f=>[f.id,`${f.id} ${f.name||""}`]))+fld("main","ฟังก์ชันหลัก (ว่าง = ตาม Flow)")+fld("caseType","ประเภทกรณี","select",SC_L.CaseType)+fld("priority","ความสำคัญ","select",SC_L.Priority)+fld("status","สถานะ","select",SC_L.ScenarioStatus)+fld("ruleTarget","กฎที่ทดสอบ (คั่นด้วย ;)")+fld("precondition","เงื่อนไขก่อนทดสอบ","area")+fld("remark","หมายเหตุ","area");
-  const cols=SC_EDCOLS[w.type];
-  // rowsHTML: ตารางขั้นตอนทดสอบในตัวแก้ไข
-  const rowsHTML = () => `<table class="grid sced"><colgroup><col style="width:44px">${cols.map(c=>`<col style="width:${c[2]}px">`).join("")}<col style="width:78px"></colgroup><thead><tr><th>#</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>${w.rows.map((r,i)=>`<tr><td class="mono">${String(i+1).padStart(2,"0")}</td>${cols.map(([k])=>`<td>${k==="result" ? `<select class="cell" data-r="${i}" data-k="${k}"${dis}>${["",...SC_L.Result].map(v=>`<option${(r.result||"")===v?" selected":""}>${v}</option>`).join("")}</select>` : `<textarea class="cell" rows="1" data-r="${i}" data-k="${k}"${ro?" readonly":""}>${esc(Array.isArray(r[k])?scTxt(r[k]):r[k]||"")}</textarea>`}${k==="steps"?`<div class="help scnm" data-nm="${i}">${esc(scStepNames(r))}</div>`:""}</td>`).join("")}<td class="act">${ro?"":`<button class="ghost" data-up="${i}" aria-label="เลื่อนขึ้น">↑</button><button class="ghost" data-dn="${i}" aria-label="เลื่อนลง">↓</button><button class="ghost danger" data-rm="${i}" aria-label="ลบแถว">✕</button>`}</td></tr>`).join("")}</tbody></table>`;
-  const md=modal({title:`${isNew?"เพิ่ม":ro?"ดู":"แก้ไข"} ${E2E?"E2E UAT Scenario":"System Test Case"} ${esc(w.id||"")}`, wide:true, body:`<datalist id="scMains">${mainNames().map(m=>`<option value="${esc(m)}">`).join("")}</datalist>
-    ${w.source==="ai"?`<div class="mdinfo" style="margin-bottom:8px">สร้างโดย AI${w.aiTopic?` จากหัวข้อ ${esc(w.aiTopic)}`:""}${w.expected?` · ผลลัพธ์สุดท้าย: ${esc(w.expected)}`:""}${(w.checks||[]).length?`<br>${w.checks.map(c=>"☐ "+esc(c)).join("<br>")}`:""}${(w.questions||[]).length?`<br><b>คำถามที่ควรยืนยัน:</b> ${w.questions.map(esc).join(" · ")}`:""}</div>`:""}
-    <div class="schead">${head}</div>
-    <div class="bar" style="margin:10px 0 6px"><div class="left"><b>ขั้นตอนทดสอบ</b><span class="help">ขั้นตอนใน Flow: Step ID หรือเลขลำดับ คั่นด้วย ; · เอกสาร: ประเภท:เลขที่ · เลขชั่วคราว #GR1 และเลขจริง #GR1=GR-0001</span></div>${ro?"":`<div class="right"><button id="scRowAdd">＋ เพิ่มแถว</button></div>`}</div>
-    <div class="tablebox scbox" id="scRows">${rowsHTML()}</div><h4 style="margin:10px 0 4px">ผลตรวจกับ Flow</h4><div id="scChkOut"></div>`,
-    actions:[{label:"ปิด", cls:"ghost", onClick:closeModal}, ...(ro||isNew?[]:[{label:"ลบ Scenario", cls:"warn", onClick:()=>scDelete(idx)}]), ...(ro?[]:[{label:"💾 บันทึก Scenario", cls:"primary", onClick:()=>{ commit(); }}])]});
-  // $m: ค้นใน modal; recheck: ตรวจสำเนาที่ normalize แล้ว; later: ตรวจหลังหยุดพิมพ์ 300 ms; redraw: วาดตารางแถวใหม่
-  const $m=q=>md.querySelector(q);
-  const recheck=()=>{ const c=JSON.parse(JSON.stringify(w)); const pre=scNormalize(c); $m("#scChkOut").innerHTML=scIssuesHTML(scCheck(c, pre).issues, c); };
-  let T; const later=()=>{ clearTimeout(T); T=setTimeout(recheck, 300); };
-  const redraw=()=>{ $m("#scRows").innerHTML=rowsHTML(); recheck(); };
-  md.addEventListener("input", e=>{ const t=e.target; if (t.dataset.f){ w[t.dataset.f] = t.dataset.f==="ruleTarget" ? tokSplit(t.value) : t.value; later(); }
-    else if (t.dataset.k){ const r=w.rows[+t.dataset.r]; r[t.dataset.k] = (t.dataset.k==="steps"||t.dataset.k==="rules") ? tokSplit(t.value) : t.value; later(); } });
-  md.addEventListener("change", e=>{ const t=e.target; if (t.tagName==="SELECT" && (t.dataset.f||t.dataset.k)) t.dispatchEvent(new Event("input",{bubbles:true})); });
-  // ออกจากช่อง Flow Step / Rule / Flow → แปลงเป็นรหัสจริงทันที (เหมือนช่อง Next Step)
-  /* on leaving a Flow Step / Rule cell the tokens become Step IDs / Rule IDs (like Next Step in the steps table) */
-  md.addEventListener("focusout", e=>{ const t=e.target; if (!t.dataset?.k || !["steps","rules","flow"].includes(t.dataset.k) || ro) return;
-    const c=JSON.parse(JSON.stringify(w)); scNormalize(c); const i=+t.dataset.r; w.rows[i].steps=c.rows[i].steps; w.rows[i].rules=c.rows[i].rules; if (E2E && t.dataset.k==="flow" && c.rows[i].flow) w.rows[i].flow=c.rows[i].flow;
-    t.value = t.dataset.k==="flow" ? (w.rows[i].flow||"") : scTxt(w.rows[i][t.dataset.k]); const nm=md.querySelector(`[data-nm="${i}"]`); if (nm) nm.textContent=scStepNames(w.rows[i]); });
-  // ปุ่มในตัวแก้ไข: เพิ่มแถว, เลื่อนขึ้น/ลง, ลบแถว (อย่างน้อยเหลือ 1 แถว)
-  md.addEventListener("click", e=>{ const b=e.target.closest("button"); if (!b || ro) return;
-    if (b.id==="scRowAdd"){ const last=w.rows[w.rows.length-1]; w.rows.push({...scBlankRow(), flow:E2E?"":""}); redraw(); setTimeout(()=>md.querySelector(`[data-r="${w.rows.length-1}"][data-k="${E2E?"steps":"steps"}"]`)?.focus(),0); return; }
-    const up=b.dataset.up, dn=b.dataset.dn, rm=b.dataset.rm;
-    if (up!=null && +up>0){ const i=+up; [w.rows[i-1],w.rows[i]]=[w.rows[i],w.rows[i-1]]; redraw(); }
-    if (dn!=null && +dn<w.rows.length-1){ const i=+dn; [w.rows[i+1],w.rows[i]]=[w.rows[i],w.rows[i+1]]; redraw(); }
-    if (rm!=null){ w.rows.splice(+rm,1); if (!w.rows.length) w.rows.push(scBlankRow()); redraw(); } });
-  // commit: บันทึก Scenario (ต้องมีชื่อ) ตัดแถวว่างออก แล้ว save
-  const commit=()=>{ if (!String(w.name||"").trim()) return toast("กรุณาใส่ชื่อ Scenario");
-    scNormalize(w); w.rows=w.rows.filter(r=>SC_ROWK.some(k=>Array.isArray(r[k])?r[k].length:String(r[k]||"").trim())); pushUndo();
-    if (isNew){ const used=new Set(state.scenarios.map(s=>s.id)); w.id=scNextId(w.type, scMain(w), used); w.at=new Date().toISOString().slice(0,10); state.scenarios.push(w); }
-    else { w.upd=new Date().toISOString().slice(0,10); state.scenarios[idx]=w; }
-    closeModal(); save(); renderScenList(); const c=scCheck(w); toast(`บันทึก ${w.id} แล้ว${c.sev==="E"?` · มี Error ${c.issues.filter(x=>x.sev==="E").length} รายการ`:c.sev==="W"?" · มีคำเตือน":" · ✓ ผ่านการตรวจ"}`, 5000); };
-  recheck();
-}
-// scDelete: ลบ Scenario ลำดับ idx หลังยืนยัน
+// scDelete: ลบ Scenario ลำดับ idx หลังยืนยัน (ลบจากหน้ารายละเอียด → กลับไปรายการ Scenario)
 function scDelete(idx){ const sc=state.scenarios[idx]; if (!sc) return; if (isRO()) return roToast();
   modal({title:`ลบ ${esc(sc.id)}?`, body:`<div class="mdwarn"><b>${esc(sc.id)}</b> ${esc(sc.name)} · ${(sc.rows||[]).length} ขั้นตอน</div><p class="help">ย้อนกลับได้ด้วย Ctrl+Z</p>`,
-    actions:[{label:"ยกเลิก", cls:"ghost", onClick:closeModal},{label:"ลบ Scenario", cls:"warn", onClick:()=>{ closeModal(); pushUndo(); state.scenarios.splice(state.scenarios.indexOf(sc),1); save(); renderScenList(); toast(`ลบ ${sc.id} แล้ว · กด Ctrl+Z เพื่อย้อนกลับ`); }}]}); }
+    actions:[{label:"ยกเลิก", cls:"ghost", onClick:closeModal},{label:"ลบ Scenario", cls:"warn", onClick:()=>{ closeModal(); pushUndo(); state.scenarios.splice(state.scenarios.indexOf(sc),1); if (SV.open===sc.id) SV.open=null; SV.sel.delete(sc.id); save(); renderScenList(); toast(`ลบ ${sc.id} แล้ว · กด Ctrl+Z เพื่อย้อนกลับ`); }}]}); }
 // ===== เอกสารรับรองผล (Sign-off) PDF / Word: แยกจากเอกสาร Spec =====
 /* ---------- Sign-off documents (PDF + Word), NOT part of the Spec: System = one per Main Function; E2E separate;
    an E2E run crossing several Main Functions goes into ONE combined E2E document ---------- */
@@ -4183,11 +4334,21 @@ document.addEventListener("toggle", e=>{ const d=e.target; if (!d.matches?.("det
   const r2=p.getBoundingClientRect(); if (r2.left<8) p.style.left=(parseFloat(getComputedStyle(p).left)||0)+(8-r2.left)+"px"; }, true);
 // ผูกปุ่มต่างๆ ในแท็บ Scenario (เปิด/ลบ, ตัวกรอง, ความครอบคลุม, เพิ่ม E2E/System, นำเข้า, แม่แบบ, ส่งออก, Sign-off)
 /* Scenario tab wiring */
-$("#scenList").addEventListener("click", e=>{ const o=e.target.closest("[data-scopen]"); if (o){ e.preventDefault(); scOpen(+o.dataset.scopen); return; } const d=e.target.closest("[data-scdel]"); if (d) scDelete(+d.dataset.scdel); });
+// คลิกแถว Scenario = เปิดหน้ารายละเอียด (ลิงก์ Flow ในแถวเปิด Flow แทน); Enter / Space บนแถว = เปิด
+$("#scenList").addEventListener("click", e=>{ if (e.target.closest("[data-openflow]") || e.target.closest("label")) return; const o=e.target.closest("[data-scopen]"); if (o){ e.preventDefault(); openScen(o.dataset.scopen); } });
+$("#scenList").addEventListener("keydown", e=>{ const o=e.target.closest?.("[data-scopen]"); if (o && e.target===o && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openScen(o.dataset.scopen); } });
+// เลือก Scenario (ทีละรายการ / ทั้งหมดที่แสดง) → SV.sel ใช้กับปุ่ม 🗑 ลบที่เลือก
+$("#scenList").addEventListener("change", e=>{ const c=e.target.closest("[data-ssel]");
+  if (c){ c.checked ? SV.sel.add(c.dataset.ssel) : SV.sel.delete(c.dataset.ssel); updScSel(); }
+  if (e.target.id==="slAll"){ const on=e.target.checked; $("#scenList").querySelectorAll("[data-ssel]").forEach(x=>on?SV.sel.add(x.dataset.ssel):SV.sel.delete(x.dataset.ssel)); updScSel(); } });
+// ยุบ/ขยายกลุ่ม E2E / System = จำไว้ใน SV.closed
+$("#scenList").addEventListener("toggle", e=>{ const d=e.target; if (!d.matches?.("[data-sgrp]")) return; d.open ? SV.closed.delete(d.dataset.sgrp) : SV.closed.add(d.dataset.sgrp); }, true);
+$("#scBulkDel").addEventListener("click", scBulkDelete);
 $("#scFilters").addEventListener("change", e=>{ const k=e.target.id?.slice(3).toLowerCase(); if (k in SCF){ SCF[k]=e.target.value; renderScenList(); } });
 $("#scCovFlow").addEventListener("change", renderScenCov);
-$("#scAddE2E").addEventListener("click", ()=>{ $("#mScAdd").open=false; if (isRO()) return roToast(); scOpen(null,"E2E"); });
-$("#scAddSYS").addEventListener("click", ()=>{ $("#mScAdd").open=false; if (isRO()) return roToast(); scOpen(null,"SYS"); });
+// ＋ เพิ่ม Scenario → E2E / System: สร้างแล้วเปิดหน้ารายละเอียด
+$("#scAddE2E").addEventListener("click", ()=>{ $("#mScAdd").open=false; scAdd("E2E"); });
+$("#scAddSYS").addEventListener("click", ()=>{ $("#mScAdd").open=false; scAdd("SYS"); });
 $("#scenIn").addEventListener("change", e=>{ const f=e.target.files[0]; e.target.value=""; if (f) scImportFile(f); });
 // ปุ่ม ⤓ ส่งออก… ในหน้า Scenario: เปิดหน้า 5 ที่การ์ด Excel Test Scenarios
 $("#scExp").addEventListener("click", ()=>goExport("exScCard"));
@@ -5660,7 +5821,7 @@ async function fbRecheck(force){
 const isRO = () => PF.role==="viewer";
 // RO_SEL = ปุ่ม/ช่องที่ผู้ดูอย่างเดียวกดไม่ได้; RO_BOX = กล่องที่ช่องกรอกต้องล็อก
 const RO_SEL = "[data-ro],[data-bulkdel],table.grid td.act button,#delFlow,#fmAdd,#aiGo,#scGo,#mnGo,[data-aiflow],[data-aidel],#btnClear";
-const RO_BOX = ["#rulesTable","#ruleDetail","#stepsTable","#infoGrid","#flowHead"];
+const RO_BOX = ["#rulesTable","#ruleDetail","#stepsTable","#infoGrid","#flowHead","#scenDetail"];
 // roToast: แจ้งว่าดูอย่างเดียว
 const roToast = () => toast(`คุณมีสิทธิ์ดูอย่างเดียวในลูกค้า "${fbWsInfo().name}" · เปิดดูและ Export ได้ แต่แก้ไข / นำเข้า / บันทึกไม่ได้`, 5000);
 // roLock: ล็อกช่องกรอกในตาราง (select/checkbox ปิด, ข้อความ readOnly) ยกเว้นตัวกรองและการเลือกแถว
@@ -6099,7 +6260,7 @@ $("#wSample").addEventListener("click", ()=>openSample());
 $("#btnGuide").addEventListener("click", ()=>{ $("#mSet").open=false; WELCOME_FORCE=true; updWelcome(); $("#welcome").scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(()=>{ WELCOME_FORCE=false; }, 60000); });
 // ===== หมวด: เริ่มทำงาน (init) =====
 // renderAll: วาดทุกส่วนของหน้าใหม่จาก state
-function renderAll(){ ensureMeta(); updWelcome(); renderSiteSel(); renderInfo(); renderRules(); renderFlowChips(); renderSteps(); renderLegend(); renderDiagram(); if(!$("#pane-doc").hidden) renderDocOutline(); }
+function renderAll(){ ensureMeta(); updWelcome(); renderSiteSel(); renderInfo(); renderRules(); renderFlowChips(); renderSteps(); renderLegend(); renderDiagram(); if(!$("#pane-doc").hidden) renderDocOutline(); if(!$("#pane-scen").hidden) renderScenList(); }
 // เริ่มหน้า: โหลด state (localStorage หรือข้อมูลตัวอย่าง) → ซ่อม/ย้ายข้อมูลเก่า → วาด → เริ่มที่เก็บโปรไฟล์ (pfInit)
 state = load(); migrateRules(); normalizeIds(); normalizeRuleIds(); if (repairNextRefs()) save(); pruneRefs(); renderAll(); if (LOADED_SAMPLE){ PRISTINE=JSON.stringify(state); SAMPLE_ON=true; } updSampleUI(); pfInit();
 // เปิดหน้าล่าสุดที่จำไว้ (ค่าเริ่มต้น = หน้า 2 กฎทางธุรกิจ)

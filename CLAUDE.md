@@ -93,7 +93,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-16 14:41** (UI re-layout phase 4: Flow page = list grouped by Main Function → flow detail page, `openFlow()` deep links). Before: Ver 2026-12-16 14:12 (UI re-layout phase 3: rules page = list grouped by Main Function → rule detail page; ☰ รายการ / ▤ ตาราง toggle). Before: Ver 2026-12-16 12:34 (decision branches laid out in Next Step order: TD left → right, LR top → bottom). Before: Ver 2026-12-16 12:23 (UI re-layout phase 2: page 5 = one export hub of cards; one smart ⤒ นำเข้าไฟล์ with drag-and-drop; 🔎 ค้นหาและแทนที่; no "ติ๊ก" in code comments / AI prompt asks for formal wording). Before: **Ver 2026-12-16 11:25** (Flow "ทั้งคู่" side by side from content width ≥ 940 px, container query). Before: **Ver 2026-12-16 11:12** (UI re-layout phase 1: top bar + left sidebar by work step, pages ข้อมูลโครงการ and นำเข้า / แม่แบบ & คู่มือ). Before: Ver 2026-12-15 17:42 (tables never split across pages if they fit one page; long tables break between rows with repeated header). Before: Ver 2026-12-15 17:32 (structured condition text inside the tables: FRD / SRS Rule details row, Spec rule / step detail rows). Before: Ver 2026-12-15 16:55 (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-16 15:10** (UI re-layout phase 5: Scenario page = list grouped E2E / System → scenario detail page that replaces the editor modal, `openScen()` deep links). Before: Ver 2026-12-16 14:41 (UI re-layout phase 4: Flow page = list grouped by Main Function → flow detail page, `openFlow()` deep links). Before: Ver 2026-12-16 14:12 (UI re-layout phase 3: rules page = list grouped by Main Function → rule detail page; ☰ รายการ / ▤ ตาราง toggle). Before: Ver 2026-12-16 12:34 (decision branches laid out in Next Step order: TD left → right, LR top → bottom). Before: Ver 2026-12-16 12:23 (UI re-layout phase 2: page 5 = one export hub of cards; one smart ⤒ นำเข้าไฟล์ with drag-and-drop; 🔎 ค้นหาและแทนที่; no "ติ๊ก" in code comments / AI prompt asks for formal wording). Before: **Ver 2026-12-16 11:25** (Flow "ทั้งคู่" side by side from content width ≥ 940 px, container query). Before: **Ver 2026-12-16 11:12** (UI re-layout phase 1: top bar + left sidebar by work step, pages ข้อมูลโครงการ and นำเข้า / แม่แบบ & คู่มือ). Before: Ver 2026-12-15 17:42 (tables never split across pages if they fit one page; long tables break between rows with repeated header). Before: Ver 2026-12-15 17:32 (structured condition text inside the tables: FRD / SRS Rule details row, Spec rule / step detail rows). Before: Ver 2026-12-15 16:55 (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -203,7 +203,7 @@ Scenario / AI (batch D, Ver 2026-12-08 17:41)
   actor / system, E documents (used only after produced, temp `#GR1` → real number), F results / sign-off status,
   H E2E hand-off (into a non-start step = Error, from mid-flow = Warning, cross-function = Info). A decision that ends a
   row takes that row's branch first, else the next row's.
-- 🧪 Scenario tab: ＋ เพิ่ม Scenario (E2E / System editor), 🤖 AI / ตัวช่วย, ⤒ นำเข้า Scenario (preview; a scenario with an
+- 🧪 Scenario page (list → detail since phase 5, see UI "Page 4 Scenario"): ＋ เพิ่ม Scenario (E2E / System → detail page), 🤖 AI / ตัวช่วย, ⤒ นำเข้า Scenario (preview; a scenario with an
   Error is skipped, warnings import and show; merge by ID then by type + name, never deletes), ⤓ แม่แบบ Scenario
   (UAT E2E / Test Case System, TH or EN, Lists drop-downs: Result / CaseType stop, others warn; orange fictitious examples),
   ⤓ Excel Test Scenarios, ⤓ เอกสารรับรองผล (PDF / Word, `Signoff_<E2E|SYS>_<Client>_<Main|CrossFunction>`). List filters
@@ -325,7 +325,7 @@ add buttons on the left, dark theme with light exports; the user will say what t
   after · count) → ✓ ยืนยันแทนที่ = one undo step, profile becomes unsaved (user presses 💾).
 - Re-layout approved by the user 2026-12-16 (mockup `qa-work/mock/project/Main.dc.html`), built in phases; the user is the only
   user for now, so each phase may be pushed when done. Phase 1 (Ver 2026-12-16 11:12) = shell; phase 2 (12:23) = smart import /
-  export hub; phase 3 (14:12) = rules list → detail; phase 4 (14:41) = flows list → detail; phase 5 = scenarios as overview list → detail page.
+  export hub; phase 3 (14:12) = rules list → detail; phase 4 (14:41) = flows list → detail; phase 5 (15:10) = scenarios list → detail (all 5 phases built).
 - Top bar (one row, wraps when narrow): app name + Ver · ลูกค้า select (+ owner e-mail for clients I don't own) · โปรไฟล์ select ·
   💾 บันทึก · ⋯ โปรไฟล์ (name / new / copy / ⇢ copy to / 🧹 start over / delete) · status (ellipsis) | right: 👥 ลูกค้า & สิทธิ์
   (signed in only) · the ONLY Google sign-in place: 🔑 button, or 👤 e-mail menu (ออกจากระบบ) · ⚙ (👀 ดูข้อมูลตัวอย่าง,
@@ -390,7 +390,29 @@ add buttons on the left, dark theme with light exports; the user will say what t
   Excel import only updates `curFlow` (no page switch). List vs detail is not remembered across reload (same as rules); profile /
   workspace change (`undoClear`) returns to the list. Viewers: add / delete / ↶ hidden, fields read-only.
   [รอยืนยัน] list columns, first → … → last path text, Esc / sidebar behaviour, no bulk delete.
-- Scenario page: see "Scenario / AI" above (batch D built Ver 2026-12-08 17:41).
+- Page 4 Scenario (phase 5, Ver 2026-12-16 15:10; user "ได้เลย"): default = list. Bar (left): ＋ เพิ่ม Scenario ▾ (E2E UAT / System
+  Test Case → `scAdd` creates it at once with its ID (SYS = prefix of the open flow's Main Function) and opens its detail with the name
+  focused) · 🤖 AI / ตัวช่วย · ⤒ นำเข้า / ⤓ แม่แบบ… (→ import page) · ⤓ ส่งออก… (→ page 5) · ↶ · 🗑 ลบที่เลือก (n) (confirm, one undo
+  step) · "ทั้งหมด n Scenario · E2E n · System n". Then the filters (type / main / flow / status / check) + size line "~xx KB / 240 KB",
+  the list (`#scenList`) grouped E2E UAT Scenario / System Test Case (collapsible `<details>`, count, `SV.closed`; System has a
+  sub-heading per Main Function), one row per scenario: checkbox · ID · name (bold) + second line Main Function · Flow IDs (links,
+  `data-openflow` = flow detail) · case type · source · n ขั้น · check badge ✓ / ⚠ / ✕ with Error / คำเตือน counts (scChk) · result
+  chips Pass / Fail / Blocked / N/A / Not Run counts · status · ›; then the collapsible Coverage card (unchanged).
+  Detail (`SV.open` = scenario ID, `#scenDetail`) REPLACES the old editor modal (`scOpen` removed) [รอยืนยัน]: top bar ← กลับไปรายการ
+  Scenario · breadcrumb Scenario › E2E|System › ID · ↶ · ‹ ก่อนหน้า n / N ถัดไป › (`scenOrder()` = filtered list order); title card
+  (ID, name, type, check badge, result chips, status, 🗑 ลบ Scenario = old confirm `scDelete`) + the AI note for AI-made ones; card of
+  header fields (same fields as the modal, E2E / System sets, `scHeadHTML`); steps table (`SC_EDCOLS`, `scRowsHTML`, ＋ เพิ่มแถว, ↑ ↓ ✕);
+  side panels ผลตรวจกับ Flow (scCheck of a normalised copy, live 300 ms; an issue with a row = click → row flashed + focused),
+  Flow ที่เกี่ยวข้อง (flow + the steps it passes → `gotoStep` = flow detail with step flash), กฎที่ทดสอบ (ruleTarget + row rules →
+  `openRule`). Edits are LIVE in state (no 💾 บันทึก Scenario button any more): one undo step per field (UNDO_BOX), row add / move /
+  delete = one undo step; leaving a Step / Rule / Flow cell turns it into IDs; leaving the detail (`scFinish`: back, Esc, sidebar,
+  prev / next, another openScen) normalises the scenario and drops empty rows. A new System scenario re-gets its ID when its Flow /
+  Main Function changes to another prefix, only while it was created in this page session (`SV.fresh`). An empty name = A02 Error
+  in the check (no blocking). `openScen(id)` opens a scenario from anywhere (rule detail "Scenario" panel `data-goscen` = ID).
+  Esc (not in a field, no modal / menu) and sidebar "Scenario" = back to the list (row flashed); deleting = back to the list;
+  profile / workspace change (`undoClear`) = list. Viewers: add / AI / select / delete / ↶ / row buttons hidden, fields read-only.
+  `openRule()` now always renders the rule page (fix: opening a rule from another page showed an empty rules page).
+  [รอยืนยัน] detail replaces the modal with live edits (no save button), list columns, System sub-headings, bulk delete.
 - Every downloaded file gets `_YYYYMMDD-HHMM` (Bangkok) before the extension unless it already has one.
 - Templates: Type and Level drop-downs block other values; other drop-downs warn (Excel "warning" style, preview flags them).
 
