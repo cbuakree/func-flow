@@ -93,7 +93,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-16 11:25** (Flow "ทั้งคู่" side by side from content width ≥ 940 px, container query). Before: **Ver 2026-12-16 11:12** (UI re-layout phase 1: top bar + left sidebar by work step, pages ข้อมูลโครงการ and นำเข้า / แม่แบบ & คู่มือ). Before: Ver 2026-12-15 17:42 (tables never split across pages if they fit one page; long tables break between rows with repeated header). Before: Ver 2026-12-15 17:32 (structured condition text inside the tables: FRD / SRS Rule details row, Spec rule / step detail rows). Before: Ver 2026-12-15 16:55 (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-16 12:23** (UI re-layout phase 2: page 5 = one export hub of cards; one smart ⤒ นำเข้าไฟล์ with drag-and-drop; 🔎 ค้นหาและแทนที่; no "ติ๊ก" in code comments / AI prompt asks for formal wording). Before: **Ver 2026-12-16 11:25** (Flow "ทั้งคู่" side by side from content width ≥ 940 px, container query). Before: **Ver 2026-12-16 11:12** (UI re-layout phase 1: top bar + left sidebar by work step, pages ข้อมูลโครงการ and นำเข้า / แม่แบบ & คู่มือ). Before: Ver 2026-12-15 17:42 (tables never split across pages if they fit one page; long tables break between rows with repeated header). Before: Ver 2026-12-15 17:32 (structured condition text inside the tables: FRD / SRS Rule details row, Spec rule / step detail rows). Before: Ver 2026-12-15 16:55 (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -178,7 +178,7 @@ Flows
   (LR = transposed swimlanes, lane names on the left); in swimlanes the first decision branch leaves from the bottom (TD) /
   right (LR). ↩ pills and branch labels are placed to avoid boxes, notes, lines and each other.
 - Flow pictures never print below ~8 pt (0.217 mm per drawing px): Flow PDF = one A4/A3 page if readable, else A3 pages cut
-  in gaps between boxes (lane names repeated, "หน้า n/N · แถว · คอลัมน์"); (this readable multi-page rule is for ⤓ PDF เฉพาะ Flow นี้ only.)
+  in gaps between boxes (lane names repeated, "หน้า n/N · แถว · คอลัมน์"); (this readable multi-page rule is for the Flow card's ⤓ PDF (old "PDF เฉพาะ Flow นี้") only.)
   A3 orientation = fewest boxes cut by a page edge, then no thin pieces (< 15 % of a page), then fewest pages; with no gap
   the cut goes where the fewest boxes are crossed (QA-21, Ver 2026-12-10 16:36).
 - Spec PDF / Word flow pictures (user 2026-12-10, replaces "split into parts / never below ~8 pt" for the Spec): ONE
@@ -311,6 +311,13 @@ Form documents (เอกสารตามแบบฟอร์ม, user decisi
 UI (2026-12-08 regroup; user wants less crowding, functions grouped by task in workflow order, rounded corners, primary
 add buttons on the left, dark theme with light exports; the user will say what to change)
 - UI wording is formal (user 2026-12-15): never 'ติ๊ก'; use 'เลือก' (also 'ใด' / 'หาก' rather than 'ไหน' / 'ถ้า').
+  User 2026-12-16: the word must not appear anywhere (UI, code comments, exports, AI output); use "เลือก", or English
+  "Checked" (e.g. table cells). Only the find & replace presets and the AI prompt's ban line name the word itself.
+- 🔎 ค้นหาและแทนที่ (⋯ โปรไฟล์ menu, editors only, Ver 2026-12-16 12:23): ค้นหา / แทนที่ด้วย, presets "ติ๊ก → Checked" /
+  "ติ๊ก → เลือก", scope checkboxes กฎ / ขั้นตอนและ Flow Note / Scenario / รายการ CR / ข้อมูลหน้าปก (default all); literal,
+  case-sensitive match anywhere inside string fields (tabs / newlines kept). Never touches IDs or refs (`FR_SKIP`: rule /
+  step / flow / scenario IDs, Next Step, Rule, Flow, Step IDs, branch, list values). Preview table (item · field · before →
+  after · count) → ✓ ยืนยันแทนที่ = one undo step, profile becomes unsaved (user presses 💾).
 - Re-layout approved by the user 2026-12-16 (mockup `qa-work/mock/project/Main.dc.html`), built in phases; the user is the only
   user for now, so each phase may be pushed when done. Phase 1 (Ver 2026-12-16 11:12) = shell; phases 2-5 = smart import /
   export hub, then rules / flows / scenarios as overview list → detail page.
@@ -320,14 +327,26 @@ add buttons on the left, dark theme with light exports; the user will say what t
   ⓘ วิธีเริ่มใช้งาน, theme). The pfWarn prompt is a full-width row of the top bar. No 📁 ไฟล์ / ⤓ ดาวน์โหลดแม่แบบ menus any more.
 - Left sidebar (`nav.sidenav`, buttons with `data-nav`, `aria-current="page"` on the open page; above the content below 900 px):
   1 ข้อมูลโครงการ · 2 กฎทางธุรกิจ (count) · 3 Flow (count) · 4 Scenario (count) · 5 เอกสาร & ส่งออก, then ⤒ นำเข้าไฟล์ (data-ro)
-  and ⤓ แม่แบบ & คู่มือ (both open the นำเข้า page). Pages = `pane-info|rules|flow|scen|doc|io`, opened by `showTab()`;
+  and ⤓ แม่แบบ & คู่มือ (⤒ นำเข้าไฟล์ opens the file picker directly (smart import); ⤓ แม่แบบ & คู่มือ opens the นำเข้า page). Pages = `pane-info|rules|flow|scen|doc|io`, opened by `showTab()`;
   the last page is remembered (`rfb-tab`). Any element with `data-nav="<page>"` opens that page.
 - Page 1 ข้อมูลโครงการ: cover-info form (#infoGrid) + card Site & ผู้ใช้งาน (sites with user counts; 🏬 button opens the dialog).
-  Page 5 shows the cover summary with a link to page 1, plus ⤓ ส่งออก Excel and ⤓ สำรองข้อมูลทั้งหมด (.json) (until the
-  phase-2 export hub).
-- Page นำเข้า / แม่แบบ & คู่มือ: ⤒ นำเข้า Excel กฎและขั้นตอน, ⤒ นำเข้า Scenario, ⤒ นำเข้าข้อมูลสำรอง (.json) (hidden for viewers,
-  who see a note instead); ⤓ แม่แบบ Excel, ⤓ แม่แบบ Scenario, 📘 คู่มือการใช้งาน (PDF) / (Word) (visible to everyone). draw.io
-  import stays on the Flow page (it targets the open flow). The app reads `docs/guides/manual_latest.json` {version, pdf, docx}
+- Page 5 เอกสาร & ส่งออก = the ONLY place for exports (phase 2, Ver 2026-12-16 12:23): cover summary + link to page 1, then
+  cards in a grid (3 columns, 2 below 1180 px, 1 below 640 px), each = group label · title · one-line description · scope ·
+  download buttons at the bottom. Groups: ข้อมูล (Excel กฎและขั้นตอน TH/EN · Excel Test Scenarios · สำรองข้อมูลทั้งหมด .json,
+  card hidden for viewers) · Flow (ภาพ Flow: flow select `#exFlow`, default = the open flow, ⤓ PDF = the old "PDF เฉพาะ Flow
+  นี้" + ⤓ draw.io, using the Flow page's direction / Lane; exporting another flow does not change the open flow) · เอกสาร
+  (เอกสาร Spec with its scope/outline in a collapsed "เลือกขอบเขต / ตรวจโครงเอกสาร ▾" (opened = full-row card) · FRD · SRS ·
+  UAT (Control ID pattern) · CR (✎ รายการ CR) · เอกสารรับรองผล (sign-off dialog)). No sticky export bar, no 1-2-3 steps.
+  Flow page keeps only "⤓ ส่งออก…" (→ page 5 Flow card with the open flow selected, `goExport()`) and ⤒ draw.io; Scenario page
+  keeps "⤒ นำเข้า / ⤓ แม่แบบ…" (→ import page) and "⤓ ส่งออก…" (→ page 5). Viewers may use every export except .json.
+- Page นำเข้า / แม่แบบ & คู่มือ: ONE ⤒ นำเข้าไฟล์ drop zone (`#smartIn`, .xlsx .xls .drawio .xml .svg .json, drag-and-drop on the
+  card); `smartImport()` detects the type and hands off to the unchanged importers: .json → backup restore (`pfRestoreFile`),
+  .drawio/.xml/.svg → draw.io import into the open flow (no flow ⇒ Thai toast), Excel with rules/steps/info/sites/users
+  sheets → Excel import (`xlImportFile`), with UAT Steps / Test Cases sheets → scenario import, with both ⇒ small modal
+  (นำเข้ากฎและขั้นตอน / นำเข้า Scenario), unknown ⇒ message listing the sheet names. Secondary links under it: "หรือเลือกชนิดเอง:
+  Excel กฎและขั้นตอน · Scenario · ไฟล์สำรอง .json". Hidden for viewers (note instead). Templates unchanged. ⤓ แม่แบบ Excel,
+  ⤓ แม่แบบ Scenario, 📘 คู่มือการใช้งาน (PDF) / (Word) (visible to everyone). Welcome / sample-bar ⤒ นำเข้า Excel open the
+  smart picker. The app reads `docs/guides/manual_latest.json` {version, pdf, docx}
   (relative paths, fallback built in) and downloads the dated file by its own name; 404 / offline ⇒ Thai toast.
 - Sample bar, welcome card and the search + Site/user filter bar sit at the top of the content; the filter bar shows only
   on the rules and Flow pages.
@@ -336,10 +355,9 @@ add buttons on the left, dark theme with light exports; the user will say what t
 - Single-item 🛠 menus became buttons
   (🔤 จัดรหัสตามกฎหลัก, ↻ เรียงรหัส).
 - Flow page: flow picker + ＋ เพิ่ม Flow + view ตาราง / ทั้งคู่ / แผนภาพ; one "Flow นี้" bar (ID, name, Main Function, ดูกฎ,
-  ลบ Flow, ⤓ PDF เฉพาะ Flow นี้, ⤓/⤒ draw.io); "ทั้งคู่" = table left (scrolls sideways) + sticky diagram right when the Flow page content is ≥ 940 px wide (container query on `#pane-flow`, ≈ window ≥ 1200 px with the sidebar; user 2026-12-16, was window ≥ 1400 px), narrower = stacked; one diagram
+  ลบ Flow, ⤓ ส่งออก… (→ page 5), ⤒ draw.io); "ทั้งคู่" = table left (scrolls sideways) + sticky diagram right when the Flow page content is ≥ 940 px wide (container query on `#pane-flow`, ≈ window ≥ 1200 px with the sidebar; user 2026-12-16, was window ≥ 1400 px), narrower = stacked; one diagram
   toolbar (direction, Lane, draw.io layout, zoom, ✎ edit, ↺, ↶).
 - Scenario page: see "Scenario / AI" above (batch D built Ver 2026-12-08 17:41).
-- Document page: steps 1 (opens page 1) and 2-3-4 jump to their section; sticky export bar ⤓ เอกสาร Spec (PDF) / (Word).
 - Every downloaded file gets `_YYYYMMDD-HHMM` (Bangkok) before the extension unless it already has one.
 - Templates: Type and Level drop-downs block other values; other drop-downs warn (Excel "warning" style, preview flags them).
 

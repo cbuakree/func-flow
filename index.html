@@ -105,9 +105,6 @@ details.tip p{margin:4px 0 0}
 .docout{padding:12px 16px}
 @media (max-width:640px){.flowpick{max-width:100%;min-width:0}.flowpick .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#flowChips{min-width:0;max-width:100%}}
 .docout h3{margin:0 0 8px;font-size:15px}
-.steps3{display:flex;flex-wrap:wrap;gap:8px}
-.steps3 span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
-.steps3 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px}
 .docact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .docact .help{margin-right:auto}
 .dtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
@@ -122,10 +119,34 @@ details.dsel>summary:hover{background:var(--surface-2)}
 .docout .ol{padding:3px 0}.docout .n{display:inline-block;min-width:44px;font-family:var(--mono);font-size:12px;color:var(--accent)}
 .docout .m{color:var(--muted);font-size:12px}
 /* การ์ดเอกสารตามแบบฟอร์ม และหน้าต่างรายการ CR */
-.fmcards{display:flex;flex-direction:column;gap:8px}.fmcard{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
-.fmcard .fmh{display:flex;flex-direction:column;gap:2px;flex:1 1 300px;min-width:240px}.fmcard .fmscope{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 320px}.fmcard .fmgo{display:flex;gap:6px}
+.fmcards{display:contents}
+.fmcard .fmh{display:flex;flex-direction:column;gap:4px}.fmcard .fmh>b{font-size:15px}.fmcard .fmh .help{font-size:12px}.fmcard .fmscope{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1}
 .fmcard .fmscope .field{max-width:220px}.fmcard .fmscope>label{display:flex;gap:6px;align-items:center;white-space:nowrap}.fmpick{position:relative}.fmpick>summary{cursor:pointer;list-style:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}.fmpick>summary::-webkit-details-marker{display:none}
 .fmpick .fmlist{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:320px;max-width:520px;max-height:300px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;gap:3px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* หน้า 5 เอกสาร & ส่งออก: การ์ดส่งออกในกริด 3 / 2 / 1 คอลัมน์ (การ์ดที่เปิดขอบเขตยาวขยายเต็มแถว) */
+.docinfo0{margin:4px 0 0}
+.exgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+@media (max-width:1180px){.exgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.exgrid{grid-template-columns:minmax(0,1fr)}}
+.excard,.fmcard{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0;transition:box-shadow .3s}
+.exg{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.02em}
+.excard .ext{font-size:15px}
+.excard .exd{font-size:12px;color:var(--muted)}
+.exscope{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1}
+.exscope .exflow{display:flex;gap:6px;align-items:center;width:100%}.exscope .exflow select{flex:1;min-width:0}
+.exgo,.fmcard .fmgo{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+details.exmore{width:100%}
+details.exmore>summary{cursor:pointer;list-style:none;display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+details.exmore>summary::-webkit-details-marker{display:none}
+details.exmore[open]>summary{margin-bottom:8px;border-color:var(--accent);color:var(--accent)}
+.excard:has(details.exmore[open]){grid-column:1/-1}
+.excard.flash,.fmcard.flash{box-shadow:0 0 0 2px var(--accent)}
+/* หน้า นำเข้า: กล่องวางไฟล์ (ปุ่มนำเข้าเดียว) และลิงก์เลือกชนิดเอง */
+.dropz{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px;border:2px dashed var(--accent);border-radius:14px;background:var(--accent-soft)}
+.dropz.over{background:var(--surface-2);border-style:solid}
+label.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.iomore .linkbtn{display:inline}
+.frrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 8px}.frrow .mlabel{flex:1 1 220px}.frtab td{vertical-align:top;white-space:pre-wrap}.frtab mark{background:var(--accent-soft);color:var(--accent);font-weight:600;border-radius:3px;padding:0 2px}
 .crtab td{vertical-align:top}.crtab select{min-width:150px}.crtab input{min-width:170px}.crtab .crta{min-height:80px;width:100%;min-width:320px}.crtab .cract{white-space:nowrap}.crfrom{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-height:55vh;overflow:auto}.crfrom .ck{display:block;margin:2px 0}
 .brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
@@ -474,9 +495,6 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 .scenlist,.scensoon{padding:12px 16px}
 .scensoon{border-style:dashed}
 .scensoon h3{margin:0 0 6px;font-size:14px;color:var(--muted)}
-.steps3 button{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
-.steps3 button:hover{border-color:var(--accent);color:var(--ink)}
-.docout .docact{position:sticky;bottom:0;background:var(--surface);padding-bottom:10px;z-index:5}
 @media (max-width:640px){.ctxgrp{flex-wrap:wrap;flex:1 1 100%;min-width:0}.topbar .pfsel{flex:1 1 150px;max-width:none}.topbar .wssel{flex:1 1 150px;max-width:none}.topbar .pfstatus{flex-basis:100%}}
 /* แท็บ Scenario (batch D) */
 /* 🧪 Scenario tab (batch D) */
@@ -508,7 +526,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 11:25</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 12:23</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
@@ -518,6 +536,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
       <label class="mlabel">ชื่อโปรไฟล์<input id="pfName" class="field" placeholder="เช่น Client A · Outbound" aria-label="ชื่อโปรไฟล์"></label>
       <div class="mrow"><button id="pfNew" data-keep>＋ โปรไฟล์ใหม่</button><button id="pfDup" data-keep>ทำสำเนา</button><button id="pfDel" class="danger">ลบ</button></div>
       <button id="pfCopy" hidden title="คัดลอกโปรไฟล์ที่เปิดอยู่ไปยังลูกค้าอื่นหรือพื้นที่ส่วนตัว (ต้องยืนยัน)">⇢ คัดลอกไปพื้นที่อื่น…</button>
+      <button id="btnFR" data-ro title="ค้นหาข้อความในกฎ ขั้นตอน / Flow Note, Scenario, รายการ CR และข้อมูลหน้าปก แล้วแทนที่ (ดูตัวอย่างก่อนยืนยัน · ไม่แก้รหัส)">🔎 ค้นหาและแทนที่…</button>
       <button id="btnClear" data-ro title="เปิดหน้าว่างเป็นโปรไฟล์ใหม่ที่ยังไม่บันทึก (โปรไฟล์ที่เปิดอยู่ไม่ถูกลบหรือแก้ไข)">🧹 เริ่มใหม่ (หน้าว่าง)</button>
       <div class="mnote">ตั้งชื่อแล้วกด 💾 บันทึก</div>
     </div></details></span>
@@ -552,7 +571,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     <button class="snav" id="nav-scen" data-nav="scen"><b class="no">4</b><span class="lb">Scenario</span><span class="count" id="cntScen">0</span></button>
     <button class="snav" id="nav-doc" data-nav="doc"><b class="no">5</b><span class="lb">เอกสาร &amp; ส่งออก</span></button>
     <hr class="sndiv">
-    <button class="snio imp" id="navImp" data-nav="io" data-ro title="นำเข้า Excel กฎและขั้นตอน, Scenario หรือไฟล์สำรอง (.json)">⤒ นำเข้าไฟล์</button>
+    <button class="snio imp" id="navImp" data-ro title="เลือกไฟล์นำเข้า: ระบบตรวจชนิดไฟล์ให้ (Excel กฎและขั้นตอน, Excel Scenario, draw.io หรือไฟล์สำรอง .json)">⤒ นำเข้าไฟล์</button>
     <button class="snio" id="navTpl" data-nav="io" title="ดาวน์โหลดแม่แบบ Excel, แม่แบบ Scenario และคู่มือการใช้งาน">⤓ แม่แบบ &amp; คู่มือ</button>
   </nav>
 
@@ -609,7 +628,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     </div>
     <div class="flowbar panel">
       <div class="flowhead" id="flowHead"></div>
-      <span class="flowfile" id="flowFile" role="group" aria-label="ไฟล์ของ Flow นี้"><button id="flowPdf" title="ส่งออกเฉพาะ Flow chart นี้เป็น PDF (ใช้เส้นที่จัดไว้ · Flow ยาวแบ่งหลายหน้า A3)">⤓ PDF เฉพาะ Flow นี้</button><button id="flowDrawio" title="ส่งออก Flow นี้เป็นไฟล์ draw.io (.drawio) แก้ไขต่อใน draw.io / diagrams.net ได้">⤓ draw.io</button><label class="btn" data-ro title="นำเข้าไฟล์ draw.io ที่แก้ไขแล้วกลับเข้า Flow นี้ (กล่อง เส้น Lane Rule และตำแหน่ง)">⤒ draw.io<input type="file" id="dioIn" accept=".drawio,.xml,.svg"></label></span>
+      <span class="flowfile" id="flowFile" role="group" aria-label="ไฟล์ของ Flow นี้"><button id="flowExp" title="ไปหน้า 5 เอกสาร &amp; ส่งออก ที่การ์ดภาพ Flow (เลือก Flow นี้ไว้ให้): ⤓ PDF เฉพาะ Flow นี้ / ⤓ draw.io">⤓ ส่งออก…</button><label class="btn" data-ro title="นำเข้าไฟล์ draw.io ที่แก้ไขแล้วกลับเข้า Flow นี้ (กล่อง เส้น Lane Rule และตำแหน่ง)">⤒ draw.io<input type="file" id="dioIn" accept=".drawio,.xml,.svg"></label></span>
     </div>
     <div class="split" id="flowSplit" data-view="both">
       <div class="stepcol" style="display:flex;flex-direction:column;gap:8px;min-width:0">
@@ -643,35 +662,47 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
           <button id="scAddE2E"><b>E2E UAT Scenario</b><span class="m">ทดสอบทางธุรกิจต่อเนื่องข้าม Flow ด้วยข้อมูลและเลขเอกสารจริง</span></button>
           <button id="scAddSYS"><b>System Test Case</b><span class="m">ทดสอบ 1 ฟังก์ชัน / 1 Flow (Positive, Negative, Boundary, Rule Check)</span></button></div></details>
         <button id="addScen" data-ro title="เลือก Flow / กฎหลัก / Rule แล้วให้ AI สร้าง Scenario (บันทึกเป็น System Test Case) หรือใช้ตัวช่วย">🤖 AI / ตัวช่วย</button>
-        <button id="scImp" data-ro title="นำเข้าไฟล์ Scenario (E2E / System) พร้อมตรวจกับ Flow ก่อนยืนยัน">⤒ นำเข้า Scenario</button><input type="file" id="scenIn" accept=".xlsx,.xls" hidden>
-        <button id="scTpl" title="ดาวน์โหลดแม่แบบ E2E UAT / System Test Case (ไทย หรือ อังกฤษ)">⤓ แม่แบบ Scenario</button>
       </div>
-      <div class="right"><button id="scXlsx" title="ส่งออกทุก Scenario พร้อมผลทดสอบ แก้แล้วนำเข้ากลับได้">⤓ Excel Test Scenarios</button><button id="scSign" class="primary" title="เอกสารรับรองผลการทดสอบ (PDF / Word) แยกรายฟังก์ชัน พร้อมส่วนลงนาม">⤓ เอกสารรับรองผล</button></div>
+      <div class="right"><button id="scIo" data-nav="io" title="ไปหน้านำเข้าไฟล์ / แม่แบบ &amp; คู่มือ: ⤒ นำเข้า Scenario และ ⤓ แม่แบบ Scenario">⤒ นำเข้า / ⤓ แม่แบบ…</button><button id="scExp" title="ไปหน้า 5 เอกสาร &amp; ส่งออก: ⤓ Excel Test Scenarios และ ⤓ เอกสารรับรองผล">⤓ ส่งออก…</button></div>
     </div>
     <div class="panel scenlist"><div class="scfilters" id="scFilters"></div><div class="help" id="scSize" style="margin:0 0 6px"></div><div id="scenList"></div></div>
     <details class="panel sccov" id="scCov"><summary><b>ความครอบคลุม (Coverage)</b> <span class="help">ทางของ Decision / กฎ / ขั้นตอนที่ยังไม่มี Scenario</span></summary>
       <label class="help" style="display:flex;gap:8px;align-items:center;margin:8px 0">Flow <select class="field" id="scCovFlow" style="max-width:360px"></select></label><div id="scCovOut"></div></details>
   </section>
 
-  <!-- หน้า 5 เอกสาร & ส่งออก: ข้อมูลหน้าปก (ลิงก์ไปหน้า 1), ส่งออกข้อมูล (Excel / สำรอง .json), โครงเอกสาร Spec และเอกสารตามแบบฟอร์ม -->
+  <!-- หน้า 5 เอกสาร & ส่งออก: ศูนย์รวมการส่งออกทุกแบบเป็นการ์ด (ข้อมูล: Excel / Excel Scenario / สำรอง .json · Flow: PDF / draw.io · เอกสาร: Spec / FRD / SRS / UAT / CR / รับรองผล) -->
   <section id="pane-doc" class="pane" aria-labelledby="nav-doc" hidden style="flex-direction:column;gap:12px">
-    <div class="steps3"><button data-nav="info"><b>1</b> ข้อมูลหน้าปก</button><button data-goto="docOut"><b>2</b> เลือกกฎ / ตรวจโครงเอกสาร</button><button data-goto="docAct"><b>3</b> ส่งออก PDF / Word</button><button data-goto="fmBox"><b>4</b> เอกสารตามแบบฟอร์ม (FRD / SRS / UAT / CR)</button></div>
-    <div class="panel docinfo"><span class="help">ข้อมูลหน้าปก: <b id="docInfoSum"></b></span><span class="help">ข้อมูลหน้าปกแก้ได้ที่ <button class="linkbtn" data-nav="info">1 ข้อมูลโครงการ</button></span></div>
-    <div class="panel docout" id="dataOut"><h3>ส่งออกข้อมูล</h3><div class="ioact"><button id="btnXlsx" title="ส่งออกข้อมูลปัจจุบันพร้อมคอลัมน์รหัส ใช้แก้ไขแล้วนำเข้ากลับเพื่ออัปเดต">⤓ ส่งออก Excel (ข้อมูลปัจจุบัน)</button><button id="pfBackup" data-ro title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ สำรองข้อมูลทั้งหมด (.json)</button></div></div>
-    <div class="panel docout" id="docOut"><h3>โครงเอกสาร</h3><div id="docOutline"></div><div class="docact" id="docAct"><span class="help">จะส่งออก <b id="docCount"></b></span><button id="btnPdf" class="primary">⤓ เอกสาร Spec (PDF)</button><button id="btnDocx" class="primary">⤓ เอกสาร Spec (Word)</button></div></div>
-    <!-- เอกสารตามแบบฟอร์ม: FRD / SRS / UAT / CR (แนวตั้ง A4, ข้อมูลที่ระบบไม่มีเว้นว่างให้กรอกใน Word) -->
-    <div class="panel docout" id="fmBox"><h3>เอกสารตามแบบฟอร์ม</h3><p class="help" style="margin:0 0 10px">FRD · SRS · UAT · Change Request ตามรูปแบบเอกสารของโครงการ · กรอกจากกฎ Flow ขั้นตอน Scenario และข้อมูลเอกสารที่มีอยู่ ส่วนที่ระบบไม่มีข้อมูล (เลขที่เอกสาร ความสำคัญ ผู้ลงนาม นิยามคำศัพท์ ภาพหน้าจอ ฯลฯ) จะเว้นว่างไว้ให้กรอกต่อใน Word</p><div class="fmcards" id="fmCards"></div></div>
+    <div class="phead"><h2>เอกสาร &amp; ส่งออก</h2><p class="help">ไฟล์ทุกแบบที่ส่งออกได้อยู่ที่นี่ที่เดียว · เลือกขอบเขตในการ์ด แล้วกดปุ่มดาวน์โหลดด้านล่างการ์ด</p>
+      <p class="help docinfo0">ข้อมูลหน้าปก: <b id="docInfoSum"></b> · แก้ได้ที่ <button class="linkbtn" data-nav="info">1 ข้อมูลโครงการ</button></p></div>
+    <!-- การ์ดส่งออก เรียงตามกลุ่ม ข้อมูล → Flow → เอกสาร (กริด 3 / 2 / 1 คอลัมน์ตามความกว้าง) -->
+    <div class="exgrid" id="exGrid">
+      <section class="excard" id="exXlsxCard"><span class="exg">ข้อมูล</span><b class="ext">Excel กฎและขั้นตอน</b><span class="exd">ข้อมูลปัจจุบันพร้อมคอลัมน์รหัส (หัวคอลัมน์ไทย หรือ English) แก้ไขแล้วนำเข้ากลับเพื่ออัปเดตได้</span>
+        <div class="exgo"><button id="btnXlsx" class="primary" title="ส่งออกข้อมูลปัจจุบันพร้อมคอลัมน์รหัส ใช้แก้ไขแล้วนำเข้ากลับเพื่ออัปเดต">⤓ Excel</button></div></section>
+      <section class="excard" id="exScCard"><span class="exg">ข้อมูล</span><b class="ext">Excel Test Scenarios</b><span class="exd">ทุก Scenario พร้อมผลทดสอบ แก้ไขแล้วนำเข้ากลับได้</span>
+        <div class="exgo"><button id="scXlsx" class="primary" title="ส่งออกทุก Scenario พร้อมผลทดสอบ แก้แล้วนำเข้ากลับได้">⤓ Excel</button></div></section>
+      <section class="excard" id="exBkCard" data-ro><span class="exg">ข้อมูล</span><b class="ext">สำรองข้อมูลทั้งหมด</b><span class="exd">ทุกโปรไฟล์ของพื้นที่นี้ + ข้อมูลที่เปิดอยู่ เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง</span>
+        <div class="exgo"><button id="pfBackup" class="primary" data-ro title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ .json</button></div></section>
+      <section class="excard" id="exFlowCard"><span class="exg">Flow</span><b class="ext">ภาพ Flow</b><span class="exd">Flow chart ทีละ Flow · PDF ขนาดอ่านได้ (Flow ยาวแบ่งหลายหน้า A3) หรือไฟล์ draw.io แก้ไขต่อได้ · ใช้ทิศทางและ Lane ตามที่ตั้งไว้ในหน้า Flow</span>
+        <div class="exscope"><label class="help exflow">Flow <select class="field" id="exFlow" aria-label="Flow ที่จะส่งออก"></select></label></div>
+        <div class="exgo"><button id="flowPdf" class="primary" title="ส่งออก Flow chart ที่เลือกเป็น PDF (ใช้เส้นที่จัดไว้ · Flow ยาวแบ่งหลายหน้า A3)">⤓ PDF</button><button id="flowDrawio" title="ส่งออก Flow ที่เลือกเป็นไฟล์ draw.io (.drawio) แก้ไขต่อใน draw.io / diagrams.net ได้">⤓ draw.io</button></div></section>
+      <section class="excard docout" id="docOut"><span class="exg">เอกสาร</span><b class="ext">เอกสาร Spec</b><span class="exd">Functional Spec: สรุปฟังก์ชัน กฎทางธุรกิจ และ Flow · จะส่งออก <b id="docCount"></b></span>
+        <div class="exscope"><details class="exmore" id="docScope"><summary>เลือกขอบเขต / ตรวจโครงเอกสาร ▾</summary><div id="docOutline"></div></details></div>
+        <div class="exgo" id="docAct"><button id="btnPdf" class="primary">⤓ PDF</button><button id="btnDocx" class="primary">⤓ Word</button></div></section>
+      <!-- เอกสารตามแบบฟอร์ม: FRD / SRS / UAT / CR (renderFormDocs วาดการ์ดลงที่นี่ แนวตั้ง A4 ข้อมูลที่ระบบไม่มีเว้นว่างให้กรอกใน Word) -->
+      <div class="fmcards" id="fmCards"></div>
+      <section class="excard" id="exSignCard"><span class="exg">เอกสาร</span><b class="ext">เอกสารรับรองผล</b><span class="exd">เอกสารรับรองผลการทดสอบ E2E / System แยกรายฟังก์ชัน พร้อมส่วนลงนาม · เลือกขอบเขตในหน้าต่างถัดไป</span>
+        <div class="exgo"><button id="scSign" class="primary" title="เอกสารรับรองผลการทดสอบ (PDF / Word) แยกรายฟังก์ชัน พร้อมส่วนลงนาม">⤓ PDF / Word…</button></div></section>
+    </div>
   </section>
 
-  <!-- หน้า นำเข้าไฟล์ / แม่แบบ & คู่มือ: ปุ่มนำเข้าแต่ละแบบ (พรีวิวก่อนยืนยันเสมอ) และดาวน์โหลดแม่แบบ / คู่มือ -->
+  <!-- หน้า นำเข้าไฟล์ / แม่แบบ & คู่มือ: ปุ่มนำเข้าเดียว + วางไฟล์ (ตรวจชนิดไฟล์ให้ พรีวิวก่อนยืนยันเสมอ), ลิงก์เลือกชนิดเอง และดาวน์โหลดแม่แบบ / คู่มือ -->
   <section id="pane-io" class="pane" aria-labelledby="navTpl" hidden style="flex-direction:column;gap:12px">
     <div class="phead"><h2>นำเข้าไฟล์ / แม่แบบ &amp; คู่มือ</h2><p class="help">ทุกการนำเข้าแสดงหน้าพรีวิวก่อน และรวมกับข้อมูลเดิม (ไม่แทนที่) · ข้อมูลจะถูกเขียนเมื่อกด ✓ ยืนยันนำเข้า เท่านั้น</p></div>
     <div class="iogrid">
-      <section class="panel iocard" id="ioImp"><h3>⤒ นำเข้าไฟล์</h3>
-        <label class="btn iobtn" data-ro title="นำเข้าไฟล์ Excel ตามแม่แบบ (รวมกับข้อมูลเดิม ไม่แทนที่) · ดูผลในหน้าพรีวิวก่อนยืนยัน"><b>⤒ นำเข้า Excel กฎและขั้นตอน</b><span class="m">ไฟล์ตามแม่แบบ Excel หรือไฟล์ที่ส่งออกจากเครื่องมือนี้ (.xlsx)</span><input type="file" id="fileIn" accept=".xlsx,.xls"></label>
-        <button class="iobtn" id="ioScImp" data-ro title="นำเข้าไฟล์ Scenario (E2E / System) พร้อมตรวจกับ Flow ก่อนยืนยัน"><b>⤒ นำเข้า Scenario</b><span class="m">ไฟล์ตามแม่แบบ Scenario E2E UAT / System Test Case (.xlsx)</span></button>
-        <label class="btn iobtn" data-ro title="นำเข้าไฟล์สำรอง .json จากเครื่องอื่น เข้าที่เก็บของหน้านี้"><b>⤒ นำเข้าข้อมูลสำรอง (.json)</b><span class="m">ไฟล์จาก ⤓ สำรองข้อมูลทั้งหมด ของเครื่องอื่น (เพิ่มเป็นโปรไฟล์)</span><input type="file" id="pfRestore" accept=".json,application/json"></label>
-        <p class="help" style="margin:4px 0 0">ไฟล์ draw.io นำเข้าที่หน้า <button class="linkbtn" data-nav="flow">3 Flow</button> (นำเข้าเข้า Flow ที่เปิดอยู่)</p>
+      <section class="panel iocard iodrop" id="ioImp"><h3>⤒ นำเข้าไฟล์</h3>
+        <div class="dropz" id="ioDrop" data-ro><span class="help">วางไฟล์ที่นี่ หรือกดเลือกไฟล์ · ระบบตรวจชนิดไฟล์ให้: <b>Excel กฎและขั้นตอน</b> · <b>Excel Scenario</b> · <b>draw.io</b> (เข้า Flow ที่เปิดอยู่) · <b>ไฟล์สำรอง .json</b> แล้วแสดงหน้าพรีวิวก่อนยืนยันเหมือนเดิม</span>
+          <label class="btn primary" id="smartBtn" title="เลือกไฟล์ .xlsx / .drawio / .xml / .svg / .json">⤒ เลือกไฟล์…<input type="file" id="smartIn" accept=".xlsx,.xls,.drawio,.xml,.svg,.json,application/json"></label></div>
+        <p class="help iomore" data-ro>หรือเลือกชนิดเอง: <label class="btn linkbtn" title="นำเข้าไฟล์ Excel ตามแม่แบบ (รวมกับข้อมูลเดิม ไม่แทนที่) · ดูผลในหน้าพรีวิวก่อนยืนยัน">Excel กฎและขั้นตอน<input type="file" id="fileIn" accept=".xlsx,.xls"></label> · <button class="linkbtn" id="ioScImp" title="นำเข้าไฟล์ Scenario (E2E / System) พร้อมตรวจกับ Flow ก่อนยืนยัน">Scenario</button><input type="file" id="scenIn" accept=".xlsx,.xls" hidden> · <label class="btn linkbtn" title="นำเข้าไฟล์สำรอง .json จากเครื่องอื่น เข้าที่เก็บของหน้านี้ (เพิ่มเป็นโปรไฟล์)">ไฟล์สำรอง .json<input type="file" id="pfRestore" accept=".json,application/json"></label> · draw.io นำเข้าได้ที่หน้า <button class="linkbtn" data-nav="flow">3 Flow</button> ด้วย</p>
         <p class="help ronly" style="margin:4px 0 0">คุณมีสิทธิ์ดูอย่างเดียวในลูกค้านี้ จึงนำเข้าไฟล์ไม่ได้</p>
       </section>
       <section class="panel iocard" id="ioTpl"><h3>⤓ แม่แบบ &amp; คู่มือ</h3>
@@ -998,7 +1029,7 @@ function updSel(t){
 }
 // stickFilterRow: ให้แถวตัวกรองคอลัมน์ติดใต้หัวตารางเวลาเลื่อน
 function stickFilterRow(t){ const tbl=$(t==="rules"?"#rulesTable":"#stepsTable"); const h=tbl?.querySelector("thead tr:first-child")?.offsetHeight||0; tbl?.querySelectorAll("tr.cfrow th").forEach(th=>th.style.top=h+"px"); }
-// ติ๊ก/ยกเลิก checkbox ของแถว หรือ "เลือกทั้งหมด" (เฉพาะแถวที่แสดง)
+// เลือก/ยกเลิก checkbox ของแถว หรือ "เลือกทั้งหมด" (เฉพาะแถวที่แสดง)
 document.addEventListener("change", e=>{
   const c=e.target.closest?.("[data-sel]"), a=e.target.closest?.("[data-selall]");
   if (c){ const t=c.dataset.sel; const tr=c.closest("tr"); const k=selKey(t,rowOf(t,tr)); c.checked?SEL[t].add(k):SEL[t].delete(k); updSel(t); }
@@ -1637,7 +1668,7 @@ function aiTopicData(kind, val){
     flows:flows.map(f=>({id:f, name:flowList().find(x=>x.id===f)?.name||"", steps:S.filter(s=>flowOf(s)===f).map(s=>pick(s,["id","name","type","lane","system","next","rule","note"]))}))};
 }
 // aiPrompt: สร้างข้อความสั่ง AI (ภาษาไทย) ให้ตอบเป็น JSON ของ Scenario ที่อ้าง Step ID จริงและป้ายทางเลือก
-// ตรวจความเกี่ยวข้องของโจทย์ (relevant:false) และขอข้อความเงื่อนไขตามรูปแบบ "เงื่อนไข… / ขั้นที่ n"
+// ตรวจความเกี่ยวข้องของโจทย์ (relevant:false) และขอข้อความเงื่อนไขตามรูปแบบ "เงื่อนไข… / ขั้นที่ n" และสั่งให้ใช้ภาษาทางการ (ห้ามใช้คำไม่เป็นทางการ ให้ใช้ "เลือก")
 function aiPrompt(topic, data, n, extra){
   return `คุณเป็น Business Analyst / QA ระบบ WMS-OMS ช่วยเขียน "Scenario Guide" สำหรับทีม Dev และผู้ทดสอบ เป็นภาษาไทย (ศัพท์ระบบใช้อังกฤษได้)
 หัวข้อ: ${topic}
@@ -1645,6 +1676,7 @@ ${extra?`โจทย์เพิ่มเติมจากผู้ใช้: 
 ขั้นแรก ตรวจว่าโจทย์เพิ่มเติมจากผู้ใช้เกี่ยวข้องกับหัวข้อ กฎ หรือ Flow ด้านล่างหรือไม่ (เช่น งานคลังสินค้า Order ระบบ) ถ้าไม่เกี่ยวเลย เช่น เรื่องการ์ตูน ดารา อาหาร ให้ตอบเพียง {"relevant":false,"reason":"อธิบายสั้นๆ เป็นภาษาไทย"} แล้วหยุด
 ถ้าเกี่ยวข้องหรือไม่มีโจทย์เพิ่มเติม ให้ใช้เฉพาะกฎและ Flow ด้านล่าง ห้ามแต่งกฎใหม่ ถ้าข้อมูลไม่พอให้ใส่ในช่อง open_questions
 ทุก step ต้องอ้าง Step ID จริงจากข้อมูล Flow ในช่อง "step" (เป็น array เรียงตามลำดับที่เกิด และเดินตาม Next Step ของ Flow เท่านั้น ห้ามข้ามขั้นที่คนทำ) ถ้าผ่านขั้น Decision ให้ใส่ป้ายทางที่เลือก (ตามป้ายใน Next Step เช่น "ใช่") ในช่อง "branch" เรียงตาม Decision ที่ผ่าน · Scenario หนึ่งอยู่ใน Flow เดียว เริ่มที่ขั้น Start และจบที่ขั้น End ถ้าทำได้
+ใช้ภาษาทางการทุกข้อความ ห้ามใช้คำว่า "ติ๊ก" ให้ใช้ "เลือก" แทน (ในช่องตารางที่บอกว่าเลือกแล้ว ใช้ "Checked")
 เมื่อต้องอธิบายเงื่อนไขหรือการคำนวณ (ใน given, expected หรือ open_questions) ให้เขียนตามรูปแบบนี้ ขึ้นบรรทัดใหม่ด้วย \\n ใน JSON string: บรรทัดแรก "เงื่อนไข<เรื่อง>" แล้วแบ่งเป็น "ขั้นที่ 1 <ชื่อขั้น>", "ขั้นที่ 2 …" ตามด้วยประโยคสั้นๆ ว่าทำอะไร · ข้อย่อยขึ้นต้นด้วย "• " · ตารางเทียบค่าให้มีแถวหัวตาราง และคั่นคอลัมน์ด้วย \\t (เช่น "QTY รวม\\tผลที่ได้") · ปิดท้ายด้วย "ตัวอย่าง …" แสดงค่าที่ใส่ ผลที่ได้ และสิ่งที่ส่งกลับ · ใช้ภาษาง่าย ประโยคสั้น ชื่อระบบ/ฟิลด์เป็นภาษาอังกฤษ
 สร้าง ${n} Scenario ครอบคลุม: กรณีปกติ, กรณีแบ่ง/ข้อมูลหลายชุด, ข้อยกเว้น, ยกเลิก/ผิดพลาด และ Edge case (ขอบเขตตัวเลข) ใช้ตัวเลขจริงเป็นตัวอย่าง และคำนวณตามกฎให้ถูกต้อง
 
@@ -2673,11 +2705,14 @@ function drawioXML(L, steps, flow){
   const name = `${flow.id} ${flow.name}`;
   return `<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="Rules &amp; Flow Builder" type="device"><diagram id="${X(flow.id)}" name="${X(name.slice(0,60))}"><mxGraphModel dx="${L.W}" dy="${L.H}" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="${Math.ceil(L.W)}" pageHeight="${Math.ceil(L.H)}" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells}</root></mxGraphModel></diagram></mxfile>`;
 }
-// ปุ่ม ⤓ draw.io: วาด Flow ปัจจุบันตามมุมมองที่เลือก แล้วดาวน์โหลดเป็น .drawio
+// exFlowId: Flow ที่เลือกในการ์ดภาพ Flow ของหน้า 5 (ไม่มี/ไม่พบ = Flow ที่เปิดอยู่); exFlowSteps: ขั้นตอนของ Flow นั้นตามลำดับแถว
+function exFlowId(){ const v=$("#exFlow")?.value; return flowList().some(f=>f.id===v) ? v : curFlow; }
+function exFlowSteps(id){ return state.steps.filter(s=>(s.flow||"(ไม่ระบุ)")===id); }
+// ปุ่ม ⤓ draw.io (การ์ดภาพ Flow หน้า 5): วาด Flow ที่เลือกตามทิศทาง / Lane ที่ตั้งไว้ในหน้า Flow แล้วดาวน์โหลดเป็น .drawio
 $("#flowDrawio").addEventListener("click", e => busy(e.currentTarget, "กำลังสร้าง…", async () => {
-  const fl=flowList().find(f=>f.id===curFlow); if(!fl) throw new Error("ยังไม่ได้เลือก Flow");
-  const steps=curSteps().map(r=>r.s);
-  const L = await layoutFlow(steps, {dir:$("#optDir").value, lanes:$("#optLane").checked, flow:curFlow});
+  const fid=exFlowId(), fl=flowList().find(f=>f.id===fid); if(!fl) throw new Error("ยังไม่ได้เลือก Flow");
+  const steps=exFlowSteps(fid);
+  const L = await layoutFlow(steps, {dir:$("#optDir").value, lanes:$("#optLane").checked, flow:fid});
   if (!L.count) throw new Error("Flow นี้ยังไม่มีขั้นตอน");
   const safe = `${fl.id}_${fl.name}`.replace(/[\\/:*?"<>|]+/g,"_").replace(/\s+/g,"_").slice(0,80);
   await saveFile(`${safe}.drawio`, new Blob([drawioXML(L, steps, fl)], {type:"application/xml"}));
@@ -2893,12 +2928,12 @@ const DIO_F=["name","type","lane","system","rule","desc","next","note"];
 $("#dioIn").addEventListener("change", async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
   try{ await dioImport(f); }catch(err){ console.error(err); toast("นำเข้า draw.io ไม่สำเร็จ: "+(err?.message||err), 6000); } });
 // ===== หมวด: PDF เฉพาะ Flow นี้ (ภาพขนาดอ่านได้) =====
-// ปุ่ม ⤓ PDF เฉพาะ Flow นี้: 1 หน้า A4/A3 ถ้าพิมพ์แล้วอ่านได้ (≥ FLOW_MIN_MM มม./px ≈ 8 pt) ไม่เช่นนั้นตัดเป็นหลายหน้า A3
+// ปุ่ม ⤓ PDF ของการ์ดภาพ Flow (หน้า 5 เดิมคือ ⤓ PDF เฉพาะ Flow นี้) ใช้ Flow ที่เลือกในการ์ด: 1 หน้า A4/A3 ถ้าพิมพ์แล้วอ่านได้ (≥ FLOW_MIN_MM มม./px ≈ 8 pt) ไม่เช่นนั้นตัดเป็นหลายหน้า A3
 // ในช่องว่างระหว่างกล่อง (ชื่อ Lane ซ้ำทุกหน้า, "หน้า n/N · แถว · คอลัมน์")
 $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลังสร้าง PDF…", async () => {
   if (!window.jspdf) throw new Error("ตัวสร้าง PDF ยังโหลดไม่เสร็จ");
-  const fl=flowList().find(f=>f.id===curFlow); if(!fl) throw new Error("ยังไม่ได้เลือก Flow");
-  const L = await layoutFlow(curSteps().map(r=>r.s), {dir:$("#optDir").value, lanes:$("#optLane").checked, flow:curFlow});
+  const fid=exFlowId(), fl=flowList().find(f=>f.id===fid); if(!fl) throw new Error("ยังไม่ได้เลือก Flow");
+  const L = await layoutFlow(exFlowSteps(fid), {dir:$("#optDir").value, lanes:$("#optLane").checked, flow:fid});
   if (!L.count) throw new Error("Flow นี้ยังไม่มีขั้นตอน");
   // one page if the drawing prints at a readable size (A4, else A3); otherwise A3 pieces at the minimum size, cut between boxes
   const PADX=24, HEADY=64, PADB=24, SZ={a4:[297,210], a3:[420,297]}, M=10;
@@ -2953,14 +2988,57 @@ function showTab(t){
   $("#gfBar").hidden = !(t==="rules" || t==="flow");
   try{ localStorage.setItem("rfb-tab",t); }catch(e){}
   if (t==="flow") renderDiagram();
-  if (t==="doc") renderDocOutline();
+  if (t==="doc"){ renderExFlow(curFlow); renderDocOutline(); }
   if (t==="scen") renderScenList();
   if (t==="info") renderSiteCard();
 }
 // ปุ่มใดๆ ที่มี data-nav (เมนูซ้าย ลิงก์ในหน้า) เปิดหน้านั้นและเลื่อนขึ้นบนสุด; ปุ่ม 1-2-3 ในหน้าเอกสารเลื่อนไปยังส่วนนั้น
 document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-nav]"); if (!b) return; showTab(b.dataset.nav); const c=$("#content"); if (c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"}); });
-/* Spec tab: the 1-2-3 steps jump to their section */
-document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{ const el=$("#"+b.dataset.goto); if (el){ if (el.tagName==="DETAILS") el.open=true; el.scrollIntoView({behavior:"smooth", block:"start"}); } }));
+// renderExFlow: เติมรายการ Flow ในการ์ดภาพ Flow ของหน้า 5 และเลือก Flow id (ไม่พบ = Flow แรก); ไม่มี Flow = ปิดปุ่ม PDF / draw.io
+function renderExFlow(id){ const sel=$("#exFlow"), FL=flowList(); if (!sel) return;
+  sel.innerHTML = FL.map(f=>`<option value="${esc(f.id)}">${esc(f.id)} · ${esc(f.name||"")}</option>`).join("") || `<option value="">ยังไม่มี Flow</option>`;
+  sel.value = FL.some(f=>f.id===id) ? id : (FL[0]?.id||"");
+  ["#flowPdf","#flowDrawio"].forEach(b=>{ $(b).disabled=!FL.length; }); }
+// goExport: เปิดหน้า 5 เอกสาร & ส่งออก แล้วเลื่อนไปที่การ์ด cardId และกระพริบกรอบการ์ด; flow = Flow ที่จะเลือกไว้ในการ์ดภาพ Flow
+function goExport(cardId, flow){ showTab("doc"); if (flow) renderExFlow(flow);
+  const c=$("#"+cardId); if (!c) return; c.scrollIntoView({behavior:"smooth", block:"center"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"), 1600); }
+// ปุ่ม ⤓ ส่งออก… ในหน้า Flow: เปิดหน้า 5 ที่การ์ดภาพ Flow โดยเลือก Flow ที่เปิดอยู่ไว้
+$("#flowExp").addEventListener("click", ()=>goExport("exFlowCard", curFlow));
+
+// ===== หมวด: นำเข้าไฟล์ปุ่มเดียว (ตรวจชนิดไฟล์แล้วส่งต่อให้ตัวนำเข้าเดิม) =====
+// smartPick: เปิดหน้าต่างเลือกไฟล์ของปุ่ม ⤒ นำเข้าไฟล์ (ผู้ดูอย่างเดียว = แจ้งว่านำเข้าไม่ได้)
+function smartPick(){ if (isRO()) return roToast(); $("#smartIn").click(); }
+// SMART_SHEETS: ข้อความรายชื่อชีทที่รู้จัก ใช้แจ้งเมื่อไฟล์ Excel ไม่ตรงแม่แบบใด
+const SMART_SHEETS = "กฎและขั้นตอน: <b>Rules</b> / <b>กฎทางธุรกิจ</b>, <b>Steps</b> / <b>ขั้นตอนงาน</b> (ไม่บังคับ: Info / ข้อมูลเอกสาร, Sites, Users / ผู้ใช้งาน) · Scenario: <b>UAT Steps</b> / <b>ขั้นตอน UAT</b>, <b>Test Cases</b> / <b>กรณีทดสอบ</b>";
+// smartImport: ตรวจชนิดไฟล์ f จากนามสกุล (และชื่อชีทของไฟล์ Excel) แล้วส่งต่อ: .json → ไฟล์สำรอง, .drawio/.xml/.svg → draw.io เข้า Flow ที่เปิดอยู่,
+// Excel ชีทกฎ/ขั้นตอน → นำเข้า Excel, ชีท Scenario → นำเข้า Scenario, มีทั้งสองแบบ = ถามก่อน, ไม่รู้จัก = แจ้งชื่อชีทที่ใช้ได้; ไม่แก้ตัวอ่านเดิม
+async function smartImport(f){
+  if (!f) return; if (isRO()) return roToast();
+  const ext=(/\.([^.]+)$/.exec(f.name)||[])[1]?.toLowerCase()||"";
+  if (ext==="json") return pfRestoreFile(f);
+  if (["drawio","xml","svg"].includes(ext)){
+    if (!flowList().length) return toast("ยังไม่มี Flow ให้นำเข้าไฟล์ draw.io · กรุณาสร้าง Flow ที่หน้า 3 Flow ก่อน", 6000);
+    try{ await dioImport(f); }catch(err){ console.error(err); toast("นำเข้า draw.io ไม่สำเร็จ: "+(err?.message||err), 6000); } return; }
+  if (!["xlsx","xls","xlsm"].includes(ext)) return toast(`ไม่รู้จักชนิดไฟล์ "${f.name}" · ใช้ได้: .xlsx (กฎและขั้นตอน / Scenario), .drawio / .xml / .svg (draw.io), .json (ไฟล์สำรอง)`, 7000);
+  if (!window.XLSX) return toast("ตัวอ่าน Excel ยังโหลดไม่เสร็จ กรุณาลองใหม่");
+  let wbk; try{ wbk=XLSX.read(await f.arrayBuffer(), {type:"array", bookSheets:true}); }catch(err){ console.error(err); return toast("อ่านไฟล์ไม่สำเร็จ: "+(err?.message||err), 5000); }
+  const low=wbk.SheetNames.map(n=>n.trim().toLowerCase());
+  const isRules=["rules","steps","info","sites","users"].some(k=>SHEETNAMES[k].some(n=>low.includes(n)));
+  const isScen=!!(scFindSheet(wbk,"uatSteps") || scFindSheet(wbk,"tc"));
+  if (isRules && isScen){ modal({title:`นำเข้า ${esc(f.name)}`, body:`<p style="margin-top:0">ไฟล์นี้มีทั้งชีทกฎ / ขั้นตอน และชีท Scenario · กรุณาเลือกข้อมูลที่จะนำเข้า (นำเข้าอีกแบบได้ภายหลังด้วยไฟล์เดิม)</p>`,
+      actions:[{label:"ยกเลิก", cls:"ghost", onClick:closeModal}, {label:"นำเข้า Scenario", onClick:()=>{ closeModal(); scImportFile(f); }}, {label:"นำเข้ากฎและขั้นตอน", cls:"primary", onClick:()=>{ closeModal(); xlImportFile(f); }}]}); return; }
+  if (isRules) return xlImportFile(f);
+  if (isScen) return scImportFile(f);
+  modal({title:"นำเข้าไม่ได้: ไม่รู้จักไฟล์ Excel นี้", body:`<div class="mdwarn">ไม่พบชีทตามแม่แบบ · ชีทในไฟล์: ${wbk.SheetNames.map(x=>`"${esc(x)}"`).join(", ")}</div><p>ชื่อชีทที่ใช้ได้: ${SMART_SHEETS}</p><p class="help">ดาวน์โหลดแม่แบบได้ที่การ์ด ⤓ แม่แบบ &amp; คู่มือ · ชีทตัวอย่างสีส้มไม่ถูกนำเข้า</p>`, actions:[{label:"ปิด", onClick:closeModal}]});
+}
+// ปุ่ม ⤒ นำเข้าไฟล์ (เมนูซ้าย) เปิดหน้าต่างเลือกไฟล์ทันที; ช่องเลือกไฟล์ #smartIn ส่งให้ smartImport
+$("#navImp").addEventListener("click", smartPick);
+$("#smartIn").addEventListener("change", e=>{ const f=e.target.files[0]; e.target.value=""; if (f) smartImport(f); });
+// ลากไฟล์มาวางบนการ์ดนำเข้า: ไฮไลต์ระหว่างลาก แล้วส่งไฟล์แรกให้ smartImport (ผู้ดูอย่างเดียววางไม่ได้)
+{ const z=$("#ioImp"), dz=$("#ioDrop"), hasF=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+  z.addEventListener("dragover", e=>{ if (!hasF(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = isRO() ? "none" : "copy"; dz.classList.add("over"); });
+  z.addEventListener("dragleave", e=>{ if (!z.contains(e.relatedTarget)) dz.classList.remove("over"); });
+  z.addEventListener("drop", e=>{ if (!hasF(e)) return; e.preventDefault(); dz.classList.remove("over"); smartImport(e.dataTransfer.files[0]); }); }
 // ===== หมวด: Scenario (E2E UAT / System Test Case) และตัวตรวจ scCheck =====
 /* ===================== 🧪 Scenarios (batch D, 2026-12-08) =====================
    state.scenarios = [{id E2E-001 | SYS-<prefix>-001, type "E2E"|"SYS", name, main, flow (SYS), caseType, priority, ruleTarget[], precondition,
@@ -3524,7 +3602,7 @@ function scImportFile(f){ return (async()=>{
   try{
     scEnsure(); const wbk=XLSX.read(await f.arrayBuffer(), {type:"array", cellDates:true}), B=scParseBook(wbk);
     if (!B.found){ const isRules = wbk.SheetNames.some(n=>[...SHEETNAMES.rules, ...SHEETNAMES.steps].includes(n.trim().toLowerCase()));
-      modal({title:"นำเข้าไม่ได้: ไม่พบชีท Scenario", body:`<div class="mdwarn">ไม่พบชีท Scenario · ชีทในไฟล์: ${wbk.SheetNames.map(x=>`"${esc(x)}"`).join(", ")}</div>${isRules?`<p>ไฟล์นี้เป็นไฟล์กฎ / ขั้นตอน ให้ใช้ <b>📁 ไฟล์ → ⤒ นำเข้า Excel</b></p>`:""}<p>ชื่อชีทที่ใช้ได้: <b>UAT Steps</b> / <b>ขั้นตอน UAT</b> (ไม่บังคับ: UAT Scenarios / สถานการณ์ UAT) · <b>Test Cases</b> / <b>กรณีทดสอบ</b> · Sign-off / ผู้ลงนาม</p><p class="help">ดาวน์โหลดแม่แบบได้จากปุ่ม ⤓ แม่แบบ Scenario · ชีทตัวอย่างสีส้มไม่ถูกนำเข้า</p>`, actions:[{label:"ปิด", onClick:closeModal}]}); return; }
+      modal({title:"นำเข้าไม่ได้: ไม่พบชีท Scenario", body:`<div class="mdwarn">ไม่พบชีท Scenario · ชีทในไฟล์: ${wbk.SheetNames.map(x=>`"${esc(x)}"`).join(", ")}</div>${isRules?`<p>ไฟล์นี้เป็นไฟล์กฎ / ขั้นตอน ให้ใช้ <b>⤒ นำเข้าไฟล์</b> (ระบบตรวจชนิดไฟล์ให้)</p>`:""}<p>ชื่อชีทที่ใช้ได้: <b>UAT Steps</b> / <b>ขั้นตอน UAT</b> (ไม่บังคับ: UAT Scenarios / สถานการณ์ UAT) · <b>Test Cases</b> / <b>กรณีทดสอบ</b> · Sign-off / ผู้ลงนาม</p><p class="help">ดาวน์โหลดแม่แบบได้จากปุ่ม ⤓ แม่แบบ Scenario · ชีทตัวอย่างสีส้มไม่ถูกนำเข้า</p>`, actions:[{label:"ปิด", onClick:closeModal}]}); return; }
     if (!B.list.length && !B.sign.length){ toast(`ไม่มีข้อมูลให้นำเข้า (ชีท Scenario ว่าง) · ชีทตัวอย่างไม่ถูกนำเข้า ให้คัดลอกแถวไปวางในชีทหลัก`, 7000); return; }
     const plan=scPlan(B); let PFNAME = !PF.cur ? ($("#pfName").value.trim() || f.name.replace(/\.[^.]+$/,"").replace(/_\d{8}-\d{4}$/,"")) : "";
     // n: จำนวนรายการตามผล; cnt: ป้ายจำนวน Error/Warning/Info
@@ -3785,10 +3863,10 @@ $("#scFilters").addEventListener("change", e=>{ const k=e.target.id?.slice(3).to
 $("#scCovFlow").addEventListener("change", renderScenCov);
 $("#scAddE2E").addEventListener("click", ()=>{ $("#mScAdd").open=false; if (isRO()) return roToast(); scOpen(null,"E2E"); });
 $("#scAddSYS").addEventListener("click", ()=>{ $("#mScAdd").open=false; if (isRO()) return roToast(); scOpen(null,"SYS"); });
-$("#scImp").addEventListener("click", ()=>{ if (isRO()) return roToast(); $("#scenIn").click(); });
 $("#scenIn").addEventListener("change", e=>{ const f=e.target.files[0]; e.target.value=""; if (f) scImportFile(f); });
-$("#scTpl").addEventListener("click", scTplModal);
-// ปุ่มในหน้า นำเข้าไฟล์ / แม่แบบ: นำเข้า Scenario และแม่แบบ Scenario ใช้การทำงานเดียวกับปุ่มในหน้า Scenario
+// ปุ่ม ⤓ ส่งออก… ในหน้า Scenario: เปิดหน้า 5 ที่การ์ด Excel Test Scenarios
+$("#scExp").addEventListener("click", ()=>goExport("exScCard"));
+// ปุ่มในหน้า นำเข้าไฟล์ / แม่แบบ: นำเข้า Scenario (เลือกชนิดเอง) และแม่แบบ Scenario (ย้ายมาจากหน้า Scenario, Ver 2026-12-16 phase 2)
 $("#ioScImp").addEventListener("click", ()=>{ if (isRO()) return roToast(); $("#scenIn").click(); });
 $("#ioScTpl").addEventListener("click", scTplModal);
 $("#scXlsx").addEventListener("click", ()=>scXlsx());
@@ -3810,7 +3888,7 @@ function specSuffix(){ if(!specEx().size) return ""; const m=[...new Set(specRul
 // docOpen = กลุ่มกฎหลักที่เปิดขยายอยู่ในโครงเอกสาร
 const docOpen=new Set();
 // renderDocOutline: วาดโครงเอกสาร Spec: หัวข้อ 1 กฎ (checkbox รายกฎหลัก/รายกฎ) และหัวข้อ 2 Flow (2.g กฎหลัก → 2.g.m Flow)
-// ปิดปุ่มส่งออกเมื่อไม่มีอะไรให้ส่งออก
+// ปิดปุ่มส่งออกเมื่อไม่มีอะไรให้ส่งออก; วาดรายการ Flow ของการ์ดภาพ Flow และการ์ดเอกสารตามแบบฟอร์มด้วย
 function renderDocOutline(){
   const NOM="(ยังไม่ระบุ Main Function)", ex=specEx(), GA=ruleGroups(), SR=specRules(), G=ruleGroups(SR), fl=specFlows(), allF=flowList();
   const order=G.map(g=>g.main).filter(m=>m!==NOM); fl.forEach(f=>{ if(f.main && !order.includes(f.main)) order.push(f.main); });
@@ -3831,9 +3909,9 @@ function renderDocOutline(){
   $("#docOutline").querySelectorAll("[data-mixed]").forEach(c=>c.indeterminate=true);
   const none=!SR.length && !fl.length; ["#btnPdf","#btnDocx"].forEach(b=>{ $(b).disabled=none; });
   $("#docCount").textContent = `${SR.length} กฎ · ${fl.length} Flow`;
-  renderFormDocs();
+  renderExFlow($("#exFlow").value||curFlow); renderFormDocs();
 }
-// เปิด/ปิดกลุ่ม, ติ๊กกฎ/กฎหลัก (เก็บใน state.docEx), ปุ่มเลือกทั้งหมด/ไม่เลือก
+// เปิด/ปิดกลุ่ม, เลือกกฎ/กฎหลัก (เก็บใน state.docEx), ปุ่มเลือกทั้งหมด/ไม่เลือก
 $("#docOutline").addEventListener("toggle", e=>{ const d=e.target.closest?.("details.dsel"); if(d){ d.open?docOpen.add(d.dataset.main):docOpen.delete(d.dataset.main); } }, true);
 $("#docOutline").addEventListener("change", e=>{
   const ex=specEx(), t=e.target;
@@ -4172,8 +4250,9 @@ function closeModal(){ $("#mdBack")?.remove(); }
 document.addEventListener("keydown", e=>{ if (e.key==="Escape" && $("#mdBack")) closeModal(); });
 // ⤒ นำเข้า Excel (กฎและขั้นตอน): อ่านชีท → วางแผน (planImport) → พรีวิว (เป้าหมาย, ปัญหา, รหัสตรงแต่ชื่อต่าง, รายละเอียด)
 // → ✓ ยืนยันนำเข้า จึง applyImport + mergeSites + บันทึก; ไฟล์ Scenario ส่งต่อให้ scImportFile
-$("#fileIn").addEventListener("change", async e => {
-  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+// xlImportFile(f) เรียกได้จากช่องเลือกไฟล์ #fileIn และจาก smartImport (ปุ่มนำเข้าเดียว)
+$("#fileIn").addEventListener("change", e => { const f=e.target.files[0]; e.target.value=""; if (f) xlImportFile(f); });
+async function xlImportFile(f){
   if (!window.XLSX){ toast("ตัวอ่าน Excel ยังโหลดไม่เสร็จ กรุณาลองใหม่"); return; }
   try {
     const wbk = XLSX.read(await f.arrayBuffer(), {type:"array", cellDates:true});
@@ -4192,7 +4271,7 @@ $("#fileIn").addEventListener("change", async e => {
       const why = (R||Sx) ? `ไม่พบ${miss} · ${[R,Sx].filter(Boolean).map(x=>`ชีท "${x.sheet}" ว่าง`).join(", ")} · ชีทในไฟล์: ${wbk.SheetNames.map(x=>`"${x}"`).join(", ")}${hint.length?` · ถ้า ${hint.map(x=>`"${x}"`).join(", ")} คือชีทที่กรอก ให้เปลี่ยนชื่อกลับ`:""}`
         : (fnd("rules")||fnd("steps")) ? `พบชีท ${[fnd("rules"),fnd("steps")].filter(Boolean).map(x=>`"${x}"`).join(", ")} แต่ไม่พบแถวหัวคอลัมน์ตามแม่แบบ (อย่าเปลี่ยนชื่อหัวคอลัมน์)`
         : `ไม่พบชีทกฎหรือชีทขั้นตอน · ชีทในไฟล์: ${wbk.SheetNames.map(x=>`"${x}"`).join(", ")}${hint.length?` · ถ้า ${hint.map(x=>`"${x}"`).join(", ")} คือชีทที่กรอก ให้เปลี่ยนชื่อกลับ`:""}`;
-      modal({title:"นำเข้าไม่ได้: ไม่พบชีทตามแม่แบบ", body:`<div class="mdwarn">${esc(why)}</div><p>ชื่อชีทที่ใช้ได้: <b>Rules</b> หรือ <b>กฎทางธุรกิจ</b> · <b>Steps</b> หรือ <b>ขั้นตอนงาน</b> (ไม่บังคับ: Info / ข้อมูลเอกสาร, Sites, Users / ผู้ใช้งาน)</p><p class="help">ชีทตัวอย่างสีส้มจะไม่ถูกนำเข้า · ดาวน์โหลดแม่แบบใหม่ได้ที่ ⤓ ดาวน์โหลดแม่แบบ</p>`, actions:[{label:"ปิด", onClick:closeModal}]}); return; }
+      modal({title:"นำเข้าไม่ได้: ไม่พบชีทตามแม่แบบ", body:`<div class="mdwarn">${esc(why)}</div><p>ชื่อชีทที่ใช้ได้: <b>Rules</b> หรือ <b>กฎทางธุรกิจ</b> · <b>Steps</b> หรือ <b>ขั้นตอนงาน</b> (ไม่บังคับ: Info / ข้อมูลเอกสาร, Sites, Users / ผู้ใช้งาน)</p><p class="help">ชีทตัวอย่างสีส้มจะไม่ถูกนำเข้า · ดาวน์โหลดแม่แบบใหม่ได้ที่ ⤓ แม่แบบ &amp; คู่มือ</p>`, actions:[{label:"ปิด", onClick:closeModal}]}); return; }
     if (!(R?.rows.length) && !(Sx?.rows.length) && !nSI && !nUS){ const ex=wbk.SheetNames.filter(n=>/example|ตัวอย่าง/i.test(n));
       toast(`ชีท ${[R&&`"${R.sheet}"`, Sx&&`"${Sx.sheet}"`].filter(Boolean).join(" และ ")} ว่าง ไม่มีข้อมูลให้นำเข้า${ex.length?` · ชีทตัวอย่าง (${ex.join(", ")}) จะไม่ถูกนำเข้า หากต้องการใช้ให้คัดลอกแถวไปวางในชีทกฎ / ขั้นตอน`:""}`, 8000); return; }
     let info=null;
@@ -4210,7 +4289,7 @@ $("#fileIn").addEventListener("change", async e => {
     let mode={rules:"add", flows:"add"}, P = plan(mode);
     const infoHas = INFO_FIELDS.some(x=>String(state.info?.[x.k]||"").trim() && x.k!=="date");
     let infoOver = fresh || !infoHas;
-    // infoArg: ข้อมูลเอกสารจากไฟล์ (เติมเฉพาะช่องว่าง เว้นแต่ติ๊ก "แทนที่")
+    // infoArg: ข้อมูลเอกสารจากไฟล์ (เติมเฉพาะช่องว่าง เว้นแต่เลือก "แทนที่")
     const infoArg = () => info && (infoOver ? info : Object.fromEntries(Object.entries(info).filter(([k])=>!String(state.info?.[k]||"").trim())));
     // draw: สร้างเนื้อหาพรีวิวการนำเข้าทั้งหมด
     const draw = () => {
@@ -4253,7 +4332,7 @@ $("#fileIn").addEventListener("change", async e => {
       if (ev.target.id==="impFresh"){ fresh=ev.target.checked; infoOver = fresh || !infoHas; P=plan(mode); md.querySelector(".mdbody").innerHTML=drawB(); return; }
       if (ev.target.name==="impModeR" || ev.target.name==="impModeF"){ mode={...mode, [ev.target.name==="impModeR"?"rules":"flows"]:ev.target.value}; P=plan(mode); md.querySelector(".mdbody").innerHTML=drawB(); } });
   } catch(err){ console.error(err); toast("อ่านไฟล์ไม่สำเร็จ: "+(err?.message||err), 5000); }
-});
+}
 // ===== หมวด: ส่งออก Excel และแม่แบบ (กฎและขั้นตอน) =====
 /* SheetJS writes no cell styles: multi-line cells (structured conditions) get "wrap text + top" so Excel shows every line */
 // xlsxWrapNL: แก้ไฟล์ .xlsx ที่ SheetJS เขียน ให้ช่องที่มีหลายบรรทัดตั้ง wrap text + ชิดบน (SheetJS เขียน style ไม่ได้)
@@ -4444,8 +4523,8 @@ async function flowImages(fit){
   let gi=0, mi=0, last=null; out.forEach(f=>{ const m=f.main||NOM; if(m!==last){ gi++; mi=0; last=m; f.gHead=m; f.gNo=`2.${gi}`; f.gN=out.filter(x=>(x.main||NOM)===m).length; } f.sec=`2.${gi}.${++mi}`; });
   return out;
 }
-// SPEC_READ_MM / SPEC_READ_NOTE: ภาพที่ย่อจนเล็กกว่า ~8 pt จะมีหมายเหตุให้ใช้ ⤓ PDF เฉพาะ Flow นี้ (OBS-1)
-const SPEC_READ_MM = 0.217, SPEC_READ_NOTE = "ภาพย่อให้พอดี 1 หน้า ตัวอักษรอาจเล็กเกินอ่าน · ดูภาพขนาดอ่านได้ที่ ⤓ PDF เฉพาะ Flow นี้ (แท็บ Flow)";   // 0.217 mm per drawing px ≈ 8 pt text
+// SPEC_READ_MM / SPEC_READ_NOTE: ภาพที่ย่อจนเล็กกว่า ~8 pt จะมีหมายเหตุให้ใช้ ⤓ PDF ของการ์ดภาพ Flow (OBS-1)
+const SPEC_READ_MM = 0.217, SPEC_READ_NOTE = "ภาพย่อให้พอดี 1 หน้า ตัวอักษรอาจเล็กเกินอ่าน · ดูภาพขนาดอ่านได้ที่การ์ดภาพ Flow → ⤓ PDF (หน้าเอกสาร & ส่งออก)";   // 0.217 mm per drawing px ≈ 8 pt text
 let RPT_SOLO = [];   // flow pictures that get a PDF page of their own (filled by reportHTML, used by reportPdf)
 // reportHTML: สร้าง HTML ของเอกสาร Spec ใน #report: ข้อมูลเอกสาร, 1 กฎทางธุรกิจ (สรุปฟังก์ชัน + บทต่อกฎหลัก),
 // 2 Flow (คำอธิบายสัญลักษณ์ + ภาพ + ตารางขั้นตอน); ข้อความเงื่อนไขเต็มอยู่ในแถวรายละเอียดใต้แถวกฎ/ขั้นตอน; ภาพที่ต้องมีหน้าของตัวเองเก็บใน RPT_SOLO
@@ -5027,7 +5106,7 @@ function renderFormDocs(){
       <details class="fmpick"><summary>Scenario ${U.length}/${SC.length} ▾</summary><div class="fmlist">${SC.map(sc=>`<label class="ck"><input type="checkbox" data-fmsc value="${esc(sc.id)}"${FMS.uat.has(sc.id)?" checked":""}> <span class="mono">${esc(sc.id)}</span> ${esc(sc.name||"")} <span class="m">· ${sc.type==="E2E"?"E2E":"System"}</span></label>`).join("")||`<span class="help">ยังไม่มี Scenario (สร้างได้ที่แท็บ 🧪 Scenario)</span>`}</div></details>`,
     cr:`<button id="crEdit" title="${ro?"ดูรายการเปลี่ยนแปลง (To-Be) ของ Change Request":"เพิ่ม / แก้ไข / เรียงลำดับรายการเปลี่ยนแปลง (To-Be) ของ Change Request"}">${ro?"👁 ดูรายการ CR":"✎ รายการ CR"} (${state.crItems.length})</button><span class="help">ส่วน A ${A} · ส่วน B ${Bn}</span>`};
   const dis={frd:!FL.length, srs:!FL.length, uat:!U.length, cr:false};
-  box.innerHTML = Object.entries(FM_DOCS).map(([k,D])=>`<div class="fmcard"><div class="fmh"><b>${esc(D.t)}</b><span class="help">${esc(D.d)}</span></div><div class="fmscope">${scope[k]}</div><div class="fmgo"><button data-fmgo="${k}:pdf"${dis[k]?" disabled":""}>⤓ PDF</button><button data-fmgo="${k}:docx"${dis[k]?" disabled":""}>⤓ Word</button></div></div>`).join("");
+  box.innerHTML = Object.entries(FM_DOCS).map(([k,D])=>`<div class="fmcard" id="fm-${k}"><span class="exg">เอกสาร</span><div class="fmh"><b>${esc(D.t)}</b><span class="help">${esc(D.d)}</span></div><div class="fmscope">${scope[k]}</div><div class="fmgo"><button class="primary" data-fmgo="${k}:pdf"${dis[k]?" disabled":""}>⤓ PDF</button><button class="primary" data-fmgo="${k}:docx"${dis[k]?" disabled":""}>⤓ Word</button></div></div>`).join("");
 }
 // uatIdPrev: ข้อความตัวอย่าง Control ID ของแถวแรกของ Scenario แรกที่เลือก (ไม่มี Scenario = ใช้รหัสสมมติ)
 function uatIdPrev(){ const sc=fmUatList()[0] || {id:"E2E-001", rows:[{steps:"F01-01"}]}; return `ตัวอย่าง: ${fmCtlId(sc, 0, 0)}`; }
@@ -5270,7 +5349,7 @@ function roApply(){ const ro=isRO(); document.body.classList.toggle("ro", ro); u
 // เฝ้าตารางที่ถูกวาดใหม่ให้ล็อกเสมอ; บล็อกคลิกปุ่มแก้ไขและการเลือกไฟล์นำเข้าเมื่อดูอย่างเดียว
 { const mo=new MutationObserver(()=>{ if (isRO()) roLock(); }); RO_BOX.forEach(s=>{ const el=$(s); if (el) mo.observe(el, {childList:true, subtree:true}); }); }
 document.addEventListener("click", e=>{ if (!isRO()) return; const b=e.target.closest?.(RO_SEL); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); roToast(); }, true);
-document.addEventListener("change", e=>{ if (!isRO() || !e.target.matches?.("#fileIn,#pfRestore,#dioIn,#scenIn")) return; e.target.value=""; e.stopImmediatePropagation(); roToast(); }, true);
+document.addEventListener("change", e=>{ if (!isRO() || !e.target.matches?.("#fileIn,#pfRestore,#dioIn,#scenIn,#smartIn")) return; e.target.value=""; e.stopImmediatePropagation(); roToast(); }, true);
 
 // ===== หมวด: 👥 ลูกค้า & สิทธิ์ (สร้างลูกค้า เชิญ e-mail เปลี่ยนสิทธิ์ ย้ายข้อมูลทีมเดิม) =====
 /* 👥 ลูกค้า & สิทธิ์: the owner (admin) creates clients and invites e-mails as view / edit; members see only their own access */
@@ -5507,7 +5586,9 @@ $("#pfBackup").addEventListener("click", e=>busy(e.currentTarget, "กำลั�
   await saveFile(`RulesFlow_Backup_${stamp}.json`, new Blob([JSON.stringify(body)], {type:"application/json"}));
 }));
 // ⤒ นำเข้าข้อมูลสำรอง: แสดงรายการ (เพิ่มใหม่ / อัปเดตถ้าใหม่กว่า / ข้าม) แล้วเขียนโปรไฟล์ลงที่เก็บปัจจุบัน
-$("#pfRestore").addEventListener("change", async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+// pfRestoreFile(f) เรียกได้จากช่องเลือกไฟล์ #pfRestore และจาก smartImport (ไฟล์ .json)
+$("#pfRestore").addEventListener("change", e=>{ const f=e.target.files[0]; e.target.value=""; if (f) pfRestoreFile(f); });
+async function pfRestoreFile(f){
   let b; try{ b=JSON.parse(await f.text()); }catch(err){ toast("อ่านไฟล์ไม่ได้ ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้"); return; }
   if (b?.kind!=="rfb-backup"){ toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้"); return; }
   const profs=(b.profiles||[]).filter(p=>p?.data?.rules && p?.data?.steps);
@@ -5528,7 +5609,7 @@ $("#pfRestore").addEventListener("change", async e=>{ const f=e.target.files[0];
         if (p) pfGuard(()=>pfApply(p), "เปิดโปรไฟล์ที่นำเข้า");
         toast(`นำเข้าข้อมูลสำรองแล้ว ${n} โปรไฟล์`, 5000);
       }catch(err){ console.error(err); toast("นำเข้าไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); } }}]});
-});
+}
 // pfAutoT = ตัวจับเวลาบันทึกอัตโนมัติ
 let pfAutoT;
 // pfAuto: บันทึกขึ้น cloud อัตโนมัติ 2.5 วินาทีหลังแก้ (เฉพาะโปรไฟล์ที่เปิด และ workspace/โปรไฟล์ยังเป็นอันเดิม)
@@ -5606,9 +5687,51 @@ function startBlank(){
       pfGuard(()=>{ pfApply(null); toast("เริ่มหน้าว่างแล้ว · ตั้งชื่อโปรไฟล์ที่ ⋯ โปรไฟล์ แล้วกด 💾 บันทึก", 5000); }, "เริ่มใหม่"); }}]});
 }
 $("#btnClear").addEventListener("click", startBlank);
+
+// ===== หมวด: ค้นหาและแทนที่ข้อความในข้อมูลของโปรไฟล์ (ไม่แก้รหัสและการอ้างอิง) =====
+// FR_SKIP = ช่องที่ไม่ค้นหา/แทนที่ต่อชนิดข้อมูล (รหัส, การอ้างอิง Next Step / Rule / Flow / Step, ทางของ Decision, ค่าในรายการ)
+const FR_SKIP = {rules:["id","status"], steps:["id","flow","next","rule","seq","type","level","site"], scen:["id","type","flow","caseType","status","priority","source","at","upd"],
+  scrow:["flow","steps","rules","branch","result","site"], cr:["part"], info:["uatIdFmt"]};
+// FR_SCOPES = ขอบเขตที่เลือกได้ (ค่าเริ่มต้นเลือกทั้งหมด)
+const FR_SCOPES = [["rules","กฎ"],["steps","ขั้นตอนและ Flow Note"],["scen","Scenario"],["cr","รายการ CR"],["info","ข้อมูลหน้าปก"]];
+// frScan: หาทุกช่องข้อความที่มี q ในขอบเขต sc (Set) คืนรายการ {obj, key, where, field, n} (n = จำนวนครั้งที่พบ); ช่องที่ไม่ใช่ข้อความ/อยู่ใน FR_SKIP ไม่แตะ
+function frScan(q, sc){ const out=[]; if (!q) return out;
+  // add: ตรวจทุกช่องข้อความของ obj (ยกเว้น skip) แล้วเพิ่มลงผลลัพธ์
+  const add=(obj, skip, where)=>{ if (!obj) return; Object.keys(obj).forEach(k=>{ const v=obj[k]; if (typeof v!=="string" || skip.includes(k)) return; const n=v.split(q).length-1; if (n) out.push({obj, key:k, where, field:k, n}); }); };
+  if (sc.has("rules")) state.rules.forEach(r=>add(r, FR_SKIP.rules, r.id||"(กฎ)"));
+  if (sc.has("steps")) state.steps.forEach(x=>add(x, FR_SKIP.steps, x.id||"(ขั้นตอน)"));
+  if (sc.has("scen")) (state.scenarios||[]).forEach(o=>{ add(o, FR_SKIP.scen, o.id); (o.rows||[]).forEach((r,i)=>add(r, FR_SKIP.scrow, `${o.id} · แถว ${i+1}`)); });
+  if (sc.has("cr")) (state.crItems||[]).forEach((x,i)=>add(x, FR_SKIP.cr, `CR ${i+1}`));
+  if (sc.has("info")) add(state.info, FR_SKIP.info, "ข้อมูลหน้าปก");
+  return out; }
+// frSnip: ข้อความสั้นรอบจุดแรกที่พบ q ในข้อความ t (บรรทัดใหม่แสดงเป็น ⏎, Tab เป็น ⇥) ใช้ในตารางตัวอย่าง; hi = ข้อความที่จะเน้น
+function frSnip(t, q, hi){ const i=t.indexOf(q), a=Math.max(0,i-28), b=Math.min(t.length, i+q.length+28), vis=x=>esc(x).replace(/\n/g,"⏎").replace(/\t/g,"⇥");
+  return (a?"…":"")+vis(t.slice(a,i))+`<mark>${vis(hi)}</mark>`+vis(t.slice(i+q.length,b))+(b<t.length?"…":""); }
+// frModal: หน้าต่าง 🔎 ค้นหาและแทนที่: ช่องค้นหา / แทนที่ด้วย, ปุ่มตั้งค่าด่วน, ขอบเขต, ตารางตัวอย่าง (รหัส · ช่อง · ก่อน → หลัง)
+// ✓ ยืนยันแทนที่ = pushUndo (ย้อนได้ 1 ครั้ง) + แทนที่ทุกจุด (Tab / บรรทัดใหม่คงเดิม) + save (โปรไฟล์ยังไม่บันทึก ผู้ใช้กด 💾 เอง); ผู้ดูอย่างเดียวเปิดไม่ได้
+function frModal(){ if (isRO()) return roToast(); $("#mProfile").open=false;
+  const PRE=[["ติ๊ก","Checked"],["ติ๊ก","เลือก"]];
+  const md=modal({title:"🔎 ค้นหาและแทนที่", wide:true, body:`<p class="help" style="margin:0 0 8px">แทนที่ข้อความในช่องข้อความของข้อมูลที่เปิดอยู่ (ตรงตัวพิมพ์ ค้นหาได้ทุกตำแหน่งในข้อความ) · ไม่แก้รหัสกฎ / ขั้นตอน / Flow / Scenario และช่อง Next Step / Rule · ดูตัวอย่างก่อนยืนยัน และย้อนกลับได้ (↶)</p>
+    <div class="frrow"><label class="mlabel">ค้นหา<input class="field" id="frQ" aria-label="ข้อความที่ค้นหา"></label><label class="mlabel">แทนที่ด้วย<input class="field" id="frR" aria-label="ข้อความที่แทนที่"></label></div>
+    <div class="frrow"><span class="help">ตั้งค่าด่วน:</span>${PRE.map(([a,b],i)=>`<button class="ghost" data-frpre="${i}">${esc(a)} → ${esc(b)}</button>`).join("")}</div>
+    <div class="frrow"><span class="help">ขอบเขต:</span>${FR_SCOPES.map(([k,t])=>`<label class="ck"><input type="checkbox" data-frsc="${k}" checked> ${esc(t)}</label>`).join("")}</div>
+    <div id="frOut"></div>`,
+    actions:[{label:"ยกเลิก", cls:"ghost", onClick:closeModal}, {label:"✓ ยืนยันแทนที่", cls:"primary", onClick:()=>{ const q=md.querySelector("#frQ").value, r=md.querySelector("#frR").value, L=scan(); if (!q || !L.length) return;
+      pushUndo(); let n=0; L.forEach(x=>{ x.obj[x.key]=x.obj[x.key].split(q).join(r); n+=x.n; }); closeModal(); save(); renderAll(); if (!$("#pane-scen").hidden) renderScenList();
+      toast(`แทนที่แล้ว ${n} จุดใน ${L.length} ช่อง · กด 💾 บันทึก เพื่อเก็บลงโปรไฟล์ (ย้อนกลับได้ด้วย ↶)`, 6000); }}]});
+  // scan: ผลการค้นหาตามค่าปัจจุบันในหน้าต่าง; draw: วาดตารางตัวอย่างและเปิด/ปิดปุ่มยืนยัน
+  const scan=()=>frScan(md.querySelector("#frQ").value, new Set([...md.querySelectorAll("[data-frsc]:checked")].map(c=>c.dataset.frsc)));
+  const draw=()=>{ const q=md.querySelector("#frQ").value, r=md.querySelector("#frR").value, L=scan(), n=L.reduce((a,x)=>a+x.n,0), go=md.querySelector('footer [data-md="1"]');
+    if (go) go.disabled=!L.length;
+    md.querySelector("#frOut").innerHTML = !q ? `<p class="help">พิมพ์ข้อความที่ต้องการค้นหา</p>` : !L.length ? `<p class="help">ไม่พบ "${esc(q)}" ในขอบเขตที่เลือก</p>`
+      : `<p style="margin:8px 0 6px"><b>พบ ${n} จุด ใน ${L.length} ช่อง</b></p><div class="tablebox" style="max-height:46vh"><table class="tm frtab"><thead><tr><th>รายการ</th><th>ช่อง</th><th>ก่อน</th><th>หลัง</th><th>จำนวน</th></tr></thead><tbody>${L.slice(0,300).map(x=>`<tr><td class="mono">${esc(x.where)}</td><td class="mono">${esc(x.field)}</td><td>${frSnip(x.obj[x.key], q, q)}</td><td>${frSnip(x.obj[x.key], q, r)}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></div>${L.length>300?`<p class="help">แสดง 300 จาก ${L.length} ช่อง (แทนที่ครบทุกช่อง)</p>`:""}`; };
+  md.addEventListener("input", draw); md.addEventListener("change", draw);
+  md.addEventListener("click", e=>{ const b=e.target.closest("[data-frpre]"); if (!b) return; const [a,c]=PRE[+b.dataset.frpre]; md.querySelector("#frQ").value=a; md.querySelector("#frR").value=c; draw(); });
+  draw(); md.querySelector("#frQ").focus(); }
+$("#btnFR").addEventListener("click", frModal);
 $("#sbBlank").addEventListener("click", startBlank);
 $("#sbTpl").addEventListener("click", ()=>$("#btnTpl").click());
-$("#sbImp").addEventListener("click", ()=>$("#fileIn").click());
+$("#sbImp").addEventListener("click", smartPick);
 
 /* first-use card: shown while the open data is empty (download the template first, then import) */
 // WELCOME_FORCE = แสดงการ์ดต้อนรับแม้มีข้อมูล (จากปุ่ม ⓘ วิธีเริ่มใช้งาน)
@@ -5644,7 +5767,7 @@ async function downloadManual(kind, btn){
 // ปุ่มดาวน์โหลดคู่มือ และปุ่มในการ์ดต้อนรับ (แม่แบบ นำเข้า เพิ่มกฎ เพิ่ม Flow ตัวอย่าง วิธีเริ่มใช้งาน)
 document.querySelectorAll("[data-man]").forEach(b=>b.addEventListener("click", ()=>downloadManual(b.dataset.man, b)));
 $("#wTpl").addEventListener("click", ()=>$("#btnTpl").click());
-$("#wImp").addEventListener("click", ()=>$("#fileIn").click());
+$("#wImp").addEventListener("click", smartPick);
 $("#wRule").addEventListener("click", ()=>{ showTab("rules"); $("#addRule").click(); });
 $("#wFlow").addEventListener("click", ()=>{ showTab("flow"); $("#addFlow").click(); });
 $("#wSample").addEventListener("click", ()=>openSample());
