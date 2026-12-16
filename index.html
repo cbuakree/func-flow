@@ -253,6 +253,62 @@ tr.hit td{background:var(--amber-soft)}
 tr.bad td{background:var(--danger-soft)}
 tr.bad td.idx{color:var(--danger);font-weight:600}
 .pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--surface-2);color:var(--muted)}
+/* หน้ากฎ (ระยะที่ 3): รายการกฎจัดกลุ่มตามฟังก์ชันหลัก (#rulesList) และหน้ารายละเอียดกฎ (#ruleDetail) */
+.pill.st-review{background:var(--amber-soft);color:var(--amber)}.pill.st-approved{background:var(--accent-soft);color:var(--accent)}
+.pill.st-implemented{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.pill.st-cancelled{background:var(--danger-soft);color:var(--danger)}
+.rlist{display:flex;flex-direction:column;gap:12px}
+.rlhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px;color:var(--muted);padding:0 4px}
+.rlhead .ck{color:var(--ink)}
+.rgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rgrp>summary{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface-2);cursor:pointer;list-style:none}
+.rgrp>summary::-webkit-details-marker{display:none}
+.rgrp>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+.rgrp[open]>summary::before{transform:rotate(90deg)}
+.rgrp>summary b{font-size:15px}.rgrp>summary .help{font-size:12px}
+.rrow{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:stretch;border-top:1px solid var(--line)}
+.rrow>label{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rrow>label input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.rrow.sel{background:var(--accent-soft)}
+body.ro .rrow{grid-template-columns:minmax(0,1fr)}body.ro .rgo{padding-left:14px}
+.rgo{display:grid;grid-template-columns:96px minmax(0,1fr) 110px 92px 96px 14px;gap:12px;align-items:center;width:100%;border:0;border-radius:0;background:transparent;padding:10px 14px 10px 4px;text-align:left;white-space:normal;font-size:14px}
+.rgo:hover{background:var(--surface-2);border-color:transparent}
+.rgo .rid{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
+.rgo .rnm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rgo .rnm b,.rgo .rnm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rgo .rnm span{font-size:12px;color:var(--muted)}
+.rgo .rmeta{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rgo .rarr{color:var(--muted)}
+@media (max-width:760px){.rgo{grid-template-columns:80px minmax(0,1fr) auto;row-gap:4px}.rgo .rmeta.site,.rgo .rarr{display:none}}
+.rlempty{padding:18px;text-align:center}
+.rdtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rdtop .crumb{font-size:12px;color:var(--muted)}.rdtop .crumb b{color:var(--ink);font-family:var(--mono);font-weight:600}
+.rdtop .sp{flex:1}
+.rdcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.rdtitle{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.rdtitle .rid{font-family:var(--mono);font-size:18px;color:var(--accent);font-weight:600}
+.rdtitle h2{margin:0;font-size:20px;flex:1;min-width:200px;overflow-wrap:anywhere}
+.rdwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media (max-width:1100px){.rdwrap{grid-template-columns:minmax(0,1fr)}}
+.rdmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rdside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rdsec{font-size:12px;font-weight:600;color:var(--accent);margin:0}
+.rdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+.rdgrid label,.rdct>label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.rdgrid .wide{grid-column:1/-1}
+.rdgrid textarea.field{resize:none;field-sizing:content;min-height:34px}
+.rdct{display:flex;flex-direction:column;gap:4px}
+.rdct .rdlbl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.rdct .rdlbl b{color:var(--ink);font-size:13px}
+.rdct .rdlbl button{padding:2px 8px;font-size:12px;margin-left:auto}
+.rdct textarea.field{min-height:90px;line-height:1.5;tab-size:12;resize:vertical;field-sizing:content;max-height:60vh}
+.rdct .rdpv{max-height:none;cursor:text}
+body:not(.ro) .rdct .rdpv:hover{border-color:var(--accent)}
+.rdct .rdpv.empty{color:var(--muted);font-size:13px}
+.rduse{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.rduse .rdlink{display:block;text-align:left;white-space:normal;padding:6px 8px;border-radius:8px;border:1px solid transparent;background:var(--surface-2);width:100%;font-size:13px}
+.rduse .rdlink:hover{border-color:var(--accent)}
+.rduse .mono{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.rduse .sub{display:block;font-size:12px;color:var(--muted)}
 /* ตัวเลือก Flow (flowpick) และหน้าต่าง modal (.fm / .md) */
 .flows{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .flowpick{min-width:0;max-width:min(520px,100%);padding:7px 12px;font-size:14px;justify-content:space-between}
@@ -526,7 +582,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 12:34</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 14:12</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
@@ -609,15 +665,17 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     </div>
   </section>
 
-  <!-- หน้า 2 กฎทางธุรกิจ: ตารางกฎ (#rulesTable สร้างโดย renderRules) -->
+  <!-- หน้า 2 กฎทางธุรกิจ (ระยะที่ 3): มุมมองรายการ (#rulesList) / ตาราง (#rulesTable) และหน้ารายละเอียดกฎ (#ruleDetail) สร้างโดย renderRules -->
   <section id="pane-rules" class="pane" aria-labelledby="nav-rules" style="display:flex;flex-direction:column;gap:10px">
-    <div class="bar">
+    <div class="bar" id="rulesBar">
       <div class="left">
-        <button id="addRule" class="primary" data-ro>＋ เพิ่มกฎ</button><button data-undo data-ro id="ruUndo" title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)" disabled>↶ ย้อนกลับ</button><span class="help" id="ruleStat"></span><span class="help" data-cfstat="rules"></span>
+        <button id="addRule" class="primary" data-ro>＋ เพิ่มกฎ</button><button id="recodeBtn" data-ro title="เปลี่ยนรหัสกฎเดิม (เช่น R-001) เป็นตัวย่อกฎหลัก + เลข เช่น SPL-001 และแก้ Rule ใน Flow ให้ตรงกัน">🔤 จัดรหัสตามกฎหลัก</button><button data-bulkdel="rules" hidden title="ลบทุกกฎที่เลือก">🗑 ลบที่เลือก</button><button data-undo data-ro id="ruUndo" title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)" disabled>↶ ย้อนกลับ</button><span class="help" id="ruleStat"></span><span class="help" data-cfstat="rules"></span>
       </div>
-      <div class="right"><span class="colbtns"><button id="recodeBtn" data-ro title="เปลี่ยนรหัสกฎเดิม (เช่น R-001) เป็นตัวย่อกฎหลัก + เลข เช่น SPL-001 และแก้ Rule ใน Flow ให้ตรงกัน">🔤 จัดรหัสตามกฎหลัก</button><button data-bulkdel="rules" hidden title="ลบทุกแถวที่เลือก">🗑 ลบที่เลือก</button><details class="menu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมอง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="rules" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="rules" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="rules" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="rules" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details></span></div>
+      <div class="right"><span class="seg" role="group" aria-label="มุมมองหน้ากฎ"><button data-rview="list" aria-pressed="true" title="รายการกฎจัดกลุ่มตามฟังก์ชันหลัก คลิกกฎเพื่อดูและแก้ไขรายละเอียด">☰ รายการ</button><button data-rview="table" aria-pressed="false" title="ตารางกฎแบบเต็ม สำหรับแก้ไขหลายแถวพร้อมกัน">▤ ตาราง</button></span><details class="menu" id="rulesViewMenu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมองตาราง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="rules" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="rules" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="rules" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="rules" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details></div>
     </div>
-    <div class="tablebox"><table class="grid" id="rulesTable"></table></div>
+    <div class="rlist" id="rulesList"></div>
+    <div class="tablebox" id="rulesTableBox" hidden><table class="grid" id="rulesTable"></table></div>
+    <div id="ruleDetail" hidden style="flex-direction:column;gap:12px"></div>
   </section>
 
   <!-- หน้า 3 Flow: ตัวเลือก Flow, แถบ "Flow นี้", ตารางขั้นตอน (#stepsTable) และแผนภาพ (#diagram) -->
@@ -924,7 +982,8 @@ function ctOpen(t, k, i){
     ta.setRangeText((ta.value.trim()?"\n":"")+sk, ta.value.length, ta.value.length, "end"); ta.dispatchEvent(new Event("input")); ta.focus(); });
 }
 // คลิกปุ่ม ⤢ (data-ctx) ในตารางใดก็ตาม → เปิด ctOpen ของช่องนั้น
-document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-ctx]"); if (!b) return; const tbl=b.closest("table"); ctOpen(tbl?.id==="rulesTable"?"rules":"steps", b.dataset.ctx, +b.dataset.i); });
+// (ปุ่มในหน้ารายละเอียดกฎระบุตารางเองด้วย data-ctt="rules")
+document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-ctx]"); if (!b) return; const tbl=b.closest("table"); ctOpen(b.dataset.ctt || (tbl?.id==="rulesTable"?"rules":"steps"), b.dataset.ctx, +b.dataset.i); });
 /* long cells stay short until focused (preview); the class follows the text */
 // ctLong: ข้อความยาว (เกิน 4 บรรทัด หรือเกิน 240 ตัวอักษร) → ช่องแสดงแบบย่อจางๆ จนกว่าจะคลิก
 const ctLong = v => String(v||"").split(/\r?\n/).length > 4 || String(v||"").length > 240;
@@ -932,6 +991,10 @@ document.addEventListener("focusout", e=>{ const t=e.target; if (t.matches?.("ta
 // state = ข้อมูลทั้งหมดของโปรไฟล์ที่เปิด {info, rules, steps, sites, users, scenarios, signoff, routes, dlayout, docEx};
 // curFlow = Flow ID ที่กำลังดู; toastT = ตัวจับเวลาของ toast
 let state, curFlow = null, toastT;
+// RV = สถานะหน้ากฎ: view "list" | "table" (จำในเบราว์เซอร์ "rfb-rview"), open = Rule ID ที่เปิดหน้ารายละเอียดอยู่ (null = รายการ/ตาราง),
+// closed = ฟังก์ชันหลักที่ยุบกลุ่มไว้ในมุมมองรายการ (จำเฉพาะในหน้าที่เปิดอยู่)
+const RV = {view:"list", open:null, closed:new Set()};
+try{ if (localStorage.getItem("rfb-rview")==="table") RV.view="table"; }catch(e){}
 
 // fromArrays: สร้าง state ใหม่จากข้อมูล {rules, steps} (คัดลอกลึก) พร้อมข้อมูลเอกสาร (info) ตัวอย่าง
 function fromArrays(data){
@@ -1238,45 +1301,181 @@ function openSites(){
 }
 // setFilter: ใส่คำค้นในช่องค้นหาหลักแล้ววาดใหม่ (เช่นปุ่ม "ดูกฎ" ของ Flow)
 function setFilter(v){ $("#gSearch").value=v; renderRules(); renderFlowAll(); }
-// renderRules: วาดตารางกฎทั้งหมด (เฉพาะแถวที่ผ่านตัวกรอง) และสรุปจำนวนกฎตาม Status (ว่าง = ไม่ระบุ)
+// renderRules: วาดหน้ากฎตามมุมมองปัจจุบัน: หน้ารายละเอียด (RV.open) / รายการจัดกลุ่ม (list) / ตารางเต็ม (table)
+// พร้อมสรุปจำนวนกฎตาม Status (ว่าง = ไม่ระบุ) และจำนวนบนเมนูซ้าย; วาดเฉพาะมุมมองที่แสดงอยู่ (ตารางที่ซ่อนจะถูกล้าง)
 function renderRules(){
   updWelcome(); const fs = filterSets();
+  if (RV.open && !state.rules.some(r=>r.id===RV.open)) RV.open=null;
+  const det = !!RV.open, tbl = !det && RV.view==="table";
+  $("#rulesBar").hidden = det; $("#ruleDetail").hidden = !det; $("#rulesList").hidden = det || tbl; $("#rulesTableBox").hidden = !tbl;
+  document.querySelectorAll("[data-rview]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.rview===RV.view));
+  $("#rulesViewMenu").hidden = !tbl; document.querySelectorAll('[data-cfstat="rules"]').forEach(x=>x.hidden=!tbl);
   const rows = state.rules.map((r,i)=>({r,i})).filter(({r}) => !fs || fs.rules.has(r.id));
-  const RC = shownCols("rules", RULE_COLS);
-  $("#rulesTable").innerHTML = headHTML(RC,"rules") + `<tbody>${rows.map(({r,i},n)=>`<tr data-row="${i}"><td class="idx"><label><input type="checkbox" data-sel="rules" aria-label="เลือกแถว ${i+1}"><span>${i+1}</span></label></td>${RC.map(c=>`<td>${cellHTML(c,r[c.k],i)}</td>`).join("")}<td class="act"><button class="iconbtn" data-del="${i}" title="ลบแถว" aria-label="ลบกฎแถว ${i+1}">✕</button></td></tr>`).join("")}</tbody>`;
-  applyTableOpts("rules"); renderFilterStat();
+  if (tbl){
+    const RC = shownCols("rules", RULE_COLS);
+    $("#rulesTable").innerHTML = headHTML(RC,"rules") + `<tbody>${rows.map(({r,i},n)=>`<tr data-row="${i}"><td class="idx"><label><input type="checkbox" data-sel="rules" aria-label="เลือกแถว ${i+1}"><span>${i+1}</span></label></td>${RC.map(c=>`<td>${cellHTML(c,r[c.k],i)}</td>`).join("")}<td class="act"><button class="iconbtn" data-del="${i}" title="ลบแถว" aria-label="ลบกฎแถว ${i+1}">✕</button></td></tr>`).join("")}</tbody>`;
+    applyTableOpts("rules");
+  } else $("#rulesTable").innerHTML = "";
+  if (det) renderRuleDetail(); else if (!tbl) renderRuleList(rows);
+  renderFilterStat(); updSel("rules");
   const byStatus = {}; state.rules.forEach(r => { const s=r.status||"ไม่ระบุ"; byStatus[s]=(byStatus[s]||0)+1; });
   $("#ruleStat").textContent = (fs && !rows.length ? "ไม่มีกฎที่ตรงกับตัวกรอง · " : "") + Object.entries(byStatus).map(([k,v])=>`${k} ${v}`).join(" · ");
 }
-// พิมพ์ในตารางกฎ → แก้ state.rules ทันทีแล้วบันทึก
-$("#rulesTable").addEventListener("input", e => { const {k,i}=e.target.dataset; if(k==null) return; state.rules[+i][k]=e.target.value; save(); if(k==="status") renderRuleStatOnly(); });
-$("#rulesTable").addEventListener("change", e => { if(e.target.tagName==="SELECT") renderRuleStatOnly(); });
+// stCls: คลาสสีของชิป Status (ว่าง = Draft)
+const stCls = s => "pill st-"+String(s||"Draft").toLowerCase().replace(/[^a-z]/g,"");
+// ctTitle: บรรทัดแรกที่มีข้อความของข้อความเงื่อนไข (ใช้เป็นหัวข้อย่อในรายการกฎ)
+const ctTitle = v => String(v||"").split(/\r?\n/).map(x=>x.trim()).find(Boolean) || "";
+// ruleUse: Map ของ Rule ID → [{flow, step}] ขั้นตอนทุกขั้นที่อ้างกฎนั้น (อ้างด้วยรหัสหรือชื่อกฎ)
+function ruleUse(){ const names=new Map(state.rules.filter(r=>r.name).map(r=>[String(r.name).trim().toLowerCase(), r.id])), m=new Map();
+  state.steps.forEach(s=>tokSplit(s.rule).forEach(x=>{ const id=names.get(x.toLowerCase())||x; if (!m.has(id)) m.set(id,[]); m.get(id).push({flow:flowOf(s), step:s}); }));
+  return m; }
+// rlGroups: จัดกลุ่มแถว [{r,i}] ตามฟังก์ชันหลัก (mainKey เช่น "Packing (PAK)" รวมกับ "Packing") ตามลำดับที่พบครั้งแรก
+function rlGroups(rows){ const g=new Map(); rows.forEach(x=>{ const k=mainKey(x.r.main)||""; if (!g.has(k)) g.set(k,[]); g.get(k).push(x); }); return [...g].map(([main,list])=>({main, list})); }
+// ruleOrder: รหัสกฎตามลำดับที่แสดงในมุมมองรายการ (ผ่านตัวกรองแล้ว) ใช้กับปุ่ม ก่อนหน้า / ถัดไป ในหน้ารายละเอียด
+function ruleOrder(){ const fs=filterSets(); const rows=state.rules.map((r,i)=>({r,i})).filter(({r})=>!fs || fs.rules.has(r.id) || r.id===RV.open);
+  return rlGroups(rows).flatMap(g=>g.list.map(x=>x.r.id)); }
+// renderRuleList: วาดมุมมองรายการ: กลุ่มตามฟังก์ชันหลัก (ยุบ/ขยายได้ พร้อมจำนวน) แถวละ 1 กฎ
+// รหัส · ชื่อ (กฎย่อย / หัวข้อเงื่อนไข) · Site · จำนวน Flow ที่ใช้ · ชิป Status; คลิกแถว = เปิดหน้ารายละเอียด
+function renderRuleList(rows){
+  const box=$("#rulesList"), use=ruleUse(), fs=filterSets();
+  if (!rows.length){ box.innerHTML = `<div class="panel rlempty help">${state.rules.length ? "ไม่มีกฎที่ตรงกับตัวกรอง · ล้างตัวกรองได้ที่ปุ่ม ✕ ล้างตัวกรอง" : `ยังไม่มีกฎ<span data-ro> · กด <b>＋ เพิ่มกฎ</b> เพื่อเริ่ม หรือนำเข้าไฟล์ Excel</span>`}</div>`; return; }
+  const G=rlGroups(rows);
+  box.innerHTML = `<div class="rlhead"><label class="ck" data-ro><input type="checkbox" id="rlAll" aria-label="เลือกกฎทั้งหมดที่แสดงอยู่"> เลือกทั้งหมด (${rows.length})</label><span>คลิกกฎเพื่อดูและแก้ไขรายละเอียด${fs?" · แสดงเฉพาะกฎที่ตรงกับตัวกรอง":""}</span></div>` + G.map(g=>`<details class="rgrp" data-rgrp="${esc(g.main)}"${RV.closed.has(g.main)?"":" open"}><summary><b>${esc(g.main||"(ไม่ระบุฟังก์ชันหลัก)")}</b><span class="help">${g.list.length} กฎ</span></summary>${g.list.map(({r})=>{
+      const fl=new Set((use.get(r.id)||[]).map(u=>u.flow)), nm=String(r.name||"").trim(), sub=String(r.sub||"").trim(), ct=ctTitle(r.cond);
+      const line2=[nm?sub:"", ct].filter(Boolean).join(" · ");
+      return `<div class="rrow" data-rid="${esc(r.id)}"><label data-ro title="เลือกกฎนี้"><input type="checkbox" data-lsel="${esc(r.id)}" aria-label="เลือกกฎ ${esc(r.id)}"></label><button type="button" class="rgo" data-rule="${esc(r.id)}" title="เปิดรายละเอียดกฎ ${esc(r.id)}"><span class="rid">${esc(r.id)}</span><span class="rnm"><b>${esc(nm||sub||"(ยังไม่มีชื่อกฎ)")}</b>${line2?`<span>${esc(line2)}</span>`:""}</span><span class="rmeta site" title="Site">${esc(r.site||"ทุก Site")}</span><span class="rmeta" title="จำนวน Flow ที่ใช้กฎนี้">${fl.size?`ใช้ใน ${fl.size} Flow`:"ยังไม่ใช้ใน Flow"}</span><span><span class="${stCls(r.status)}">${esc(r.status||"Draft")}</span></span><span class="rarr" aria-hidden="true">›</span></button></div>`; }).join("")}</details>`).join("");
+  updListSel();
+}
+// updListSel: ทำให้ checkbox ในมุมมองรายการและ "เลือกทั้งหมด" ตรงกับ SEL.rules แล้วอัปเดตปุ่ม 🗑 ลบที่เลือก
+function updListSel(){ const box=$("#rulesList"); let n=0, on=0;
+  box.querySelectorAll("[data-lsel]").forEach(c=>{ const k=c.dataset.lsel, s=SEL.rules.has(k); c.checked=s; c.closest(".rrow")?.classList.toggle("sel",s); n++; if(s) on++; });
+  const a=$("#rlAll"); if (a){ a.checked = n>0 && on===n; a.indeterminate = on>0 && on<n; }
+  updSel("rules"); }
+// เลือกกฎในมุมมองรายการ (ทีละกฎ / ทั้งหมดที่แสดง) → SEL.rules ใช้ร่วมกับปุ่ม 🗑 ลบที่เลือก
+$("#rulesList").addEventListener("change", e=>{ const c=e.target.closest("[data-lsel]");
+  if (c){ c.checked ? SEL.rules.add(c.dataset.lsel) : SEL.rules.delete(c.dataset.lsel); updListSel(); }
+  if (e.target.id==="rlAll"){ const on=e.target.checked; $("#rulesList").querySelectorAll("[data-lsel]").forEach(x=>on?SEL.rules.add(x.dataset.lsel):SEL.rules.delete(x.dataset.lsel)); updListSel(); } });
+// คลิกแถวกฎ = เปิดหน้ารายละเอียด; ยุบ/ขยายกลุ่ม = จำไว้ใน RV.closed
+$("#rulesList").addEventListener("click", e=>{ const b=e.target.closest("[data-rule]"); if (b) openRule(b.dataset.rule); });
+$("#rulesList").addEventListener("toggle", e=>{ const d=e.target; if (!d.matches?.("[data-rgrp]")) return; d.open ? RV.closed.delete(d.dataset.rgrp) : RV.closed.add(d.dataset.rgrp); }, true);
+// ปุ่มสลับมุมมอง ☰ รายการ / ▤ ตาราง (จำใน localStorage "rfb-rview")
+document.querySelectorAll("[data-rview]").forEach(b=>b.addEventListener("click", ()=>{ RV.view=b.dataset.rview; RV.open=null; try{ localStorage.setItem("rfb-rview", RV.view); }catch(e){} renderRules(); }));
+// openRule: เปิดหน้ารายละเอียดของกฎ id (ใช้ได้จากทุกหน้า เช่นลิงก์ภายในแอป) แล้วเลื่อนขึ้นบนสุด; focusName = โฟกัสช่องชื่อกฎ
+function openRule(id, focusName){ if (!state.rules.some(r=>r.id===id)) return toast(`ไม่พบกฎ ${id}`);
+  RV.open=id; if ($("#pane-rules").hidden) showTab("rules"); else renderRules();
+  const c=$("#content"); if (c && c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"});
+  if (focusName && !isRO()) $("#rd-name")?.focus(); }
+// closeRule: กลับจากหน้ารายละเอียดไปมุมมองรายการ/ตาราง และเลื่อนไปที่แถวของกฎที่เพิ่งดู
+function closeRule(){ const id=RV.open; RV.open=null; renderRules();
+  const row = id && (document.querySelector(`#rulesList .rrow[data-rid="${CSS.escape(id)}"]`) || $(`#rulesTable tr[data-row="${state.rules.findIndex(r=>r.id===id)}"]`));
+  if (row){ row.scrollIntoView({block:"center"}); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); } }
+// RD_GROUPS = กลุ่มช่องในหน้ารายละเอียดกฎ [หัวข้อ, คีย์ช่อง] (คีย์เดียวกับคอลัมน์ตารางกฎ ไม่มีข้อมูลใหม่)
+const RD_GROUPS = [["ข้อมูลหลัก",["main","sub","name","client","site","system","process","category"]],
+  ["เงื่อนไขและผลลัพธ์",["cond","action","param","basis","exception"]],
+  ["วิธีดำเนินการ",["impl","implDetail"]],
+  ["การควบคุมและอ้างอิง",["priority","status","version","effective","requester","approver","ref","remark"]]];
+// rdField: HTML ของช่องกรอก 1 ช่องในหน้ารายละเอียด (data-k / data-i แบบเดียวกับตาราง จึงใช้การบันทึก, Undo, เปลี่ยนชื่อกฎร่วมกัน)
+// ข้อความยาว (CT_KEYS) = กล่องแสดงผลแบบมีโครงสร้าง (ctHTML) คลิกเพื่อแก้ในช่องข้อความ + ปุ่ม ⤢ หน้าต่างแก้ไขใหญ่
+function rdField(c, r, i){
+  const v=r[c.k]??"", id=`rd-${c.k}`, lbl=`${esc(c.en)} · ${esc(c.th)}`;
+  // (ผู้ดูอย่างเดียว: ช่องว่างแสดงกล่อง "(ว่าง)" แทนช่องกรอก)
+  if (CT_KEYS.has(c.k)){ const has=String(v).trim()!=="", pvOn=has||isRO();
+    return `<div class="rdct wide" data-ctk="${c.k}"><div class="rdlbl"><b>${esc(c.en)}</b><span>${esc(c.th)}</span><button type="button" class="ghost" data-ctx="${c.k}" data-ctt="rules" data-i="${i}" title="หน้าต่างแก้ไขใหญ่ พร้อมการแสดงผลสด (ขั้นที่ / • / ตาราง / ตัวอย่าง)" aria-label="ขยายข้อความ ${esc(c.en)}">⤢ ขยาย</button></div>`
+      + `<div class="ctpv rdpv${has?"":" empty"}" data-pv="${c.k}" tabindex="0" title="คลิกเพื่อแก้ไข"${pvOn?"":" hidden"} role="button" aria-label="${lbl} คลิกเพื่อแก้ไข">${has?ctHTML(v):"(ว่าง)"}</div>`
+      + `<textarea class="field" id="${id}" data-k="${c.k}" data-i="${i}" aria-label="${lbl}"${pvOn?" hidden":""} placeholder="${c.k==="cond"?"เงื่อนไข…  (บรรทัดแรก = หัวข้อ · ขั้นที่ n · • ข้อย่อย · Tab = คั่นคอลัมน์ตาราง · ตัวอย่าง …)":""}">${esc(v)}</textarea></div>`; }
+  let inp;
+  if (c.list){ const opts=LISTS[c.list], extra=v && !opts.includes(v) ? [v] : [];
+    inp=`<select class="field" id="${id}" data-k="${c.k}" data-i="${i}"><option value=""></option>${[...opts,...extra].map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("")}</select>`; }
+  else if (c.k==="main") inp=`<input class="field" id="${id}" data-k="main" data-i="${i}" list="rd-mainList" value="${esc(v)}"><datalist id="rd-mainList">${mainNames().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
+  else inp=`<textarea class="field${c.mono?" mono":""}" rows="1" id="${id}" data-k="${c.k}" data-i="${i}">${esc(v)}</textarea>`;
+  return `<label${["name","sub"].includes(c.k)?' class="wide"':""}>${lbl}${inp}</label>`;
+}
+// rdHeadHTML: แถบบนของหน้ารายละเอียด (กลับ, เส้นทาง ฟังก์ชันหลัก › Rule ID, ↶, ก่อนหน้า / ถัดไป) และหัวการ์ด (รหัส ชื่อ Status ลบกฎ)
+function rdHeadHTML(r){ const ord=ruleOrder(), k=ord.indexOf(r.id);
+  return `<div class="rdtop"><button type="button" id="rdBack" title="กลับไปรายการกฎ (Esc)">← กลับไปรายการกฎ</button><span class="crumb">กฎทางธุรกิจ › ${esc(mainKey(r.main)||"(ไม่ระบุฟังก์ชันหลัก)")} › <b>${esc(r.id)}</b></span><span class="sp"></span><button data-undo data-ro title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)"${DG.undo.length?"":" disabled"}>↶ ย้อนกลับ</button><button type="button" id="rdPrev"${k<=0?" disabled":""} title="กฎก่อนหน้า">‹ ก่อนหน้า</button><span class="help">${k+1} / ${ord.length}</span><button type="button" id="rdNext"${k<0||k>=ord.length-1?" disabled":""} title="กฎถัดไป">ถัดไป ›</button></div>`; }
+// rdTitleHTML: หัวการ์ดรายละเอียด: Rule ID · ชื่อกฎ (ว่าง = กฎย่อย) · ชิป Status · ปุ่มลบกฎ
+const rdTitleHTML = r => `<span class="rid">${esc(r.id)}</span><h2>${esc(String(r.name||"").trim()||String(r.sub||"").trim()||"(ยังไม่มีชื่อกฎ)")}</h2><span class="${stCls(r.status)}">${esc(r.status||"Draft")}</span><button type="button" class="danger" id="rdDel" data-ro title="ลบกฎนี้ (ถาม Flow ที่ใช้อยู่ก่อน)">🗑 ลบกฎ</button>`;
+// renderRuleDetail: วาดหน้ารายละเอียดกฎ RV.open: ฟอร์มทุกช่อง (ตาม RD_GROUPS) + แผงข้าง "ใช้ใน Flow" และ "Scenario"
+function renderRuleDetail(){
+  const i=state.rules.findIndex(r=>r.id===RV.open), r=state.rules[i], box=$("#ruleDetail"); if (!r) return;
+  const col=k=>RULE_COLS.find(c=>c.k===k), use=(ruleUse().get(r.id)||[]);
+  const byFlow=new Map(); use.forEach(u=>{ if (!byFlow.has(u.flow)) byFlow.set(u.flow,[]); byFlow.get(u.flow).push(u.step); });
+  const FL=new Map(flowList().map(f=>[f.id,f]));
+  const flowHTML = byFlow.size ? [...byFlow].map(([f,ss])=>`<div><b class="mono">${esc(f)}</b> ${esc(FL.get(f)?.name||"")}${ss.map(s=>`<button type="button" class="rdlink" data-goflow="${esc(f)}" data-gostep="${esc(s.id||"")}" title="เปิด Flow ${esc(f)} ที่ขั้นตอนนี้"><span class="mono">${esc(s.id||"")}</span> ${esc(s.name||"")}</button>`).join("")}</div>`).join("") : `<span class="help">ยังไม่มีขั้นตอนใดใน Flow ที่ใช้กฎนี้</span>`;
+  const isMine = x => { const t=String(x).trim(); return t===r.id || (r.name && nmEq(t, r.name)); };
+  const scs=(state.scenarios||[]).map((sc,idx)=>({sc,idx})).filter(({sc})=>scArr(sc.ruleTarget).some(isMine) || (sc.rows||[]).some(w=>scArr(w.rules).some(isMine)));
+  const scHTML = scs.length ? scs.map(({sc,idx})=>`<button type="button" class="rdlink" data-goscen="${idx}" title="เปิด Scenario ${esc(sc.id||"")}"><span class="mono">${esc(sc.id||"(ใหม่)")}</span> ${esc(sc.name||"")}<span class="sub">${sc.type==="E2E"?"E2E UAT":"System"} · ${esc(sc.status||"Draft")}${scArr(sc.ruleTarget).some(isMine)?" · กฎที่ทดสอบ":""}</span></button>`).join("") : `<span class="help">ยังไม่มี Scenario ที่อ้างกฎนี้</span>`;
+  const sec = ([h,ks]) => `<section class="rdcard"><h3 class="rdsec">${esc(h)}</h3><div class="rdgrid">${ks.map(k=>col(k)).filter(Boolean).map(c=>rdField(c,r,i)).join("")}</div></section>`;
+  box.innerHTML = `<div id="rdHead">${rdHeadHTML(r)}</div><section class="rdcard"><div class="rdtitle" id="rdTitle">${rdTitleHTML(r)}</div></section>`
+    + `<div class="rdwrap"><div class="rdmain">${RD_GROUPS.map(sec).join("")}</div><aside class="rdside"><section class="rdcard"><h3 class="rdsec">ใช้ใน Flow (${byFlow.size} Flow · ${use.length} ขั้นตอน)</h3><div class="rduse">${flowHTML}</div></section><section class="rdcard"><h3 class="rdsec">Scenario (${scs.length})</h3><div class="rduse">${scHTML}</div></section></aside></div>`;
+  box.querySelectorAll("[data-undo]").forEach(b=>b.addEventListener("click", undoLink));
+  if (isRO()) roLock();
+}
+// rdRefresh: หลังพิมพ์ในหน้ารายละเอียด อัปเดตเฉพาะหัวการ์ดและเส้นทาง (ไม่วาดฟอร์มใหม่ โฟกัสจึงไม่หลุด)
+function rdRefresh(){ const r=state.rules.find(x=>x.id===RV.open); if (!r) return; $("#rdTitle").innerHTML=rdTitleHTML(r); const c=$("#rdHead .crumb"); if (c) c.innerHTML=`กฎทางธุรกิจ › ${esc(mainKey(r.main)||"(ไม่ระบุฟังก์ชันหลัก)")} › <b>${esc(r.id)}</b>`; }
+// rdEditCt: สลับช่องข้อความยาว k จากกล่องแสดงผลเป็นช่องแก้ไข แล้วโฟกัส (ผู้ดูอย่างเดียวแก้ไม่ได้)
+function rdEditCt(k){ if (isRO()) return; const w=$(`#ruleDetail [data-ctk="${k}"]`); if (!w) return; w.querySelector("[data-pv]").hidden=true; const ta=w.querySelector("textarea"); ta.hidden=false; ta.focus(); }
+// คลิกในหน้ารายละเอียด: กลับ / ก่อนหน้า / ถัดไป / ลบกฎ / กล่องแสดงผล (แก้ไข) / ลิงก์ Flow และ Scenario
+$("#ruleDetail").addEventListener("click", e=>{ const t=e.target;
+  if (t.closest("#rdBack")) return closeRule();
+  const pn=t.closest("#rdPrev,#rdNext"); if (pn){ const o=ruleOrder(), k=o.indexOf(RV.open)+(pn.id==="rdNext"?1:-1); if (o[k]) openRule(o[k]); return; }
+  if (t.closest("#rdDel")){ const i=state.rules.findIndex(r=>r.id===RV.open); if (i>=0) ruleDelAsk(i); return; }
+  const pv=t.closest("[data-pv]"); if (pv && !t.closest("a")) return rdEditCt(pv.dataset.pv);
+  const gf=t.closest("[data-goflow]"); if (gf) return gotoStep(gf.dataset.goflow, gf.dataset.gostep);
+  const gs=t.closest("[data-goscen]"); if (gs){ showTab("scen"); scOpen(+gs.dataset.goscen); } });
+// Enter / Space บนกล่องแสดงผล = แก้ไข; Tab ในช่องข้อความยาว = ใส่ตัวคั่นคอลัมน์ตาราง
+$("#ruleDetail").addEventListener("keydown", e=>{ const pv=e.target.closest?.("[data-pv]"); if (pv && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); rdEditCt(pv.dataset.pv); }
+  if (e.key==="Tab" && !e.shiftKey && e.target.matches("[data-ctk] textarea") && !e.target.readOnly){ e.preventDefault(); e.target.setRangeText("\t", e.target.selectionStart, e.target.selectionEnd, "end"); e.target.dispatchEvent(new Event("input", {bubbles:true})); } });
+// Esc (ไม่ได้อยู่ในช่องกรอกและไม่มีหน้าต่างเปิด) ขณะดูหน้ารายละเอียดกฎ = กลับไปรายการกฎ
+document.addEventListener("keydown", e=>{ if (e.key!=="Escape" || !RV.open || $("#pane-rules").hidden || $("#mdBack") || $("#fmBack")) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")) return; closeRule(); });
+// ออกจากช่องข้อความยาว: แสดงกล่องแสดงผลแบบมีโครงสร้างอีกครั้ง (ช่องว่างยังเป็นช่องกรอก)
+$("#ruleDetail").addEventListener("focusout", e=>{ const ta=e.target; if (!ta.matches?.("[data-ctk] textarea")) return; const w=ta.closest("[data-ctk]"), pv=w.querySelector("[data-pv]"), has=ta.value.trim()!=="";
+  pv.innerHTML = has ? ctHTML(ta.value) : "(ว่าง)"; pv.classList.toggle("empty", !has); if (has){ ta.hidden=true; pv.hidden=false; } });
+// gotoStep: เปิด Flow fid ในหน้า Flow แล้วเลื่อนไปและกระพริบแถวขั้นตอน sid (ถ้า Flow ถูกตัวกรองซ่อน จะล้างคำค้นก่อน)
+function gotoStep(fid, sid){
+  if (!visibleFlows().some(f=>f.id===fid)){ $("#gSearch").value=""; renderRules(); }
+  if (!visibleFlows().some(f=>f.id===fid)) toast(`Flow ${fid} ถูกซ่อนโดยตัวกรอง Site / ผู้ใช้ · ล้างตัวกรองก่อน`, 5000);
+  curFlow=fid; showTab("flow"); renderFlowAll();
+  const i=state.steps.findIndex(s=>s.id===sid && flowOf(s)===fid), tr=$(`#stepsTable tr[data-row="${i}"]`);
+  if (tr){ tr.scrollIntoView({block:"center"}); tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash"); } }
+// RULE_EDIT = กล่องที่มีช่องกรอกของกฎ: ตารางและหน้ารายละเอียด (ใช้ตัวจัดการเดียวกัน)
+const RULE_EDIT = ["#rulesTable","#ruleDetail"];
+// พิมพ์ในตารางกฎ / หน้ารายละเอียด → แก้ state.rules ทันทีแล้วบันทึก
+RULE_EDIT.forEach(s=>$(s).addEventListener("input", e => { const {k,i}=e.target.dataset; if(k==null || i==null || !state.rules[+i]) return; state.rules[+i][k]=e.target.value; save(); if(k==="status") renderRuleStatOnly(); if (s==="#ruleDetail" && ["name","sub","status","main"].includes(k)) rdRefresh(); }));
+RULE_EDIT.forEach(s=>$(s).addEventListener("change", e => { if(e.target.tagName==="SELECT") renderRuleStatOnly(); }));
 /* rename a rule (decided 2026-12-08): steps that refer to it by its OLD name are switched to the rule ID, so the link survives
    any later rename; refs by ID never break. Imports already store rule refs as IDs. */
 // ruleNameAt = ชื่อกฎก่อนแก้ (จำตอน focus) ใช้ตรวจตอนออกจากช่องว่ามีการเปลี่ยนชื่อหรือไม่
 let ruleNameAt=null;
-$("#rulesTable").addEventListener("focusin", e => { const {k,i}=e.target.dataset; ruleNameAt = k==="name" ? {i:+i, name:String(state.rules[+i]?.name||"").trim()} : null; });
+RULE_EDIT.forEach(s=>$(s).addEventListener("focusin", e => { const {k,i}=e.target.dataset; ruleNameAt = k==="name" ? {i:+i, name:String(state.rules[+i]?.name||"").trim()} : null; }));
 // เปลี่ยนชื่อกฎ → ขั้นตอนที่อ้างกฎด้วยชื่อเดิมจะเปลี่ยนเป็น Rule ID แทน (ตามที่ตัดสินใจ 2026-12-08)
-$("#rulesTable").addEventListener("focusout", e => { const {k,i}=e.target.dataset; if (k!=="name" || !ruleNameAt || ruleNameAt.i!==+i) return;
+RULE_EDIT.forEach(s=>$(s).addEventListener("focusout", e => { const {k,i}=e.target.dataset; if (k!=="name" || !ruleNameAt || ruleNameAt.i!==+i) return;
   const r=state.rules[+i], old=ruleNameAt.name; ruleNameAt=null; if (!r || !old || nmEq(old, r.name)) return;
   if (state.rules.some(x=>x!==r && nmEq(x.name, old))) return;   // another rule still has that name: leave the refs alone
   let n=0; state.steps.forEach(s=>{ if (!s.rule) return; const t=tokSplit(s.rule), u=t.map(x=>nmEq(x, old) ? r.id : x); if (u.some((x,j)=>x!==t[j])){ s.rule=[...new Set(u)].join("; "); n++; } });
-  if (n){ save(); renderSteps(); scheduleDiagram(); toast(`เปลี่ยนชื่อกฎแล้ว · ${n} ขั้นตอนที่อ้างชื่อเดิม "${old}" ถูกเปลี่ยนเป็นรหัส ${r.id}`, 5000); } });
+  if (n){ save(); renderSteps(); scheduleDiagram(); toast(`เปลี่ยนชื่อกฎแล้ว · ${n} ขั้นตอนที่อ้างชื่อเดิม "${old}" ถูกเปลี่ยนเป็นรหัส ${r.id}`, 5000); } }));
 // renderRuleStatOnly: อัปเดตเฉพาะข้อความสรุปจำนวนกฎตาม Status (ไม่วาดตารางใหม่)
 function renderRuleStatOnly(){ const byStatus={}; state.rules.forEach(r=>{const s=r.status||"ไม่ระบุ";byStatus[s]=(byStatus[s]||0)+1;}); $("#ruleStat").textContent=Object.entries(byStatus).map(([k,v])=>`${k} ${v}`).join(" · "); }
-// ปุ่มลบกฎ: ถ้ามี Flow ใช้กฎนั้นอยู่ ต้องยืนยันก่อน; ลบแล้ว pruneRefs ล้างการอ้างอิงที่ค้าง
-$("#rulesTable").addEventListener("click", e => { const d=e.target.closest("[data-del]"); if(!d) return;
-  // doDel: ลบกฎแถวที่ i จริง (บันทึก undo → ตัดออก → pruneRefs → บันทึกและวาดตารางใหม่)
-  const i=+d.dataset.del, r=state.rules[i], doDel=()=>{ pushUndo(); state.rules.splice(i,1); pruneRefs(); save(); renderRules(); renderFlowChips(); scheduleDiagram(); };
+// ruleDelAsk: ลบกฎแถวที่ i; ถ้ามี Flow ใช้กฎนั้นอยู่ ต้องยืนยันก่อน; ลบแล้ว pruneRefs ล้างการอ้างอิงที่ค้าง
+// (ลบจากหน้ารายละเอียด → กลับไปรายการกฎ)
+function ruleDelAsk(i){ const r=state.rules[i]; if (!r) return;
+  // doDel: ลบกฎแถวที่ i จริง (บันทึก undo → ตัดออก → pruneRefs → บันทึกและวาดใหม่)
+  const doDel=()=>{ pushUndo(); state.rules.splice(i,1); if (RV.open===r.id) RV.open=null; pruneRefs(); save(); renderRules(); renderFlowChips(); scheduleDiagram(); toast(`ลบกฎ ${r.id} แล้ว · กด Ctrl+Z เพื่อย้อนกลับ`); };
   const used=[...new Set(state.steps.filter(s=>stepRuleIds(s).includes(r.id)).map(flowOf))];
   if (!used.length) return doDel();
   modal({title:"ลบกฎที่ Flow ใช้อยู่?", body:`<div class="mdwarn"><b>${esc(r.id)} ${esc(r.name||"")}</b> ถูกใช้ใน ${used.length} Flow: ${used.map(esc).join(", ")}<br>ถ้าลบ ขั้นตอนใน Flow เหล่านี้จะอ้างรหัสกฎที่ไม่มีอยู่ (มีคำเตือนในหน้า Flow)</div>`,
-    actions:[{label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},{label:"ลบกฎ", cls:"primary", onClick:()=>{ closeModal(); doDel(); }}]}); });
+    actions:[{label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},{label:"ลบกฎ", cls:"primary", onClick:()=>{ closeModal(); doDel(); }}]}); }
+// ปุ่ม ✕ ลบแถวในตารางกฎ
+$("#rulesTable").addEventListener("click", e => { const d=e.target.closest("[data-del]"); if(d) ruleDelAsk(+d.dataset.del); });
 // ＋ เพิ่มกฎ: แถวใหม่สืบลูกค้า/กฎหลักจากแถวสุดท้าย, รหัสตาม prefix ของกฎหลัก, Status Draft, version 0.1
+// มุมมองรายการ → เปิดหน้ารายละเอียดของกฎใหม่ (โฟกัสชื่อกฎ); มุมมองตาราง → แถวใหม่ท้ายตารางเหมือนเดิม
 $("#addRule").addEventListener("click", () => {
   pushUndo(); const r = blankRow(RULE_COLS); const last = state.rules[state.rules.length-1];
   if (last){ r.client=last.client; r.main=last.main; } r.id = nextRuleId(new Set(state.rules.map(x=>x.id)), r.main);
-  r.status="Draft"; r.version="0.1"; state.rules.push(r); $("#gSearch").value=""; save(); renderRules(); renderFlowChips();
+  r.status="Draft"; r.version="0.1"; state.rules.push(r); $("#gSearch").value=""; save();
+  if (RV.view!=="table"){ renderFlowChips(); openRule(r.id, true); return; }
+  RV.open=null; renderRules(); renderFlowChips();
   const box=$("#rulesTable").closest(".tablebox"); box.scrollTop=box.scrollHeight; document.getElementById(`c-name-${state.rules.length-1}`)?.focus();
 });
 
@@ -1374,7 +1573,7 @@ $("#flowHead").addEventListener("input", e => {
 });
 // ปุ่ม "ดูกฎ" (กรองกฎที่ Flow นี้ใช้) และปุ่มลบ Flow (กดสองครั้งเพื่อยืนยัน)
 let delArmed=false, delT;
-$("#flowHead").addEventListener("click", e => { if (e.target.id==="flowRules"){ setFilter(curFlow); showTab("rules"); toast(`แสดงเฉพาะกฎที่ ${curFlow} ใช้ · ล้างตัวกรองได้ที่ปุ่ม ✕`); } });
+$("#flowHead").addEventListener("click", e => { if (e.target.id==="flowRules"){ RV.open=null; setFilter(curFlow); showTab("rules"); toast(`แสดงเฉพาะกฎที่ ${curFlow} ใช้ · ล้างตัวกรองได้ที่ปุ่ม ✕`); } });
 $("#flowHead").addEventListener("click", e => {
   if (e.target.id!=="delFlow") return;
   if (!delArmed){ delArmed=true; e.target.textContent="กดอีกครั้งเพื่อยืนยันการลบ"; e.target.classList.add("warn"); clearTimeout(delT); delT=setTimeout(()=>{delArmed=false; renderFlowChips();},3500); return; }
@@ -2605,8 +2804,8 @@ const undoSnap = () => JSON.stringify({ws:FB.ws, cur:PF.cur, flow:curFlow, state
 function updUndoUI(){ document.querySelectorAll("[data-undo]").forEach(b=>b.disabled=!DG.undo.length); }
 // pushUndo: เก็บสำเนาก่อนแก้ลง DG.undo (สูงสุด 40 ขั้น); ผู้ดูอย่างเดียวไม่เก็บ
 function pushUndo(snap){ if (isRO()) return; DG.undo.push(snap||undoSnap()); if (DG.undo.length>40) DG.undo.shift(); updUndoUI(); }
-// undoClear: ล้างรายการ Undo (เรียกเมื่อเปลี่ยนโปรไฟล์/workspace)
-function undoClear(){ DG.undo=[]; UNDO_PEND=null; updUndoUI(); }
+// undoClear: ล้างรายการ Undo (เรียกเมื่อเปลี่ยนโปรไฟล์/workspace) และปิดหน้ารายละเอียดกฎที่เปิดค้างไว้
+function undoClear(){ DG.undo=[]; UNDO_PEND=null; RV.open=null; updUndoUI(); }
 // undoLink: ย้อนกลับ 1 ขั้น (↶ / Ctrl+Z); ถ้าสำเนามาจาก workspace หรือโปรไฟล์อื่นจะไม่ย้อนและล้างรายการทิ้ง
 function undoLink(){ const u=DG.undo.pop(); updUndoUI(); if(!u) return toast("ไม่มีการแก้ไขให้ย้อนกลับ");
   const o=JSON.parse(u); if (o.ws!==FB.ws || o.cur!==PF.cur){ undoClear(); return toast("ย้อนกลับไม่ได้: เปลี่ยนโปรไฟล์หรือลูกค้าแล้ว"); }
@@ -2614,7 +2813,7 @@ function undoLink(){ const u=DG.undo.pop(); updUndoUI(); if(!u) return toast("�
 /* a cell edit is one undo step: the snapshot taken when the field got focus is pushed at its first change */
 // UNDO_PEND = สำเนาที่ถ่ายไว้ตอน focus ช่อง; จะถูก push เมื่อพิมพ์ครั้งแรก (แก้ 1 ช่อง = Undo 1 ขั้น)
 let UNDO_PEND=null;
-const UNDO_BOX = "#rulesTable, #stepsTable, #flowHead, #infoGrid, #uatIdFmt";
+const UNDO_BOX = "#rulesTable, #ruleDetail, #stepsTable, #flowHead, #infoGrid, #uatIdFmt";
 document.addEventListener("focusin", e=>{ if (e.target.matches?.("input,textarea,select") && e.target.closest(UNDO_BOX) && !e.target.closest("[data-cf],[data-sel],[data-selall]") && !e.target.matches("[data-cf],[data-sel],[data-selall]")) UNDO_PEND=undoSnap(); });
 document.addEventListener("input", e=>{ if (UNDO_PEND && e.target.closest?.(UNDO_BOX) && !e.target.matches("[data-cf],[data-sel],[data-selall]")){ pushUndo(UNDO_PEND); UNDO_PEND=null; } }, true);
 // afterLink: หลังแก้เส้นจากแผนภาพ: บันทึก วาดตารางและแผนภาพใหม่ กะพริบแถวที่เปลี่ยน และแจ้งข้อความ
@@ -3027,7 +3226,8 @@ function showTab(t){
   if (t==="info") renderSiteCard();
 }
 // ปุ่มใดๆ ที่มี data-nav (เมนูซ้าย ลิงก์ในหน้า) เปิดหน้านั้นและเลื่อนขึ้นบนสุด; ปุ่ม 1-2-3 ในหน้าเอกสารเลื่อนไปยังส่วนนั้น
-document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-nav]"); if (!b) return; showTab(b.dataset.nav); const c=$("#content"); if (c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"}); });
+// (กดเมนู "กฎทางธุรกิจ" ขณะเปิดหน้ารายละเอียดกฎ = กลับไปรายการกฎ)
+document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-nav]"); if (!b) return; if (b.dataset.nav==="rules" && RV.open){ RV.open=null; renderRules(); } showTab(b.dataset.nav); const c=$("#content"); if (c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"}); });
 // renderExFlow: เติมรายการ Flow ในการ์ดภาพ Flow ของหน้า 5 และเลือก Flow id (ไม่พบ = Flow แรก); ไม่มี Flow = ปิดปุ่ม PDF / draw.io
 function renderExFlow(id){ const sel=$("#exFlow"), FL=flowList(); if (!sel) return;
   sel.innerHTML = FL.map(f=>`<option value="${esc(f.id)}">${esc(f.id)} · ${esc(f.name||"")}</option>`).join("") || `<option value="">ยังไม่มี Flow</option>`;
@@ -5369,7 +5569,7 @@ async function fbRecheck(force){
 const isRO = () => PF.role==="viewer";
 // RO_SEL = ปุ่ม/ช่องที่ผู้ดูอย่างเดียวกดไม่ได้; RO_BOX = กล่องที่ช่องกรอกต้องล็อก
 const RO_SEL = "[data-ro],[data-bulkdel],table.grid td.act button,#delFlow,#fmAdd,#aiGo,#scGo,#mnGo,[data-aiflow],[data-aidel],#btnClear";
-const RO_BOX = ["#rulesTable","#stepsTable","#infoGrid","#flowHead"];
+const RO_BOX = ["#rulesTable","#ruleDetail","#stepsTable","#infoGrid","#flowHead"];
 // roToast: แจ้งว่าดูอย่างเดียว
 const roToast = () => toast(`คุณมีสิทธิ์ดูอย่างเดียวในลูกค้า "${fbWsInfo().name}" · เปิดดูและ Export ได้ แต่แก้ไข / นำเข้า / บันทึกไม่ได้`, 5000);
 // roLock: ล็อกช่องกรอกในตาราง (select/checkbox ปิด, ข้อความ readOnly) ยกเว้นตัวกรองและการเลือกแถว
