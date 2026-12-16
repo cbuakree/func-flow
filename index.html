@@ -24,9 +24,9 @@
 table{line-height:normal}
 [hidden]{display:none!important}
 /* โครงหน้าหลัก แถบหัว เมนู (details.menu) และแถบบริบท */
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
-.wrap{max-width:1680px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
-header.appbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
+.wrap{min-height:100vh;display:flex;flex-direction:column}
+header.appbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
 .menus{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 details.menu{position:relative;display:inline-block}
 details.menu>summary{list-style:none;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--rb);padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;user-select:none}
@@ -46,12 +46,53 @@ details.menu .msec{display:flex;flex-direction:column;gap:1px}
 .mnote{font-size:12px;color:var(--muted);padding:2px 10px 6px}
 .mlabel{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);padding:6px 8px}
 .mrow{display:flex;gap:6px;flex-wrap:wrap;padding:4px 8px}
-.ctxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
-.navrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
-@media (max-width:640px){.navrow{border-radius:18px}}
-.navrow .tabs{border-bottom:0}
-.navrow .gfilter{flex:1 1 420px;justify-content:flex-end}
-.navrow .gfilter input{border-radius:999px}
+/* แถบเมนูด้านซ้ายตามขั้นงาน + พื้นที่เนื้อหา (Ver 2026-12-16 11:12 ระยะที่ 1); จอแคบกว่า 900 px แถบเมนูย้ายไปอยู่เหนือเนื้อหา */
+.shell{display:flex;flex:1;position:relative;align-items:flex-start}
+.shell::before{content:"";position:absolute;left:0;top:0;bottom:0;width:220px;background:var(--surface);border-right:1px solid var(--line)}
+.sidenav{position:sticky;top:0;z-index:6;flex:0 0 220px;width:220px;max-height:100vh;overflow:auto;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.snh{font-size:11px;font-weight:600;color:var(--muted);padding:0 10px 6px}
+.sidenav .snav{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:14px;text-align:left;white-space:normal}
+.sidenav .snav:hover{background:var(--surface-2)}
+.snav .no{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:700}
+.snav .lb{flex:1;min-width:0}
+.snav .count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.sidenav .snav[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.snav[aria-current="page"] .no{background:var(--accent);color:var(--accent-ink)}
+.snav[aria-current="page"] .count{color:var(--accent)}
+.sndiv{border:0;border-top:1px solid var(--line);margin:12px 0 8px;width:100%}
+.sidenav .snio{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:14px;margin-top:4px}
+.sidenav .snio.imp{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sidenav .snio[aria-current="page"]{box-shadow:0 0 0 2px var(--accent) inset}
+.content{flex:1;min-width:0;padding:18px 20px 48px;display:flex;flex-direction:column;gap:14px}
+.gfbar{padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.gfbar .gfilter{justify-content:flex-start}
+.gfbar .gfilter input{border-radius:999px}
+@media (max-width:899px){.shell{flex-direction:column;align-items:stretch}.shell::before{display:none}
+  .sidenav{position:static;width:auto;flex:none;max-height:none;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .snh{display:none}.sidenav .snav{width:auto;padding:6px 10px;font-size:13px}.sidenav .snio{width:auto;margin-top:0;padding:6px 10px;font-size:13px}
+  .sndiv{width:auto;align-self:stretch;margin:0 4px;border-top:0;border-left:1px solid var(--line)}
+  .content{padding:12px 12px 40px}.gfbar{border-radius:18px}}
+/* หน้า 1 ข้อมูลโครงการ, หน้า นำเข้า / แม่แบบ & คู่มือ และบรรทัดข้อมูลหน้าปกในหน้าเอกสาร */
+.phead h2{margin:0;font-size:20px}
+.phead p{margin:2px 0 0}
+.infocards{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:14px;align-items:start}
+@media (max-width:1100px){.infocards{grid-template-columns:minmax(0,1fr)}}
+.panel.info>h3,.sitecard>h3,.iocard>h3{margin:0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.panel.info>h3{padding:12px 14px}
+.panel.info>h3 .sum{font-weight:400;color:var(--muted);font-size:13px;min-width:0}
+.sitecard{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.sitecard>button{align-self:flex-start}
+.sitelist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sitelist li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--surface-2);border-radius:9px}
+.iogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.iocard{padding:16px;display:flex;flex-direction:column;gap:8px}
+.iocard .iobtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:10px 12px;border-radius:10px;background:var(--surface-2);text-align:left;white-space:normal}
+.iocard .iobtn:hover{border-color:var(--accent)}
+.iocard .iobtn .m{font-size:12px;color:var(--muted);font-weight:400}
+.ronly{display:none!important}
+body.ro .ronly{display:block!important}
+.docinfo{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:10px 14px}
+.ioact{display:flex;flex-wrap:wrap;gap:8px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;border-radius:0;padding:6px 12px}
 .seg button+button{border-left:1px solid var(--line)}
@@ -62,7 +103,7 @@ details.tip>summary{cursor:pointer;font-size:12px;color:var(--muted);list-style:
 details.tip>summary::-webkit-details-marker{display:none}
 details.tip p{margin:4px 0 0}
 .docout{padding:12px 16px}
-@media (max-width:640px){.brand p{display:none}.navrow .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.navrow .tab{padding:9px 10px;font-size:13px;flex:0 0 auto}.flowpick{max-width:100%;min-width:0}.flowpick .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#flowChips{min-width:0;max-width:100%}}
+@media (max-width:640px){.flowpick{max-width:100%;min-width:0}.flowpick .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#flowChips{min-width:0;max-width:100%}}
 .docout h3{margin:0 0 8px;font-size:15px}
 .steps3{display:flex;flex-wrap:wrap;gap:8px}
 .steps3 span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
@@ -393,13 +434,15 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 #report .meta{color:#333;font-size:12px;margin-bottom:10px}
 /* จัดกลุ่มหน้าจอใหม่ (2026-12-08): ปุ่มแม่แบบ แถบบริบท การ์ดต้อนรับ แถบ Flow */
 /* ---- 2026-12-08 regroup (batch C) ---- */
-.tplbtn,details.menu>summary.tplbtn{border-color:var(--accent);color:var(--accent);font-weight:600}
-.ctxbar{flex-wrap:nowrap;gap:10px}
 .ctxgrp{display:inline-flex;align-items:center;gap:8px;flex:none}
-.ctxbar .wssel{width:auto;max-width:260px;min-width:120px}
-.ctxbar .pfsel{flex:0 1 240px;max-width:260px}
-.ctxbar .pfstatus{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:1180px){.ctxbar{flex-wrap:wrap}.ctxbar .pfstatus{white-space:normal;flex-basis:100%;text-align:left}}
+/* แถบบนสุด: ชื่อแอป + Ver, ลูกค้า, โปรไฟล์, สถานะ (ยืดเต็มช่องว่าง) และเมนูด้านขวา */
+.topbar .brand h1{font-size:17px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;white-space:nowrap}
+.topbar .brand h1 .ver{margin:3px 0 0;font-size:10.5px;padding:1px 7px}
+.topbar .wssel{width:auto;max-width:260px;min-width:120px}
+.topbar .pfsel{flex:0 1 240px;max-width:260px}
+.topbar .pfstatus{flex:1 1 120px;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .menus{margin-left:auto}
+@media (max-width:1180px){.topbar .pfstatus{white-space:normal}}
 .welcome{padding:14px 18px}
 .welcome h3{margin:0 0 10px;font-size:16px}
 .wsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
@@ -430,7 +473,7 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 .steps3 button{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
 .steps3 button:hover{border-color:var(--accent);color:var(--ink)}
 .docout .docact{position:sticky;bottom:0;background:var(--surface);padding-bottom:10px;z-index:5}
-@media (max-width:640px){.navrow .tabs{flex-wrap:wrap;overflow:visible}.navrow .tab{padding:7px 10px;font-size:12.5px}.ctxgrp{flex-wrap:wrap;flex:1 1 100%;min-width:0}.ctxbar .pfsel{flex:1 1 150px;max-width:none}.ctxbar .wssel{flex:1 1 150px;max-width:none}.tplbtn,#mTpl{order:-1}}
+@media (max-width:640px){.ctxgrp{flex-wrap:wrap;flex:1 1 100%;min-width:0}.topbar .pfsel{flex:1 1 150px;max-width:none}.topbar .wssel{flex:1 1 150px;max-width:none}.topbar .pfstatus{flex-basis:100%}}
 /* แท็บ Scenario (batch D) */
 /* 🧪 Scenario tab (batch D) */
 details.menu>summary.primary-s{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
@@ -455,52 +498,15 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
-<!-- ===== หมวด: โครงหน้า HTML (header, แถบลูกค้า/โปรไฟล์, แท็บ กฎ / Flow / Scenario / Spec) ===== -->
+<!-- ===== หมวด: โครงหน้า HTML (แถบบนสุด, แถบเมนูด้านซ้ายตามขั้นงาน, พื้นที่เนื้อหา: ข้อมูลโครงการ / กฎ / Flow / Scenario / เอกสาร / นำเข้า) ===== -->
 <div class="wrap">
-  <!-- แถบหัว: ชื่อแอป + Ver stamp, เมนูแม่แบบ, เมนูไฟล์, ตั้งค่า, ปุ่มเข้าสู่ระบบ Google -->
-  <header class="appbar">
+  <!-- แถบบนสุด (แถวเดียว ขึ้นบรรทัดใหม่เมื่อจอแคบ): ชื่อแอป + Ver stamp, ลูกค้า, โปรไฟล์, บันทึก, สถานะ, เมนูโปรไฟล์ | ด้านขวา: ลูกค้า & สิทธิ์, บัญชี Google, ตั้งค่า -->
+  <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-15 17:42</span></h1>
-      <p>กฎทางธุรกิจเฉพาะลูกค้า → ขั้นตอนงานและ Flow → Scenario และเอกสาร Spec</p>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 11:12</span></h1>
     </div>
-    <nav class="menus" aria-label="เมนูหลัก">
-      <details class="menu" id="mTpl"><summary class="tplbtn" title="แม่แบบ Excel สำหรับกรอกกฎและขั้นตอน และคู่มือการใช้งาน">⤓ ดาวน์โหลดแม่แบบ <span class="car">▾</span></summary><div class="pop">
-        <div class="mh">แม่แบบ</div>
-        <button id="btnTplTop" title="แม่แบบ Excel เปล่าสำหรับกรอกกฎและขั้นตอน (ไทย / English) แล้วนำเข้ากลับที่ 📁 ไฟล์ → ⤒ นำเข้า Excel">⤓ แม่แบบ Excel (กฎและขั้นตอน)</button>
-        <div class="mh">คู่มือการใช้งาน</div>
-        <button data-man="pdf" title="ดาวน์โหลดคู่มือการใช้งานฉบับล่าสุด (PDF)">📘 คู่มือการใช้งาน (PDF)</button>
-        <button data-man="docx" title="ดาวน์โหลดคู่มือการใช้งานฉบับล่าสุด (Word)">📘 คู่มือการใช้งาน (Word)</button>
-      </div></details>
-      <details class="menu" id="mData"><summary title="นำเข้า / ส่งออก / สำรองข้อมูล">📁 ไฟล์ <span class="car">▾</span></summary><div class="pop">
-        <div class="mh">Excel</div>
-        <button id="btnTpl" title="ดาวน์โหลดแม่แบบเปล่าสำหรับสร้างข้อมูลใหม่ (เลือกภาษาได้)">⤓ ดาวน์โหลดแม่แบบ (เปล่า)</button>
-        <label class="btn" data-ro title="นำเข้าไฟล์ Excel ตามแม่แบบ (รวมกับข้อมูลเดิม ไม่แทนที่) · ดูผลในหน้าพรีวิวก่อนยืนยัน">⤒ นำเข้า Excel<input type="file" id="fileIn" accept=".xlsx,.xls"></label>
-        <button id="btnXlsx" title="ส่งออกข้อมูลปัจจุบันพร้อมคอลัมน์รหัส ใช้แก้ไขแล้วนำเข้ากลับเพื่ออัปเดต">⤓ ส่งออก Excel (ข้อมูลปัจจุบัน)</button>
-        <div class="mh">สำรองข้อมูล (.json)</div>
-        <button id="pfBackup" data-ro title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ สำรองข้อมูลทั้งหมด</button>
-        <label class="btn" data-ro title="นำเข้าไฟล์สำรอง .json จากเครื่องอื่น เข้าที่เก็บของหน้านี้">⤒ นำเข้าข้อมูลสำรอง<input type="file" id="pfRestore" accept=".json,application/json"></label>
-      </div></details>
-      <details class="menu" id="mSet"><summary title="ช่วยเหลือและการแสดงผล">⚙ <span class="car">▾</span></summary><div class="pop">
-        <div class="mh">ช่วยเหลือ</div>
-        <button id="btnSample" data-ro title="เปิดข้อมูลตัวอย่างเป็นโปรไฟล์ใหม่ที่ยังไม่บันทึก (เฉพาะพื้นที่ส่วนตัว ข้อมูลที่เปิดอยู่ไม่ถูกเขียนทับ)">👀 ดูข้อมูลตัวอย่าง (โปรไฟล์แยก)</button>
-        <button id="btnGuide" title="ขั้นตอนเริ่มใช้งาน: ดาวน์โหลดแม่แบบ → กรอก → นำเข้า">ⓘ วิธีเริ่มใช้งาน</button>
-        <div class="mh">การแสดงผล</div>
-        <button id="themeBtn" class="themebtn" data-keep title="สลับธีมมืด / สว่าง" aria-label="สลับธีม">☀</button>
-      </div></details>
-      <span id="fbBox" class="fbbox" hidden>
-        <button id="fbIn" class="primary" title="เข้าสู่ระบบด้วยบัญชี Google เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง และเปิดข้อมูลลูกค้าที่ได้รับสิทธิ์">🔑 เข้าสู่ระบบ Google</button>
-        <details class="menu" id="mAcct" hidden><summary title="บัญชี Google"><span id="fbWho">👤</span> <span class="car">▾</span></summary><div class="pop">
-          <div class="mnote" id="fbWhoFull"></div>
-          <button id="fbOut">ออกจากระบบ</button>
-        </div></details>
-      </span>
-    </nav>
-  </header>
-
-  <!-- แถบบริบท: เลือกลูกค้า (workspace) + โปรไฟล์ + บันทึก + Site & ผู้ใช้งาน + สถานะ -->
-  <section class="ctxbar panel" aria-label="ลูกค้าและโปรไฟล์">
-    <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select><button id="wsTeam" title="ลูกค้าและสิทธิ์: สร้างลูกค้า เชิญอีเมลที่ดูได้ / แก้ไขได้ และตอบคำเชิญ">👥 ลูกค้า &amp; สิทธิ์</button><span class="sep" aria-hidden="true"></span></span>
+    <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
     <select id="pfSelect" class="field pfsel"></select>
     <button id="pfSave" class="primary" data-ro title="บันทึก (Ctrl+S)">💾 บันทึก</button>
@@ -510,11 +516,44 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
       <button id="pfCopy" hidden title="คัดลอกโปรไฟล์ที่เปิดอยู่ไปยังลูกค้าอื่นหรือพื้นที่ส่วนตัว (ต้องยืนยัน)">⇢ คัดลอกไปพื้นที่อื่น…</button>
       <button id="btnClear" data-ro title="เปิดหน้าว่างเป็นโปรไฟล์ใหม่ที่ยังไม่บันทึก (โปรไฟล์ที่เปิดอยู่ไม่ถูกลบหรือแก้ไข)">🧹 เริ่มใหม่ (หน้าว่าง)</button>
       <div class="mnote">ตั้งชื่อแล้วกด 💾 บันทึก</div>
-    </div></details>
-    <button id="btnSites" title="ข้อมูลของลูกค้า: Site และผู้ใช้งานที่ทำงานในแต่ละ Site (บันทึกไปกับโปรไฟล์ และส่งออกใน Excel)">🏬 Site &amp; ผู้ใช้งาน</button></span>
+    </div></details></span>
     <span id="pfStatus" class="help pfstatus">กำลังโหลดโปรไฟล์…</span>
+    <nav class="menus" aria-label="บัญชีและการตั้งค่า">
+      <button id="wsTeam" hidden title="ลูกค้าและสิทธิ์: สร้างลูกค้า เชิญอีเมลที่ดูได้ / แก้ไขได้ และตอบคำเชิญ">👥 ลูกค้า &amp; สิทธิ์</button>
+      <span id="fbBox" class="fbbox" hidden>
+        <button id="fbIn" class="primary" title="เข้าสู่ระบบด้วยบัญชี Google เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง และเปิดข้อมูลลูกค้าที่ได้รับสิทธิ์">🔑 เข้าสู่ระบบ Google</button>
+        <details class="menu" id="mAcct" hidden><summary title="บัญชี Google"><span id="fbWho">👤</span> <span class="car">▾</span></summary><div class="pop">
+          <div class="mnote" id="fbWhoFull"></div>
+          <button id="fbOut">ออกจากระบบ</button>
+        </div></details>
+      </span>
+      <details class="menu" id="mSet"><summary title="ช่วยเหลือและการแสดงผล" aria-label="ตั้งค่า">⚙ <span class="car">▾</span></summary><div class="pop">
+        <div class="mh">ช่วยเหลือ</div>
+        <button id="btnSample" data-ro title="เปิดข้อมูลตัวอย่างเป็นโปรไฟล์ใหม่ที่ยังไม่บันทึก (เฉพาะพื้นที่ส่วนตัว ข้อมูลที่เปิดอยู่ไม่ถูกเขียนทับ)">👀 ดูข้อมูลตัวอย่าง (โปรไฟล์แยก)</button>
+        <button id="btnGuide" title="ขั้นตอนเริ่มใช้งาน: ดาวน์โหลดแม่แบบ → กรอก → นำเข้า">ⓘ วิธีเริ่มใช้งาน</button>
+        <div class="mh">การแสดงผล</div>
+        <button id="themeBtn" class="themebtn" data-keep title="สลับธีมมืด / สว่าง" aria-label="สลับธีม">☀</button>
+      </div></details>
+    </nav>
     <div class="pfwarn" id="pfWarn" hidden><span id="pfWarnText"></span><button id="pfWarnSave" class="primary">บันทึกก่อน</button><button id="pfWarnDiscard">ไม่บันทึก</button><button id="pfWarnCancel" class="ghost">ยกเลิก</button></div>
-  </section>
+  </header>
+
+  <div class="shell">
+  <!-- แถบเมนูด้านซ้าย: หน้าตามลำดับขั้นงาน 1-5 (พร้อมจำนวน) + ปุ่มนำเข้าไฟล์ และแม่แบบ & คู่มือ (จอแคบย้ายไปอยู่เหนือเนื้อหา) -->
+  <nav class="sidenav" aria-label="ขั้นงาน">
+    <span class="snh">ขั้นงาน</span>
+    <button class="snav" id="nav-info" data-nav="info"><b class="no">1</b><span class="lb">ข้อมูลโครงการ</span></button>
+    <button class="snav" id="nav-rules" data-nav="rules"><b class="no">2</b><span class="lb">กฎทางธุรกิจ</span><span class="count" id="cntRules">0</span></button>
+    <button class="snav" id="nav-flow" data-nav="flow"><b class="no">3</b><span class="lb">Flow</span><span class="count" id="cntFlows">0</span></button>
+    <button class="snav" id="nav-scen" data-nav="scen"><b class="no">4</b><span class="lb">Scenario</span><span class="count" id="cntScen">0</span></button>
+    <button class="snav" id="nav-doc" data-nav="doc"><b class="no">5</b><span class="lb">เอกสาร &amp; ส่งออก</span></button>
+    <hr class="sndiv">
+    <button class="snio imp" id="navImp" data-nav="io" data-ro title="นำเข้า Excel กฎและขั้นตอน, Scenario หรือไฟล์สำรอง (.json)">⤒ นำเข้าไฟล์</button>
+    <button class="snio" id="navTpl" data-nav="io" title="ดาวน์โหลดแม่แบบ Excel, แม่แบบ Scenario และคู่มือการใช้งาน">⤓ แม่แบบ &amp; คู่มือ</button>
+  </nav>
+
+  <!-- พื้นที่เนื้อหา: แถบข้อมูลตัวอย่าง, การ์ดต้อนรับ, ช่องค้นหา/ตัวกรอง (เฉพาะหน้ากฎและ Flow) และหน้าต่างๆ -->
+  <main class="content" id="content">
   <!-- แถบแจ้งว่ากำลังดูข้อมูลตัวอย่าง และการ์ดต้อนรับ (แสดงเมื่อยังไม่มีข้อมูล) -->
   <div class="samplebar" id="sampleBar" hidden role="status"><b>กำลังดูข้อมูลตัวอย่าง</b><span>ข้อมูลชุดนี้เป็นตัวอย่างเท่านั้น ยังไม่ได้บันทึก และไม่ถูกบันทึกทับโปรไฟล์ใด</span><span style="flex:1"></span><button id="sbBlank" data-ro>🧹 เริ่มจากหน้าว่าง</button><button id="sbTpl">⤓ ดาวน์โหลดแม่แบบ</button><button id="sbImp" data-ro>⤒ นำเข้า Excel</button></div>
   <section class="welcome panel" id="welcome" hidden aria-label="เริ่มต้นใช้งาน">
@@ -527,14 +566,8 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     <p class="help wmore">หรือ <button class="linkbtn" id="wRule" data-ro>＋ เพิ่มกฎเอง</button> · <button class="linkbtn" id="wFlow" data-ro>＋ สร้าง Flow เอง</button><span id="wSampleW"> · <button class="linkbtn" id="wSample">👀 ดูข้อมูลตัวอย่าง (เปิดในโปรไฟล์แยก)</button></span></p>
   </section>
 
-  <!-- แท็บหลัก + ช่องค้นหาและตัวกรอง ผู้ใช้ / Site -->
-  <div class="navrow">
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-rules" aria-selected="true" aria-controls="pane-rules">📋 กฎ <span class="count" id="cntRules">0</span></button>
-      <button class="tab" role="tab" id="tab-flow" aria-selected="false" aria-controls="pane-flow">🔀 Flow <span class="count" id="cntFlows">0</span></button>
-      <button class="tab" role="tab" id="tab-scen" aria-selected="false" aria-controls="pane-scen">🧪 Scenario <span class="count" id="cntScen">0</span></button>
-      <button class="tab" role="tab" id="tab-doc" aria-selected="false" aria-controls="pane-doc">📄 เอกสาร Spec</button>
-    </div>
+  <!-- ช่องค้นหาและตัวกรอง ผู้ใช้ / Site (ใช้ร่วมกันหน้ากฎและหน้า Flow แสดงเฉพาะสองหน้านี้) -->
+  <div class="gfbar" id="gfBar">
     <div class="gfilter">
       <input class="field" id="gSearch" type="search" placeholder="🔍 ค้นหากฎ / Flow / ขั้นตอน…" aria-label="ตัวกรองที่ใช้ร่วมกันทั้งหน้ากฎและหน้า Flow" title="ตัวกรองใช้ร่วมกันทั้งหน้ากฎและหน้า Flow: ชื่อกฎ, Rule ID, ชื่อ Flow, Flow ID, ชื่อขั้นตอน, ฟังก์ชันหลัก">
       <select class="field" id="gUser" aria-label="ผู้ใช้งาน (เห็นเฉพาะ Site ที่ทำงานได้)" title="ผู้ใช้งาน: แสดงเฉพาะกฎและ Flow ของ Site ที่ผู้ใช้นี้ทำงานได้"></select>
@@ -544,8 +577,17 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     </div>
   </div>
 
-  <!-- แท็บ 📋 กฎ: ตารางกฎ (#rulesTable สร้างโดย renderRules) -->
-  <section id="pane-rules" role="tabpanel" aria-labelledby="tab-rules" style="display:flex;flex-direction:column;gap:10px">
+  <!-- หน้า 1 ข้อมูลโครงการ: ข้อมูลหน้าปกเอกสาร (#infoGrid) และ Site & ผู้ใช้งาน (เปิดหน้าต่างแก้ไข) -->
+  <section id="pane-info" class="pane" aria-labelledby="nav-info" hidden style="flex-direction:column;gap:12px">
+    <div class="phead"><h2>ข้อมูลโครงการ</h2><p class="help">ข้อมูลหน้าปกที่ใช้ในทุกเอกสาร และ Site / ผู้ใช้งานของลูกค้า (บันทึกไปกับโปรไฟล์)</p></div>
+    <div class="infocards">
+      <section class="panel info" id="infoBox"><h3>ข้อมูลเอกสาร (หน้าปก) <span class="sum" id="infoSum"></span></h3><div class="infogrid" id="infoGrid"></div></section>
+      <section class="panel sitecard" id="siteCard"><h3>Site &amp; ผู้ใช้งาน</h3><div id="siteSum"></div><button id="btnSites" title="ข้อมูลของลูกค้า: Site และผู้ใช้งานที่ทำงานในแต่ละ Site (บันทึกไปกับโปรไฟล์ และส่งออกใน Excel)">🏬 Site &amp; ผู้ใช้งาน…</button></section>
+    </div>
+  </section>
+
+  <!-- หน้า 2 กฎทางธุรกิจ: ตารางกฎ (#rulesTable สร้างโดย renderRules) -->
+  <section id="pane-rules" class="pane" aria-labelledby="nav-rules" style="display:flex;flex-direction:column;gap:10px">
     <div class="bar">
       <div class="left">
         <button id="addRule" class="primary" data-ro>＋ เพิ่มกฎ</button><button data-undo data-ro id="ruUndo" title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)" disabled>↶ ย้อนกลับ</button><span class="help" id="ruleStat"></span><span class="help" data-cfstat="rules"></span>
@@ -555,8 +597,8 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     <div class="tablebox"><table class="grid" id="rulesTable"></table></div>
   </section>
 
-  <!-- แท็บ 🔀 Flow: ตัวเลือก Flow, แถบ "Flow นี้", ตารางขั้นตอน (#stepsTable) และแผนภาพ (#diagram) -->
-  <section id="pane-flow" role="tabpanel" aria-labelledby="tab-flow" hidden style="flex-direction:column;gap:12px">
+  <!-- หน้า 3 Flow: ตัวเลือก Flow, แถบ "Flow นี้", ตารางขั้นตอน (#stepsTable) และแผนภาพ (#diagram) -->
+  <section id="pane-flow" class="pane" aria-labelledby="nav-flow" hidden style="flex-direction:column;gap:12px">
     <div class="bar">
       <div class="left"><div class="flows" id="flowChips"></div><button id="addFlow" class="primary" data-ro title="สร้าง Flow ใหม่ (Start → End) · สร้างจาก Scenario ได้ที่แท็บ 🧪 Scenario">＋ เพิ่ม Flow</button></div>
       <div class="right"><span class="seg" role="group" aria-label="มุมมอง Flow"><button data-fview="table" aria-pressed="false" title="แสดงเฉพาะตารางขั้นตอน">▤ ตาราง</button><button data-fview="both" aria-pressed="true" title="ตารางและแผนภาพคู่กัน (จอกว้างวางซ้าย-ขวา)">▤+◇ ทั้งคู่</button><button data-fview="diagram" aria-pressed="false" title="แสดงเฉพาะแผนภาพ Flow">◇ แผนภาพ</button></span></div>
@@ -590,7 +632,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   </section>
 
   <!-- แท็บ 🧪 Scenario: รายการ Scenario ตัวกรอง และความครอบคลุม -->
-  <section id="pane-scen" role="tabpanel" aria-labelledby="tab-scen" hidden style="flex-direction:column;gap:12px">
+  <section id="pane-scen" class="pane" aria-labelledby="nav-scen" hidden style="flex-direction:column;gap:12px">
     <div class="bar">
       <div class="left">
         <details class="menu" id="mScAdd" data-ro><summary class="primary-s" title="เขียน Scenario เอง">＋ เพิ่ม Scenario <span class="car">▾</span></summary><div class="pop l">
@@ -607,17 +649,37 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
       <label class="help" style="display:flex;gap:8px;align-items:center;margin:8px 0">Flow <select class="field" id="scCovFlow" style="max-width:360px"></select></label><div id="scCovOut"></div></details>
   </section>
 
-  <!-- แท็บ 📄 เอกสาร Spec: ข้อมูลเอกสาร โครงเอกสาร และปุ่มส่งออก PDF / Word -->
-  <section id="pane-doc" role="tabpanel" aria-labelledby="tab-doc" hidden style="flex-direction:column;gap:12px">
-    <div class="steps3"><button data-goto="infoBox"><b>1</b> กรอกข้อมูลเอกสาร</button><button data-goto="docOut"><b>2</b> เลือกกฎ / ตรวจโครงเอกสาร</button><button data-goto="docAct"><b>3</b> ส่งออก PDF / Word</button><button data-goto="fmBox"><b>4</b> เอกสารตามแบบฟอร์ม (FRD / SRS / UAT / CR)</button></div>
-    <details class="info panel" id="infoBox" open>
-      <summary>ข้อมูลเอกสาร <span class="sum" id="infoSum"></span></summary>
-      <div class="infogrid" id="infoGrid"></div>
-    </details>
+  <!-- หน้า 5 เอกสาร & ส่งออก: ข้อมูลหน้าปก (ลิงก์ไปหน้า 1), ส่งออกข้อมูล (Excel / สำรอง .json), โครงเอกสาร Spec และเอกสารตามแบบฟอร์ม -->
+  <section id="pane-doc" class="pane" aria-labelledby="nav-doc" hidden style="flex-direction:column;gap:12px">
+    <div class="steps3"><button data-nav="info"><b>1</b> ข้อมูลหน้าปก</button><button data-goto="docOut"><b>2</b> เลือกกฎ / ตรวจโครงเอกสาร</button><button data-goto="docAct"><b>3</b> ส่งออก PDF / Word</button><button data-goto="fmBox"><b>4</b> เอกสารตามแบบฟอร์ม (FRD / SRS / UAT / CR)</button></div>
+    <div class="panel docinfo"><span class="help">ข้อมูลหน้าปก: <b id="docInfoSum"></b></span><span class="help">ข้อมูลหน้าปกแก้ได้ที่ <button class="linkbtn" data-nav="info">1 ข้อมูลโครงการ</button></span></div>
+    <div class="panel docout" id="dataOut"><h3>ส่งออกข้อมูล</h3><div class="ioact"><button id="btnXlsx" title="ส่งออกข้อมูลปัจจุบันพร้อมคอลัมน์รหัส ใช้แก้ไขแล้วนำเข้ากลับเพื่ออัปเดต">⤓ ส่งออก Excel (ข้อมูลปัจจุบัน)</button><button id="pfBackup" data-ro title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ สำรองข้อมูลทั้งหมด (.json)</button></div></div>
     <div class="panel docout" id="docOut"><h3>โครงเอกสาร</h3><div id="docOutline"></div><div class="docact" id="docAct"><span class="help">จะส่งออก <b id="docCount"></b></span><button id="btnPdf" class="primary">⤓ เอกสาร Spec (PDF)</button><button id="btnDocx" class="primary">⤓ เอกสาร Spec (Word)</button></div></div>
     <!-- เอกสารตามแบบฟอร์ม: FRD / SRS / UAT / CR (แนวตั้ง A4, ข้อมูลที่ระบบไม่มีเว้นว่างให้กรอกใน Word) -->
     <div class="panel docout" id="fmBox"><h3>เอกสารตามแบบฟอร์ม</h3><p class="help" style="margin:0 0 10px">FRD · SRS · UAT · Change Request ตามรูปแบบเอกสารของโครงการ · กรอกจากกฎ Flow ขั้นตอน Scenario และข้อมูลเอกสารที่มีอยู่ ส่วนที่ระบบไม่มีข้อมูล (เลขที่เอกสาร ความสำคัญ ผู้ลงนาม นิยามคำศัพท์ ภาพหน้าจอ ฯลฯ) จะเว้นว่างไว้ให้กรอกต่อใน Word</p><div class="fmcards" id="fmCards"></div></div>
   </section>
+
+  <!-- หน้า นำเข้าไฟล์ / แม่แบบ & คู่มือ: ปุ่มนำเข้าแต่ละแบบ (พรีวิวก่อนยืนยันเสมอ) และดาวน์โหลดแม่แบบ / คู่มือ -->
+  <section id="pane-io" class="pane" aria-labelledby="navTpl" hidden style="flex-direction:column;gap:12px">
+    <div class="phead"><h2>นำเข้าไฟล์ / แม่แบบ &amp; คู่มือ</h2><p class="help">ทุกการนำเข้าแสดงหน้าพรีวิวก่อน และรวมกับข้อมูลเดิม (ไม่แทนที่) · ข้อมูลจะถูกเขียนเมื่อกด ✓ ยืนยันนำเข้า เท่านั้น</p></div>
+    <div class="iogrid">
+      <section class="panel iocard" id="ioImp"><h3>⤒ นำเข้าไฟล์</h3>
+        <label class="btn iobtn" data-ro title="นำเข้าไฟล์ Excel ตามแม่แบบ (รวมกับข้อมูลเดิม ไม่แทนที่) · ดูผลในหน้าพรีวิวก่อนยืนยัน"><b>⤒ นำเข้า Excel กฎและขั้นตอน</b><span class="m">ไฟล์ตามแม่แบบ Excel หรือไฟล์ที่ส่งออกจากเครื่องมือนี้ (.xlsx)</span><input type="file" id="fileIn" accept=".xlsx,.xls"></label>
+        <button class="iobtn" id="ioScImp" data-ro title="นำเข้าไฟล์ Scenario (E2E / System) พร้อมตรวจกับ Flow ก่อนยืนยัน"><b>⤒ นำเข้า Scenario</b><span class="m">ไฟล์ตามแม่แบบ Scenario E2E UAT / System Test Case (.xlsx)</span></button>
+        <label class="btn iobtn" data-ro title="นำเข้าไฟล์สำรอง .json จากเครื่องอื่น เข้าที่เก็บของหน้านี้"><b>⤒ นำเข้าข้อมูลสำรอง (.json)</b><span class="m">ไฟล์จาก ⤓ สำรองข้อมูลทั้งหมด ของเครื่องอื่น (เพิ่มเป็นโปรไฟล์)</span><input type="file" id="pfRestore" accept=".json,application/json"></label>
+        <p class="help" style="margin:4px 0 0">ไฟล์ draw.io นำเข้าที่หน้า <button class="linkbtn" data-nav="flow">3 Flow</button> (นำเข้าเข้า Flow ที่เปิดอยู่)</p>
+        <p class="help ronly" style="margin:4px 0 0">คุณมีสิทธิ์ดูอย่างเดียวในลูกค้านี้ จึงนำเข้าไฟล์ไม่ได้</p>
+      </section>
+      <section class="panel iocard" id="ioTpl"><h3>⤓ แม่แบบ &amp; คู่มือ</h3>
+        <button class="iobtn" id="btnTpl" title="ดาวน์โหลดแม่แบบเปล่าสำหรับสร้างข้อมูลใหม่ (เลือกภาษาได้)"><b>⤓ แม่แบบ Excel กฎและขั้นตอน</b><span class="m">ไทย / English · มีชีทตัวอย่างสีส้ม</span></button>
+        <button class="iobtn" id="ioScTpl" title="ดาวน์โหลดแม่แบบ E2E UAT / System Test Case (ไทย หรือ อังกฤษ)"><b>⤓ แม่แบบ Scenario</b><span class="m">E2E UAT / System Test Case · ไทย / English</span></button>
+        <button class="iobtn" data-man="pdf" title="ดาวน์โหลดคู่มือการใช้งานฉบับล่าสุด (PDF)"><b>📘 คู่มือการใช้งาน (PDF)</b><span class="m">ฉบับล่าสุด</span></button>
+        <button class="iobtn" data-man="docx" title="ดาวน์โหลดคู่มือการใช้งานฉบับล่าสุด (Word)"><b>📘 คู่มือการใช้งาน (Word)</b><span class="m">ฉบับล่าสุด</span></button>
+      </section>
+    </div>
+  </section>
+  </main>
+  </div>
 </div>
 <!-- #report = พื้นที่ซ่อนสำหรับประกอบเอกสารก่อนแปลงเป็น PDF; #toast = ข้อความแจ้งสั้นๆ ด้านล่างจอ -->
 <div id="report" aria-hidden="true"></div>
@@ -865,7 +927,13 @@ function renderInfo(){
   updInfoSum();
 }
 // updInfoSum: แสดงสรุปข้อมูลเอกสารบรรทัดเดียวบนหัวกล่อง
-function updInfoSum(){ const i=state.info; $("#infoSum").textContent = [i.title, i.client, i.ver && ("v"+i.ver), i.date].filter(Boolean).join(" · "); }
+// (แสดงทั้งในหน้า 1 ข้อมูลโครงการ และบรรทัดสรุปในหน้า 5 เอกสาร)
+function updInfoSum(){ const i=state.info, t=[i.title, i.client, i.ver && ("v"+i.ver), i.date].filter(Boolean).join(" · "); $("#infoSum").textContent=t; $("#docInfoSum").textContent = t || "ยังไม่ได้กรอก"; }
+// renderSiteCard: การ์ด Site & ผู้ใช้งาน ในหน้า 1 ข้อมูลโครงการ: รายการ Site พร้อมจำนวนผู้ใช้ที่ทำงานได้ (ALL นับทุก Site)
+function renderSiteCard(){ const box=$("#siteSum"); if (!box) return; ensureMeta();
+  const S=state.sites||[], U=state.users||[], nUser = code => U.filter(u=>{ const xs=String(u.sites||"").split(/[;,]/).map(x=>x.trim().toUpperCase()).filter(Boolean); return xs.includes("ALL") || xs.includes(String(code||"").toUpperCase()); }).length;
+  box.innerHTML = S.length ? `<ul class="sitelist">${S.map(x=>`<li><span><b class="mono">${esc(x.code||"")}</b> ${esc(x.name||"")}</span><span class="help">${nUser(x.code)} ผู้ใช้งาน</span></li>`).join("")}</ul><p class="help" style="margin:6px 0 0">ผู้ใช้งานทั้งหมด ${U.length} คน · ใช้เป็นข้อมูลอ้างอิง (Lane / ตัวกรอง Site) ไม่ใช่บัญชีหรือสิทธิ์</p>`
+    : `<p class="help" style="margin:0">ยังไม่มี Site · เพิ่ม Site และผู้ใช้งานได้ที่ปุ่มด้านล่าง (ไม่บังคับ)</p>`; }
 // พิมพ์ในช่องข้อมูลเอกสาร → เก็บลง state.info และบันทึก
 $("#infoGrid").addEventListener("input", e => { const k=e.target.dataset.k; if(!k) return; state.info[k]=e.target.value; updInfoSum(); save(); });
 
@@ -1047,8 +1115,8 @@ const siteOK = (codes, A) => { const c=Array.isArray(codes)?codes:splitCodes(cod
 function flowSites(){ const m=new Map(); state.steps.forEach(x=>{ const f=flowOf(x); if(!m.has(f)) m.set(f,new Set()); splitCodes(x.site).forEach(c=>m.get(f).add(c)); }); return m; }
 // siteLabel: ข้อความแสดง Site "รหัส · ชื่อ"
 const siteLabel = c => { const x=state.sites.find(s=>s.code.toUpperCase()===c.toUpperCase()); return x ? `${x.code}${x.name?" · "+x.name:""}` : c; };
-// renderSiteSel: วาด drop-down ผู้ใช้และ Site ในแถบตัวกรอง (Site จัดกลุ่มตามลูกค้า) และล้างค่าที่ไม่มีแล้ว
-function renderSiteSel(){
+// renderSiteSel: วาด drop-down ผู้ใช้และ Site ในแถบตัวกรอง (Site จัดกลุ่มตามลูกค้า) และล้างค่าที่ไม่มีแล้ว และการ์ด Site ในหน้า 1 ข้อมูลโครงการ
+function renderSiteSel(){ renderSiteCard();
   ensureMeta();
   if (SITEF.user && !state.users.some(u=>u.name===SITEF.user)) SITEF.user="";
   const u = SITEF.user && state.users.find(x=>x.name===SITEF.user), us = userSites(u);
@@ -1603,7 +1671,7 @@ function aiToFlow(g, sc){
   state.steps.push(row(s0, sc.title, "Start", steps[0]?.actor||"", ids[0]||se, "", `${sc.kind||""} · ${g.topic}\n${sc.given||""}`.trim()),
     ...steps.map((t,k)=>row(ids[k], t.action, /wms|platform|ผู้ใช้/i.test(t.actor)?"Process":"System", t.actor, ids[k+1]||se, (t.rules||[]).filter(x=>ruleOk.has(x)).join("; "), t.result?`ผลที่ต้องได้: ${t.result}`:"")),
     row(se, sc.expected||"จบ Scenario", "End", steps[steps.length-1]?.actor||"", "", "", (sc.checks||[]).map(c=>"☐ "+c).join("\n")));
-  curFlow=fid; save(); renderRules(); $("#tab-flow")?.click(); renderFlowAll(); toast(`สร้าง ${fid} ${fname} แล้ว`, 5000);
+  curFlow=fid; save(); renderRules(); showTab("flow"); renderFlowAll(); toast(`สร้าง ${fid} ${fname} แล้ว`, 5000);
 }
 // aiXlsx: ส่งออกผล AI เป็น Excel (ถ้าบันทึกเป็น Scenario แล้วใช้ scXlsx แทน)
 async function aiXlsx(g){
@@ -2868,20 +2936,25 @@ $("#optDio").addEventListener("change", e=>{ const d=state.dlayout?.[curFlow]; i
 // renderFlowAll: วาดทุกส่วนของแท็บ Flow (ตัวเลือก ตาราง แผนภาพ) และการ์ดต้อนรับ
 function renderFlowAll(){ renderFlowChips(); renderSteps(); renderDiagram(); updWelcome(); }
 
-// ===== หมวด: แท็บหลัก =====
-/* ---------- Tabs ---------- */
-// showTab: สลับแท็บ (rules / flow / scen / doc) จำแท็บล่าสุด ("rfb-tab") และวาดเนื้อหาของแท็บนั้น
+// ===== หมวด: หน้าหลัก (แถบเมนูด้านซ้าย) =====
+/* ---------- Pages (sidebar, Ver 2026-12-16 11:12 phase 1) ---------- */
+// PAGES = รหัสหน้าตามลำดับขั้นงาน (pane-<รหัส>): info ข้อมูลโครงการ, rules, flow, scen, doc, io นำเข้า / แม่แบบ & คู่มือ
+const PAGES = ["info","rules","flow","scen","doc","io"];
+// showTab: เปิดหน้า t (ชื่อเดิมคงไว้ให้โค้ดเดิมเรียกได้) ซ่อนหน้าอื่น ตั้ง aria-current ที่เมนูซ้าย
+// แสดงช่องค้นหา/ตัวกรองเฉพาะหน้ากฎและ Flow จำหน้าล่าสุด ("rfb-tab") และวาดเนื้อหาของหน้านั้น
 function showTab(t){
-  if (!["rules","flow","scen","doc"].includes(t)) t="rules";
-  ["rules","flow","scen","doc"].forEach(x=>{ const on=x===t; $("#tab-"+x).setAttribute("aria-selected",on); const p=$("#pane-"+x); p.hidden=!on; if(on) p.style.display="flex"; });
+  if (!PAGES.includes(t)) t="rules";
+  PAGES.forEach(x=>{ const on=x===t, p=$("#pane-"+x); p.hidden=!on; if(on) p.style.display="flex"; });
+  document.querySelectorAll(".sidenav [data-nav]").forEach(b=>{ if (b.dataset.nav===t && (t!=="io" || b.id==="navTpl")) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  $("#gfBar").hidden = !(t==="rules" || t==="flow");
   try{ localStorage.setItem("rfb-tab",t); }catch(e){}
   if (t==="flow") renderDiagram();
   if (t==="doc") renderDocOutline();
   if (t==="scen") renderScenList();
+  if (t==="info") renderSiteCard();
 }
-// ปุ่มแท็บ Spec / Scenario (แท็บกฎ/Flow ผูกไว้ด้านล่าง) และปุ่ม 1-2-3 ในแท็บ Spec เลื่อนไปยังส่วนนั้น
-$("#tab-doc").addEventListener("click",()=>showTab("doc"));
-$("#tab-scen").addEventListener("click",()=>showTab("scen"));
+// ปุ่มใดๆ ที่มี data-nav (เมนูซ้าย ลิงก์ในหน้า) เปิดหน้านั้นและเลื่อนขึ้นบนสุด; ปุ่ม 1-2-3 ในหน้าเอกสารเลื่อนไปยังส่วนนั้น
+document.addEventListener("click", e=>{ const b=e.target.closest?.("[data-nav]"); if (!b) return; showTab(b.dataset.nav); const c=$("#content"); if (c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"}); });
 /* Spec tab: the 1-2-3 steps jump to their section */
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{ const el=$("#"+b.dataset.goto); if (el){ if (el.tagName==="DETAILS") el.open=true; el.scrollIntoView({behavior:"smooth", block:"start"}); } }));
 // ===== หมวด: Scenario (E2E UAT / System Test Case) และตัวตรวจ scCheck =====
@@ -3711,6 +3784,9 @@ $("#scAddSYS").addEventListener("click", ()=>{ $("#mScAdd").open=false; if (isRO
 $("#scImp").addEventListener("click", ()=>{ if (isRO()) return roToast(); $("#scenIn").click(); });
 $("#scenIn").addEventListener("change", e=>{ const f=e.target.files[0]; e.target.value=""; if (f) scImportFile(f); });
 $("#scTpl").addEventListener("click", scTplModal);
+// ปุ่มในหน้า นำเข้าไฟล์ / แม่แบบ: นำเข้า Scenario และแม่แบบ Scenario ใช้การทำงานเดียวกับปุ่มในหน้า Scenario
+$("#ioScImp").addEventListener("click", ()=>{ if (isRO()) return roToast(); $("#scenIn").click(); });
+$("#ioScTpl").addEventListener("click", scTplModal);
 $("#scXlsx").addEventListener("click", ()=>scXlsx());
 $("#scSign").addEventListener("click", scSignModal);
 // ===== หมวด: แท็บเอกสาร Spec (เลือกกฎหลัก/กฎที่จะอยู่ในเอกสาร) =====
@@ -3778,8 +3854,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.querySel
 function setFlowView(v){ if(!["table","both","diagram"].includes(v)) v="both"; $("#flowSplit").dataset.view=v; document.querySelectorAll("[data-fview]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.fview===v)); try{ localStorage.setItem("rfb-fview",v); }catch(e){} if(v!=="table" && !$("#pane-flow").hidden) renderDiagram(); }
 document.querySelectorAll("[data-fview]").forEach(b=>b.addEventListener("click",()=>setFlowView(b.dataset.fview)));
 try{ setFlowView(localStorage.getItem("rfb-fview")||"both"); }catch(e){}
-$("#tab-rules").addEventListener("click",()=>showTab("rules"));
-$("#tab-flow").addEventListener("click",()=>showTab("flow"));
 
 // ===== หมวด: ดาวน์โหลดไฟล์ (ชื่อไฟล์ประทับเวลาไทย) =====
 /* ---------- Downloads ---------- */
@@ -5127,7 +5201,7 @@ function fbUseWs(ws){
   let info=fbWsInfo(ws); if (info.kind==="legacy" && !FB.legacy) info={kind:"me"}; if (info.kind==="me") ws="me";
   FB.ws=ws; PF.role = info.kind==="client" ? fbRole(info.c) : info.kind==="legacy" ? "owner" : "me";
   PF.col = fbCol(FB.fs, info.kind==="client" ? cPath(info.c)+"/rfb" : info.kind==="legacy" ? `teams/${FB.user.uid}/rfb` : `users/${FB.user.uid}/rfb`); lsSet("rfb-ws", ws);
-  $("#wsBox").hidden=false; $("#pfCopy").hidden=false;
+  $("#wsBox").hidden=false; $("#wsTeam").hidden=false; $("#pfCopy").hidden=false;
   $("#wsSel").innerHTML = `<option value="me">ส่วนตัว (เห็นคนเดียว)</option>`
     + (FB.clients.length ? `<optgroup label="ลูกค้าที่คุณมีสิทธิ์">${FB.clients.map(c=>`<option value="${esc(cKey(c))}">${esc(cLabel(c))} · ${RL[fbRole(c)]}</option>`).join("")}</optgroup>` : "")
     + (FB.legacy ? `<option value="legacy">ข้อมูลทีมเดิม · ยังไม่ระบุลูกค้า (เห็นเฉพาะคุณ)</option>` : "");
@@ -5333,7 +5407,7 @@ async function fbInit(){
   return new Promise(res=>{ let first=true; auth.onAuthStateChanged(async u=>{
     $("#fbIn").hidden=!!u; $("#mAcct").hidden=!u; $("#fbOut").hidden=!u; { const m=u ? (u.email||u.displayName||"") : ""; $("#fbWho").textContent = "👤 "+(m.length>22 ? m.slice(0,20)+"…" : m); $("#fbWhoFull").textContent = m ? `เข้าสู่ระบบเป็น ${m}` : ""; }
     FB.fs=fs; FB.user=u||null;
-    if (u){ PF.mode="cloud"; await fbClients(); fbUseWs(lsGet("rfb-ws")||"me"); setTimeout(()=>inviteModal(false), 800); } else { PF.mode="local"; PF.col=null; PF.cur=null; PF.role=""; FB.clients=[]; FB.ws="me"; $("#wsBox").hidden=true; $("#pfCopy").hidden=true; roApply(); }
+    if (u){ PF.mode="cloud"; await fbClients(); fbUseWs(lsGet("rfb-ws")||"me"); setTimeout(()=>inviteModal(false), 800); } else { PF.mode="local"; PF.col=null; PF.cur=null; PF.role=""; FB.clients=[]; FB.ws="me"; $("#wsBox").hidden=true; $("#wsTeam").hidden=true; $("#pfCopy").hidden=true; roApply(); }
     if (first){ first=false; res(); } else { await pfRefresh(!!u); await pfWsCheck(); if (u) toast("เข้าสู่ระบบแล้ว ข้อมูลจะซิงก์ทุกเครื่องที่ใช้บัญชี Google นี้", 5000); } }); });
 }
 // pfInit: เริ่มที่เก็บโปรไฟล์: GitHub Pages → Firebase; ลิงก์ Claude → ที่เก็บของ Claude; แล้วโหลดรายการโปรไฟล์
@@ -5541,7 +5615,6 @@ function updWelcome(){
   const wi = PF.mode==="cloud" && FB.user && !window.claude?.use ? fbWsInfo() : {kind:"me"};
   $("#wTitle").textContent = wi.kind==="client" ? `ยินดีต้อนรับ · ลูกค้า ${wi.name} (${RL[PF.role]||""})` : "เริ่มต้นใช้งาน";
   $("#wSampleW").hidden = !sampleAllowed(); }
-$("#btnTplTop").addEventListener("click", ()=>$("#btnTpl").click());
 // ===== คู่มือการใช้งาน (📘) =====
 /* 📘 user manual: docs/guides/manual_latest.json points to the newest PDF / Word (docs-writer updates it); built-in fallback */
 // MANUAL_FALLBACK = คู่มือฉบับที่รู้จักในตัว (ใช้เมื่ออ่าน manual_latest.json ไม่ได้)
@@ -5577,6 +5650,6 @@ $("#btnGuide").addEventListener("click", ()=>{ $("#mSet").open=false; WELCOME_FO
 function renderAll(){ ensureMeta(); updWelcome(); renderSiteSel(); renderInfo(); renderRules(); renderFlowChips(); renderSteps(); renderLegend(); renderDiagram(); if(!$("#pane-doc").hidden) renderDocOutline(); }
 // เริ่มหน้า: โหลด state (localStorage หรือข้อมูลตัวอย่าง) → ซ่อม/ย้ายข้อมูลเก่า → วาด → เริ่มที่เก็บโปรไฟล์ (pfInit)
 state = load(); migrateRules(); normalizeIds(); normalizeRuleIds(); if (repairNextRefs()) save(); pruneRefs(); renderAll(); if (LOADED_SAMPLE){ PRISTINE=JSON.stringify(state); SAMPLE_ON=true; } updSampleUI(); pfInit();
-// เปิดแท็บล่าสุดที่จำไว้
-try{ const t=localStorage.getItem("rfb-tab"); if(t==="flow"||t==="doc") showTab(t); }catch(e){}
+// เปิดหน้าล่าสุดที่จำไว้ (ค่าเริ่มต้น = หน้า 2 กฎทางธุรกิจ)
+try{ showTab(localStorage.getItem("rfb-tab")||"rules"); }catch(e){ showTab("rules"); }
 </script>

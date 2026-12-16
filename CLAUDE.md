@@ -93,7 +93,7 @@ How the app keeps and shows it (Ver 2026-12-08 17:41, `ctParse` / `ctHTML` / `ct
   Only write a dated copy if the user asks for one.
 - Other generated files for the user (Excel, PDF, Word, draw.io, PNG) are always named `<name>_YYYYMMDD-HHMM.<ext>`
   (Bangkok build time). Never overwrite an older dated file.
-- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-15 17:42** (tables never split across pages if they fit one page; long tables break between rows with repeated header). Before: Ver 2026-12-15 17:32 (structured condition text inside the tables: FRD / SRS Rule details row, Spec rule / step detail rows). Before: Ver 2026-12-15 16:55 (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
+- Last build carried over: **Ver 2026-12-06 03:12** (`index_20261206-0312.html`). Latest: **Ver 2026-12-16 11:12** (UI re-layout phase 1: top bar + left sidebar by work step, pages ข้อมูลโครงการ and นำเข้า / แม่แบบ & คู่มือ). Before: Ver 2026-12-15 17:42 (tables never split across pages if they fit one page; long tables break between rows with repeated header). Before: Ver 2026-12-15 17:32 (structured condition text inside the tables: FRD / SRS Rule details row, Spec rule / step detail rows). Before: Ver 2026-12-15 16:55 (FRD Alternative / Exception flow rows; UAT Control ID pattern). Before: Ver 2026-12-15 15:14 (form documents FRD / SRS / UAT / CR, PDF + Word, CR item form). Before: Ver 2026-12-15 12:42 (Thai code comments: section headers + every function; no code change). Before: Ver 2026-12-15 10:47 (formal UI wording: no 'ติ๊ก'). Before: Ver 2026-12-10 16:36 (QA-20 import name-first, QA-21 flow PDF no sliver pages, QA-22 CO helper rule, OBS-1 readable-picture note, OBS-3 Confirm wording). Before: Ver 2026-12-10 15:50 (Spec flow picture = 1 page; 15:44 📘 manual download; 15:38 ↩ pill placement; plus 12:05: scenario editor selects, Users text, CO calc box rule). Before: Ver 2026-12-09 18:35 (DOCTYPE standards mode; dark-on-white exports). Before: Ver 2026-12-09 17:57 (QA-16..19: light export tables, scenario import merge/ID-name warning, sign-off version + numbering). Before: Ver 2026-12-08 17:41 (batch D scenarios; QA-10..15; structured condition text).
 
 ## Git rules
 - Always `git pull` before starting work. The user may also have uploaded files on the GitHub website.
@@ -311,24 +311,35 @@ Form documents (เอกสารตามแบบฟอร์ม, user decisi
 UI (2026-12-08 regroup; user wants less crowding, functions grouped by task in workflow order, rounded corners, primary
 add buttons on the left, dark theme with light exports; the user will say what to change)
 - UI wording is formal (user 2026-12-15): never 'ติ๊ก'; use 'เลือก' (also 'ใด' / 'หาก' rather than 'ไหน' / 'ถ้า').
-- Header ⤓ ดาวน์โหลดแม่แบบ is a menu (Ver 2026-12-10 15:44): ⤓ แม่แบบ Excel (กฎและขั้นตอน) + 📘 คู่มือการใช้งาน (PDF) / (Word),
-  visible to everyone (viewers, signed-out). The app reads `docs/guides/manual_latest.json` {version, pdf, docx}
+- Re-layout approved by the user 2026-12-16 (mockup `qa-work/mock/project/Main.dc.html`), built in phases; the user is the only
+  user for now, so each phase may be pushed when done. Phase 1 (Ver 2026-12-16 11:12) = shell; phases 2-5 = smart import /
+  export hub, then rules / flows / scenarios as overview list → detail page.
+- Top bar (one row, wraps when narrow): app name + Ver · ลูกค้า select (+ owner e-mail for clients I don't own) · โปรไฟล์ select ·
+  💾 บันทึก · ⋯ โปรไฟล์ (name / new / copy / ⇢ copy to / 🧹 start over / delete) · status (ellipsis) | right: 👥 ลูกค้า & สิทธิ์
+  (signed in only) · the ONLY Google sign-in place: 🔑 button, or 👤 e-mail menu (ออกจากระบบ) · ⚙ (👀 ดูข้อมูลตัวอย่าง,
+  ⓘ วิธีเริ่มใช้งาน, theme). The pfWarn prompt is a full-width row of the top bar. No 📁 ไฟล์ / ⤓ ดาวน์โหลดแม่แบบ menus any more.
+- Left sidebar (`nav.sidenav`, buttons with `data-nav`, `aria-current="page"` on the open page; above the content below 900 px):
+  1 ข้อมูลโครงการ · 2 กฎทางธุรกิจ (count) · 3 Flow (count) · 4 Scenario (count) · 5 เอกสาร & ส่งออก, then ⤒ นำเข้าไฟล์ (data-ro)
+  and ⤓ แม่แบบ & คู่มือ (both open the นำเข้า page). Pages = `pane-info|rules|flow|scen|doc|io`, opened by `showTab()`;
+  the last page is remembered (`rfb-tab`). Any element with `data-nav="<page>"` opens that page.
+- Page 1 ข้อมูลโครงการ: cover-info form (#infoGrid) + card Site & ผู้ใช้งาน (sites with user counts; 🏬 button opens the dialog).
+  Page 5 shows the cover summary with a link to page 1, plus ⤓ ส่งออก Excel and ⤓ สำรองข้อมูลทั้งหมด (.json) (until the
+  phase-2 export hub).
+- Page นำเข้า / แม่แบบ & คู่มือ: ⤒ นำเข้า Excel กฎและขั้นตอน, ⤒ นำเข้า Scenario, ⤒ นำเข้าข้อมูลสำรอง (.json) (hidden for viewers,
+  who see a note instead); ⤓ แม่แบบ Excel, ⤓ แม่แบบ Scenario, 📘 คู่มือการใช้งาน (PDF) / (Word) (visible to everyone). draw.io
+  import stays on the Flow page (it targets the open flow). The app reads `docs/guides/manual_latest.json` {version, pdf, docx}
   (relative paths, fallback built in) and downloads the dated file by its own name; 404 / offline ⇒ Thai toast.
-- Header: [⤓ ดาวน์โหลดแม่แบบ] (prominent: first task of external users) · 📁 ไฟล์ (แม่แบบ, ⤒ นำเข้า Excel, ⤓ ส่งออก Excel,
-  สำรอง .json ⤓/⤒) · ⚙ (👀 ดูข้อมูลตัวอย่าง, ⓘ วิธีเริ่มใช้งาน, theme) · the ONLY Google sign-in place: 🔑 button, or
-  👤 e-mail menu (ออกจากระบบ) when signed in.
-- One-row context bar (wraps only below ~1180 px): ลูกค้า select (+ owner e-mail for clients I don't own) + 👥 ลูกค้า & สิทธิ์ │
-  โปรไฟล์ select · 💾 บันทึก · ⋯ โปรไฟล์ (name / new / copy / ⇢ copy to / 🧹 start over / delete) · 🏬 Site & ผู้ใช้งาน (client
-  data) · status (ellipsis).
+- Sample bar, welcome card and the search + Site/user filter bar sit at the top of the content; the filter bar shows only
+  on the rules and Flow pages.
 - Welcome card (1 ⤓ template → 2 fill → 3 ⤒ import; + add rule / flow / sample) while the open data is empty.
   Accepting an invitation switches to that client. Importing with no open profile asks for the profile name (default = file name).
-- Tabs 📋 กฎ / 🔀 Flow / 🧪 Scenario / 📄 เอกสาร Spec + search + Site/user filters. Single-item 🛠 menus became buttons
+- Single-item 🛠 menus became buttons
   (🔤 จัดรหัสตามกฎหลัก, ↻ เรียงรหัส).
-- Flow tab: flow picker + ＋ เพิ่ม Flow + view ตาราง / ทั้งคู่ / แผนภาพ; one "Flow นี้" bar (ID, name, Main Function, ดูกฎ,
+- Flow page: flow picker + ＋ เพิ่ม Flow + view ตาราง / ทั้งคู่ / แผนภาพ; one "Flow นี้" bar (ID, name, Main Function, ดูกฎ,
   ลบ Flow, ⤓ PDF เฉพาะ Flow นี้, ⤓/⤒ draw.io); "ทั้งคู่" = table left + sticky diagram right at ≥ 1400 px; one diagram
   toolbar (direction, Lane, draw.io layout, zoom, ✎ edit, ↺, ↶).
-- 🧪 Scenario tab: see "Scenario / AI" above (batch D built Ver 2026-12-08 17:41).
-- Spec tab: steps 1-2-3 jump to their section; sticky export bar ⤓ เอกสาร Spec (PDF) / (Word).
+- Scenario page: see "Scenario / AI" above (batch D built Ver 2026-12-08 17:41).
+- Document page: steps 1 (opens page 1) and 2-3-4 jump to their section; sticky export bar ⤓ เอกสาร Spec (PDF) / (Word).
 - Every downloaded file gets `_YYYYMMDD-HHMM` (Bangkok) before the extension unless it already has one.
 - Templates: Type and Level drop-downs block other values; other drop-downs warn (Excel "warning" style, preview flags them).
 
