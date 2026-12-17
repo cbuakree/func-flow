@@ -617,31 +617,81 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
 .sgtab input,.sgtab select{width:100%}
 @media (max-width:640px){.scpick{grid-template-columns:1fr}.scfilters select{max-width:none;flex:1 1 140px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== หมวด: ลูกค้า → โครงการ (ระยะ 1): หน้าเข้าสู่ระบบ, แถบบน ลูกค้า / โครงการ / ป้ายบทบาท, หน้าการจัดการ ===== */
+/* หน้าเข้าสู่ระบบ: body.gate = ยังไม่เข้าสู่ระบบ ⇒ ซ่อนแอปทั้งหมด แสดงเฉพาะการ์ดเข้าสู่ระบบ */
+body.gate>.wrap{display:none}
+.login{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+body.gate>.login{display:flex}
+.lgcard{max-width:440px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 28px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.lgcard h1{margin:0;font-size:22px}
+.lgcard p{margin:0}
+.lgcard #lgIn{font-size:15px;padding:10px 22px}
+/* โหมดโครงการ (body.pjmode): ซ่อนส่วนของโปรไฟล์ / พื้นที่เดิม; โหมดข้อมูลเดิม: ซ่อนส่วนของโครงการ */
+body.pjmode .pfonly{display:none!important}
+body:not(.pjmode) .pjonly{display:none!important}
+.rbadge{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.rbadge.v{background:var(--surface-2);color:var(--muted)}
+.rbadge.a{background:var(--amber-soft);color:var(--amber)}
+.rbadge:empty{display:none}
+.noproj{padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.noproj b{font-size:15px}
+/* หน้าการจัดการ (ลูกค้า / โครงการ / ผู้ใช้ & สิทธิ์): รายการ → รายละเอียด ใช้รูปแบบเดียวกับหน้ากฎ (.rgrp / .rgo / .rdcard) */
+.pjr{border-top:1px solid var(--line)}
+.pjr .rgo{padding-left:14px;grid-template-columns:120px minmax(0,1fr) 130px 110px 96px 14px}
+@media (max-width:760px){.pjr .rgo{grid-template-columns:90px minmax(0,1fr) auto}.pjr .rgo .rmeta.x,.pjr .rgo .rarr{display:none}}
+.pjtbl{width:100%;border-collapse:collapse}
+.pjtbl th,.pjtbl td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.pjtbl th{font-size:12px;color:var(--muted);font-weight:600}
+.pjtbl .field{min-width:90px}
+.pjtbl td.x{width:1%;white-space:nowrap}
+.pjchk{display:flex;flex-wrap:wrap;gap:4px 12px}
+.pjchk label{display:inline-flex;gap:5px;align-items:center;font-size:13px;color:var(--ink)}
+.pjact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rdgrid .field[readonly]{background:var(--surface-2);color:var(--muted)}
+#infoGrid .field.locked{background:var(--surface-2);color:var(--muted)}
+.mgsec{display:flex;flex-direction:column;gap:8px}
+.mgsec>h3{margin:0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 </style>
 
-<!-- ===== หมวด: โครงหน้า HTML (แถบบนสุด, แถบเมนูด้านซ้ายตามขั้นงาน, พื้นที่เนื้อหา: ข้อมูลโครงการ / กฎ / Flow / Scenario / เอกสาร / นำเข้า) ===== -->
+<!-- ===== หมวด: หน้าเข้าสู่ระบบ (ระยะ 1): ก่อนเข้าสู่ระบบแสดงเฉพาะการ์ดนี้ ไม่มีข้อมูล ตัวอย่าง หรือหน้าอื่น
+     (body.gate ตั้งไว้ตั้งแต่ต้นเพื่อไม่ให้เห็นแอประหว่างโหลด; ลิงก์ Claude artifact เดิมเอา gate ออกตอนเริ่มทำงาน) ===== -->
+<body class="gate">
+<div class="login" id="loginPage" aria-label="เข้าสู่ระบบ">
+  <section class="lgcard">
+    <h1>Rules &amp; Flow Builder</h1>
+    <p class="help">เครื่องมือเขียนกฎทางธุรกิจ Flow และ Scenario ของลูกค้าแต่ละโครงการ</p>
+    <p>กรุณาเข้าสู่ระบบด้วยบัญชี Google ที่ได้รับเชิญ เพื่อเปิดข้อมูลของลูกค้าและโครงการที่คุณได้รับสิทธิ์</p>
+    <button id="lgIn" class="primary" hidden>🔑 เข้าสู่ระบบด้วย Google</button>
+    <p class="help" id="lgMsg" role="status">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
+  </section>
+</div>
+
+<!-- ===== หมวด: โครงหน้า HTML (แถบบนสุด, แถบเมนูด้านซ้ายตามขั้นงาน, พื้นที่เนื้อหา: ข้อมูลโครงการ / กฎ / Flow / Scenario / เอกสาร / นำเข้า / การจัดการ) ===== -->
 <div class="wrap">
   <!-- แถบบนสุด (แถวเดียว ขึ้นบรรทัดใหม่เมื่อจอแคบ): ชื่อแอป + Ver stamp, ลูกค้า, โปรไฟล์, บันทึก, สถานะ, เมนูโปรไฟล์ | ด้านขวา: ลูกค้า & สิทธิ์, บัญชี Google, ตั้งค่า -->
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 11:21</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 16:54</span></h1>
     </div>
-    <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
-    <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
-    <select id="pfSelect" class="field pfsel"></select>
+    <!-- โหมดโครงการ (ระยะ 1): ลูกค้า ▾ (ลูกค้าที่มีสิทธิ์ · Admin เห็นทั้งหมด) · โครงการ ▾ (เฉพาะโครงการที่เป็นสมาชิก · Admin เห็นทั้งหมด) · ป้ายบทบาท -->
+    <span id="pjBox" class="ctxgrp pjonly"><label class="pflabel" for="pjCust">ลูกค้า</label><select id="pjCust" class="field wssel" aria-label="ลูกค้า" title="ลูกค้าที่คุณมีสิทธิ์ · ระบบจำลูกค้าที่เลือกล่าสุดในเครื่องนี้"></select><label class="pflabel" for="pjProj">โครงการ</label><select id="pjProj" class="field wssel" aria-label="โครงการ" title="เห็นเฉพาะโครงการที่คุณได้รับมอบหมาย"></select><span id="roleBadge" class="rbadge" title="บทบาทของคุณในโครงการนี้"></span></span>
+    <!-- โหมดข้อมูลเดิม (เฉพาะ Owner ระหว่างเปลี่ยนผ่าน): ลูกค้า / พื้นที่แบบเดิม + โปรไฟล์ -->
+    <span id="wsBox" class="fbbox ctxgrp pfonly" hidden><label class="pflabel" for="wsSel">ข้อมูลเดิม</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน (ข้อมูลเดิม)" title="พื้นที่ทำงานแบบเดิม (ก่อนปรับโครงสร้างลูกค้า → โครงการ) · เห็นเฉพาะคุณ"></select><button id="lgBack" class="ghost" title="กลับไปทำงานในลูกค้า / โครงการ">↩ กลับไปโครงการ</button></span>
+    <span class="ctxgrp"><label class="pflabel pfonly" for="pfSelect">โปรไฟล์</label>
+    <select id="pfSelect" class="field pfsel pfonly"></select>
     <button id="pfSave" class="primary" data-ro title="บันทึก (Ctrl+S)">💾 บันทึก</button>
-    <details class="menu" id="mProfile" data-ro><summary class="ic" title="ตั้งชื่อ / สร้างใหม่ / ทำสำเนา / คัดลอก / ลบ โปรไฟล์">⋯ โปรไฟล์ <span class="car">▾</span></summary><div class="pop l pfpop">
-      <label class="mlabel">ชื่อโปรไฟล์<input id="pfName" class="field" placeholder="เช่น Client A · Outbound" aria-label="ชื่อโปรไฟล์"></label>
-      <div class="mrow"><button id="pfNew" data-keep>＋ โปรไฟล์ใหม่</button><button id="pfDup" data-keep>ทำสำเนา</button><button id="pfDel" class="danger">ลบ</button></div>
-      <button id="pfCopy" hidden title="คัดลอกโปรไฟล์ที่เปิดอยู่ไปยังลูกค้าอื่นหรือพื้นที่ส่วนตัว (ต้องยืนยัน)">⇢ คัดลอกไปพื้นที่อื่น…</button>
+    <details class="menu" id="mProfile" data-ro><summary class="ic" title="เครื่องมือของข้อมูลที่เปิดอยู่">⋯ <span class="pfonly">โปรไฟล์</span><span class="pjonly">เครื่องมือ</span> <span class="car">▾</span></summary><div class="pop l pfpop">
+      <label class="mlabel pfonly">ชื่อโปรไฟล์<input id="pfName" class="field" placeholder="เช่น Client A · Outbound" aria-label="ชื่อโปรไฟล์"></label>
+      <div class="mrow pfonly"><button id="pfNew" data-keep>＋ โปรไฟล์ใหม่</button><button id="pfDup" data-keep>ทำสำเนา</button><button id="pfDel" class="danger">ลบ</button></div>
+      <button id="pfCopy" class="pfonly" hidden title="คัดลอกโปรไฟล์ที่เปิดอยู่ไปยังลูกค้าอื่นหรือพื้นที่ส่วนตัว (ต้องยืนยัน)">⇢ คัดลอกไปพื้นที่อื่น…</button>
       <button id="btnFR" data-ro title="ค้นหาข้อความในกฎ ขั้นตอน / Flow Note, Scenario, รายการ CR และข้อมูลหน้าปก แล้วแทนที่ (ดูตัวอย่างก่อนยืนยัน · ไม่แก้รหัส)">🔎 ค้นหาและแทนที่…</button>
-      <button id="btnClear" data-ro title="เปิดหน้าว่างเป็นโปรไฟล์ใหม่ที่ยังไม่บันทึก (โปรไฟล์ที่เปิดอยู่ไม่ถูกลบหรือแก้ไข)">🧹 เริ่มใหม่ (หน้าว่าง)</button>
-      <div class="mnote">ตั้งชื่อแล้วกด 💾 บันทึก</div>
+      <button id="btnClear" class="pfonly" data-ro title="เปิดหน้าว่างเป็นโปรไฟล์ใหม่ที่ยังไม่บันทึก (โปรไฟล์ที่เปิดอยู่ไม่ถูกลบหรือแก้ไข)">🧹 เริ่มใหม่ (หน้าว่าง)</button>
+      <div class="mnote pfonly">ตั้งชื่อแล้วกด 💾 บันทึก</div>
     </div></details></span>
     <span id="pfStatus" class="help pfstatus">กำลังโหลดโปรไฟล์…</span>
     <nav class="menus" aria-label="บัญชีและการตั้งค่า">
-      <button id="wsTeam" hidden title="ลูกค้าและสิทธิ์: สร้างลูกค้า เชิญอีเมลที่ดูได้ / แก้ไขได้ และตอบคำเชิญ">👥 ลูกค้า &amp; สิทธิ์</button>
+      <button id="wsTeam" hidden title="ผู้ใช้และสิทธิ์: คำเชิญของฉัน โครงการของฉัน สมาชิกโครงการ (ข้อมูลเดิม: ลูกค้าและสิทธิ์แบบเดิม)">👥 ผู้ใช้ &amp; สิทธิ์</button>
       <span id="fbBox" class="fbbox" hidden>
         <button id="fbIn" class="primary" title="เข้าสู่ระบบด้วยบัญชี Google เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง และเปิดข้อมูลลูกค้าที่ได้รับสิทธิ์">🔑 เข้าสู่ระบบ Google</button>
         <details class="menu" id="mAcct" hidden><summary title="บัญชี Google"><span id="fbWho">👤</span> <span class="car">▾</span></summary><div class="pop">
@@ -653,6 +703,8 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
         <div class="mh">ช่วยเหลือ</div>
         <button id="btnSample" data-ro title="เปิดข้อมูลตัวอย่างเป็นโปรไฟล์ใหม่ที่ยังไม่บันทึก (เฉพาะพื้นที่ส่วนตัว ข้อมูลที่เปิดอยู่ไม่ถูกเขียนทับ)">👀 ดูข้อมูลตัวอย่าง (โปรไฟล์แยก)</button>
         <button id="btnGuide" title="ขั้นตอนเริ่มใช้งาน: ดาวน์โหลดแม่แบบ → กรอก → นำเข้า">ⓘ วิธีเริ่มใช้งาน</button>
+        <div class="mh" id="mhLegacy" hidden>ข้อมูลเดิม (เฉพาะ Owner)</div>
+        <button id="btnLegacy" hidden title="เปิดพื้นที่ทำงานแบบเดิม (ส่วนตัว / ลูกค้าเดิม / ข้อมูลทีมเดิม) ระหว่างช่วงเปลี่ยนผ่าน · ผู้ใช้อื่นไม่เห็น">🗄 ข้อมูลเดิม (ก่อนปรับโครงสร้าง)</button>
         <div class="mh">การแสดงผล</div>
         <button id="themeBtn" class="themebtn" data-keep title="สลับธีมมืด / สว่าง" aria-label="สลับธีม">☀</button>
       </div></details>
@@ -672,10 +724,18 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
     <hr class="sndiv">
     <button class="snio imp" id="navImp" data-ro title="เลือกไฟล์นำเข้า: ระบบตรวจชนิดไฟล์ให้ (Excel กฎและขั้นตอน, Excel Scenario, draw.io หรือไฟล์สำรอง .json)">⤒ นำเข้าไฟล์</button>
     <button class="snio" id="navTpl" data-nav="io" title="ดาวน์โหลดแม่แบบ Excel, แม่แบบ Scenario และคู่มือการใช้งาน">⤓ แม่แบบ &amp; คู่มือ</button>
+    <!-- กลุ่ม การจัดการ (ระยะ 1): ลูกค้า (Admin / ผู้ดูแลโครงการ) · โครงการ · ผู้ใช้ & สิทธิ์ -->
+    <hr class="sndiv pjonly">
+    <span class="snh pjonly">การจัดการ</span>
+    <button class="snav pjonly" id="nav-cust" data-nav="cust" hidden><b class="no">🏢</b><span class="lb">ลูกค้า</span><span class="count" id="cntCust"></span></button>
+    <button class="snav pjonly" id="nav-proj" data-nav="proj"><b class="no">📁</b><span class="lb">โครงการ</span><span class="count" id="cntProj"></span></button>
+    <button class="snav pjonly" id="nav-acc" data-nav="acc"><b class="no">👥</b><span class="lb">ผู้ใช้ &amp; สิทธิ์</span><span class="count" id="cntInv"></span></button>
   </nav>
 
   <!-- พื้นที่เนื้อหา: แถบข้อมูลตัวอย่าง, การ์ดต้อนรับ, ช่องค้นหา/ตัวกรอง (เฉพาะหน้ากฎและ Flow) และหน้าต่างๆ -->
   <main class="content" id="content">
+  <!-- แจ้งเมื่อยังไม่ได้เปิดโครงการ (ยังไม่ได้รับมอบหมาย / ลูกค้าที่เลือกยังไม่มีโครงการ) -->
+  <section class="panel noproj pjonly" id="noProj" hidden role="status"></section>
   <!-- แถบแจ้งว่ากำลังดูข้อมูลตัวอย่าง และการ์ดต้อนรับ (แสดงเมื่อยังไม่มีข้อมูล) -->
   <div class="samplebar" id="sampleBar" hidden role="status"><b>กำลังดูข้อมูลตัวอย่าง</b><span>ข้อมูลชุดนี้เป็นตัวอย่างเท่านั้น ยังไม่ได้บันทึก และไม่ถูกบันทึกทับโปรไฟล์ใด</span><span style="flex:1"></span><button id="sbBlank" data-ro>🧹 เริ่มจากหน้าว่าง</button><button id="sbTpl">⤓ ดาวน์โหลดแม่แบบ</button><button id="sbImp" data-ro>⤒ นำเข้า Excel</button></div>
   <section class="welcome panel" id="welcome" hidden aria-label="เริ่มต้นใช้งาน">
@@ -826,6 +886,11 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
       </section>
     </div>
   </section>
+
+  <!-- หน้า การจัดการ (ระยะ 1): ลูกค้า / โครงการ / ผู้ใช้ & สิทธิ์ (เนื้อหาสร้างโดย renderCustPage / renderProjPage / renderAccPage) -->
+  <section id="pane-cust" class="pane" aria-labelledby="nav-cust" hidden style="flex-direction:column;gap:12px"><div id="custBox" style="display:flex;flex-direction:column;gap:12px;min-width:0"></div></section>
+  <section id="pane-proj" class="pane" aria-labelledby="nav-proj" hidden style="flex-direction:column;gap:12px"><div id="projBox" style="display:flex;flex-direction:column;gap:12px;min-width:0"></div></section>
+  <section id="pane-acc" class="pane" aria-labelledby="nav-acc" hidden style="flex-direction:column;gap:12px"><div id="accBox" style="display:flex;flex-direction:column;gap:12px;min-width:0"></div></section>
   </main>
   </div>
 </div>
@@ -1084,8 +1149,13 @@ function toast(msg, ms=3200){ const t=$("#toast"); t.textContent=msg; t.hidden=f
 // ===== หมวด: ข้อมูลเอกสาร (info: ชื่อเอกสาร ลูกค้า เวอร์ชัน ฯลฯ) =====
 /* ---------- Info ---------- */
 // renderInfo: วาดช่องกรอกข้อมูลเอกสารในแท็บ Spec จาก INFO_FIELDS
+// โหมดโครงการ (ระยะ 1): ช่องที่ซ้ำกับข้อมูลหลัก (ลูกค้า โครงการ เวอร์ชัน ผู้จัดทำ) อ่านอย่างเดียว แสดงค่าจากข้อมูลหลักลูกค้า / โครงการ
 function renderInfo(){
-  $("#infoGrid").innerHTML = INFO_FIELDS.map(f => `<label class="${f.wide?'wide':''}">${esc(f.th)} · ${esc(f.en)}<input class="field" id="info-${f.k}" data-k="${f.k}" value="${esc(state.info[f.k])}"></label>`).join("");
+  const lock = pjByKey(FB.ws) ? PJ_INFO_LOCK : [];
+  if (lock.length) pjInfoSync();
+  $("#infoGrid").innerHTML = INFO_FIELDS.map(f => { const L=lock.includes(f.k);
+    return `<label class="${f.wide?'wide':''}">${esc(f.th)} · ${esc(f.en)}${L?' <span class="help">(จากข้อมูลหลัก)</span>':""}<input class="field${L?" locked":""}" id="info-${f.k}" data-k="${f.k}" value="${esc(state.info[f.k])}"${L?' readonly data-rolock="m" title="ค่านี้มาจากข้อมูลหลักลูกค้า / โครงการ · แก้ได้ที่หน้า การจัดการ › โครงการ (Admin / ผู้ดูแลโครงการ)"':""}></label>`; }).join("")
+    + (lock.length ? `<p class="help wide" style="margin:0">ลูกค้า โครงการ เวอร์ชันเอกสาร และผู้จัดทำ มาจากข้อมูลหลัก · <button class="linkbtn" data-nav="proj">แก้ข้อมูลโครงการ</button></p>` : "");
   updInfoSum();
 }
 // updInfoSum: แสดงสรุปข้อมูลเอกสารบรรทัดเดียวบนหัวกล่อง
@@ -1097,7 +1167,7 @@ function renderSiteCard(){ const box=$("#siteSum"); if (!box) return; ensureMeta
   box.innerHTML = S.length ? `<ul class="sitelist">${S.map(x=>`<li><span><b class="mono">${esc(x.code||"")}</b> ${esc(x.name||"")}</span><span class="help">${nUser(x.code)} ผู้ใช้งาน</span></li>`).join("")}</ul><p class="help" style="margin:6px 0 0">ผู้ใช้งานทั้งหมด ${U.length} คน · ใช้เป็นข้อมูลอ้างอิง (Lane / ตัวกรอง Site) ไม่ใช่บัญชีหรือสิทธิ์</p>`
     : `<p class="help" style="margin:0">ยังไม่มี Site · เพิ่ม Site และผู้ใช้งานได้ที่ปุ่มด้านล่าง (ไม่บังคับ)</p>`; }
 // พิมพ์ในช่องข้อมูลเอกสาร → เก็บลง state.info และบันทึก
-$("#infoGrid").addEventListener("input", e => { const k=e.target.dataset.k; if(!k) return; state.info[k]=e.target.value; updInfoSum(); save(); });
+$("#infoGrid").addEventListener("input", e => { const k=e.target.dataset.k; if(!k || e.target.readOnly) return; state.info[k]=e.target.value; updInfoSum(); save(); });
 
 // ===== หมวด: ตารางทั่วไป (ใช้ร่วมกันทั้งตารางกฎและตารางขั้นตอน) =====
 /* ---------- Generic grid ---------- */
@@ -1338,11 +1408,12 @@ function openSites(){
   const chk = (x,i) => { const c=splitCodes(x.sites).map(v=>v.toUpperCase()), all=c.includes("ALL"), codes=D.sites.filter(s=>s.code);
     return `<div class="sitechk"><label><input type="checkbox" data-us="${i}" data-code="ALL"${all?" checked":""}> <b>ทุก Site</b></label>${codes.map(s=>`<label title="${esc(s.name)} · ${esc(s.client)}"><input type="checkbox" data-us="${i}" data-code="${esc(s.code)}"${all||c.includes(s.code.toUpperCase())?" checked":""}${all?" disabled":""}> <span class="mono">${esc(s.code)}</span></label>`).join("") || `<span class="help">เพิ่ม Site ก่อน</span>`}</div>`; };
   const usHTML = () => `<table class="sitetbl"><thead><tr>${USER_COLS.filter(c=>c.k!=="sites").map(c=>`<th>${esc(c.th)}${c.req?" *":""}</th>`).join("")}<th>Site ที่ทำงานได้</th><th></th></tr></thead><tbody>${D.users.map((x,i)=>`<tr>${USER_COLS.filter(c=>c.k!=="sites").map(c=>cell("users",c,i,x[c.k])).join("")}<td>${chk(x,i)}</td><td><button class="iconbtn" data-rm="users:${i}" aria-label="ลบผู้ใช้">✕</button></td></tr>`).join("") || `<tr><td colspan="${USER_COLS.length+1}" class="help">ยังไม่มีผู้ใช้</td></tr>`}</tbody></table>`;
-  const body = `<p class="help" style="margin-top:0">ใช้รหัส Site ในคอลัมน์ <b>Site</b> ของกฎและขั้นตอน (หลาย Site คั่นด้วย ;) รายการที่ไม่ระบุ Site ใช้กับทุก Site · ข้อมูลนี้บันทึกไปกับ<b>โปรไฟล์</b> แต่ละโปรไฟล์ตั้งค่าแยกกันได้</p>
+  const PJo = pjByKey(FB.ws), where = PJo ? `ข้อมูลนี้เป็น<b>ข้อมูลหลักของลูกค้า ${esc(pjCName(pjCust(PJo.cid), PJo.cid))}</b> ใช้ร่วมกันทุกโครงการของลูกค้านี้ · แก้ได้เฉพาะ Admin และผู้ดูแลโครงการ (ผู้ติดต่อของลูกค้าแก้ได้ที่หน้า การจัดการ › ลูกค้า)` : `ข้อมูลนี้บันทึกไปกับ<b>โปรไฟล์</b> แต่ละโปรไฟล์ตั้งค่าแยกกันได้`;
+  const body = `<p class="help" style="margin-top:0">ใช้รหัส Site ในคอลัมน์ <b>Site</b> ของกฎและขั้นตอน (หลาย Site คั่นด้วย ;) รายการที่ไม่ระบุ Site ใช้กับทุก Site · ${where}</p>
     <h4>Site ของลูกค้า</h4><div id="stBox">${stHTML()}</div><div><button class="ghost" data-add="sites">+ เพิ่ม Site</button></div>
     <h4>ผู้ใช้งาน และ Site ที่ทำงานได้</h4><div id="usBox">${usHTML()}</div><div><button class="ghost" data-add="users">+ เพิ่มผู้ใช้</button></div>
     <p class="help">เลือกชื่อผู้ใช้ที่ช่องตัวกรองด้านบน ระบบจะแสดงเฉพาะกฎและ Flow ของ Site ที่ผู้ใช้นั้นทำงานได้ · รายชื่อนี้เป็นข้อมูลอ้างอิงสำหรับ Lane / ผู้ทำในขั้นตอนและ Scenario เท่านั้น ไม่ใช่บัญชีผู้ใช้ และไม่ใช่การกำหนดสิทธิ์ (การเข้าใช้งานใช้ Google sign-in และสิทธิ์รายลูกค้า ดูอย่างเดียว / แก้ไขได้ ที่ 👥 ลูกค้า &amp; สิทธิ์)</p>`;
-  if (isRO()) return modal({title:"Site &amp; ผู้ใช้งาน", body:`<div class="mdinfo" style="margin-bottom:10px">👁 ดูอย่างเดียว · แก้ไขไม่ได้</div><fieldset disabled style="border:0;padding:0;margin:0">${body}</fieldset>`, wide:true, actions:[{label:"ปิด", cls:"primary", onClick:()=>closeModal()}]});
+  if (isRO() || (PJo && !pjCanCustLists(PJo.cid))) return modal({title:"Site &amp; ผู้ใช้งาน", body:`<div class="mdinfo" style="margin-bottom:10px">👁 ดูอย่างเดียว · แก้ไขไม่ได้${PJo?" (ข้อมูลหลักของลูกค้า แก้ได้เฉพาะ Admin และผู้ดูแลโครงการ)":""}</div><fieldset disabled style="border:0;padding:0;margin:0">${body}</fieldset>`, wide:true, actions:[{label:"ปิด", cls:"primary", onClick:()=>closeModal()}]});
   const md = modal({title:"Site &amp; ผู้ใช้งาน", body, wide:true, actions:[
     {label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},
     {label:"บันทึก", cls:"primary", onClick:()=>{
@@ -1351,7 +1422,7 @@ function openSites(){
       if (sites.some(x=>!x.code)) return toast("กรุณาใส่รหัส Site ให้ครบทุกแถว", 4000);
       if (dup) return toast(`รหัส Site ซ้ำ: ${dup}`, 4000);
       state.sites = sites; state.users = D.users.map(x=>({...x, name:String(x.name||"").trim()})).filter(x=>x.name);
-      closeModal(); save(); renderSiteSel(); renderRules(); renderFlowAll(); toast(`บันทึกแล้ว: ${state.sites.length} Site · ${state.users.length} ผู้ใช้`); }}]});
+      closeModal(); save(); renderSiteSel(); renderRules(); renderFlowAll(); if (PJo){ pjPushSites(); return; } toast(`บันทึกแล้ว: ${state.sites.length} Site · ${state.users.length} ผู้ใช้`); }}]});
   // reS / reU: วาดตาราง Site / ผู้ใช้ในหน้าต่างใหม่
   const reS=()=>{ md.querySelector("#stBox").innerHTML=stHTML(); }, reU=()=>{ md.querySelector("#usBox").innerHTML=usHTML(); };
   md.addEventListener("input", e=>{ const t=e.target; if (t.dataset.t){ D[t.dataset.t][+t.dataset.i][t.dataset.k]=t.value; } });
@@ -3423,11 +3494,14 @@ function renderFlowAll(){ renderFlowChips(); renderSteps(); renderDiagram(); upd
 // ===== หมวด: หน้าหลัก (แถบเมนูด้านซ้าย) =====
 /* ---------- Pages (sidebar, Ver 2026-12-16 11:12 phase 1) ---------- */
 // PAGES = รหัสหน้าตามลำดับขั้นงาน (pane-<รหัส>): info ข้อมูลโครงการ, rules, flow, scen, doc, io นำเข้า / แม่แบบ & คู่มือ
-const PAGES = ["info","rules","flow","scen","doc","io"];
+// และกลุ่มการจัดการ (ระยะ 1): cust ลูกค้า, proj โครงการ, acc ผู้ใช้ & สิทธิ์ (เฉพาะโหมดโครงการ)
+const PAGES = ["info","rules","flow","scen","doc","io","cust","proj","acc"];
 // showTab: เปิดหน้า t (ชื่อเดิมคงไว้ให้โค้ดเดิมเรียกได้) ซ่อนหน้าอื่น ตั้ง aria-current ที่เมนูซ้าย
 // แสดงช่องค้นหา/ตัวกรองเฉพาะหน้ากฎและ Flow จำหน้าล่าสุด ("rfb-tab") และวาดเนื้อหาของหน้านั้น
 function showTab(t){
   if (!PAGES.includes(t)) t="rules";
+  if (["cust","proj","acc"].includes(t) && !document.body.classList.contains("pjmode")) t="rules";
+  if (t==="cust" && $("#nav-cust").hidden) t="proj";
   PAGES.forEach(x=>{ const on=x===t, p=$("#pane-"+x); p.hidden=!on; if(on) p.style.display="flex"; });
   document.querySelectorAll(".sidenav [data-nav]").forEach(b=>{ if (b.dataset.nav===t && (t!=="io" || b.id==="navTpl")) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   $("#gfBar").hidden = !(t==="rules" || t==="flow");
@@ -3436,6 +3510,10 @@ function showTab(t){
   if (t==="doc"){ renderExFlow(curFlow); renderDocOutline(); }
   if (t==="scen") renderScenList();
   if (t==="info") renderSiteCard();
+  if (t==="cust") renderCustPage();
+  if (t==="proj") renderProjPage();
+  if (t==="acc") renderAccPage();
+  if (typeof pjNoProj==="function") pjNoProj();
 }
 // ปุ่มใดๆ ที่มี data-nav (เมนูซ้าย ลิงก์ในหน้า) เปิดหน้านั้นและเลื่อนขึ้นบนสุด; ปุ่ม 1-2-3 ในหน้าเอกสารเลื่อนไปยังส่วนนั้น
 // (กดเมนู "กฎทางธุรกิจ" / "Flow" / "Scenario" ขณะเปิดหน้ารายละเอียด = กลับไปรายการกฎ / รายการ Flow / รายการ Scenario)
@@ -4064,7 +4142,7 @@ function scImportFile(f){ return (async()=>{
     const planHTML = () => (plan.length ? `<table class="tm sctab"><thead><tr><th>ผล</th><th>รหัส</th><th>Scenario</th><th>ประเภท</th><th>ขั้น</th><th>ตรวจ</th></tr></thead><tbody>${plan.map((p,i)=>`<tr><td>${opCell(p,i)}</td><td class="mono">${esc(idCell(p))}</td><td>${esc(nmOf(p))}${p.note?`<div class="help">${esc(p.note)}</div>`:""}${p.conflict?`<div class="help">⚠ รหัส ${esc(p.old.id)} ชื่อเดิม "${esc(p.old.name)}"</div>`:""}</td><td>${p.sc.type==="E2E"?"E2E UAT":"System · "+esc(p.sc.caseType||"")}</td><td>${p.sc.rows.length}</td><td>${cnt(p.chk.issues)||SC_BADGE.OK}</td></tr>`).join("")}</tbody></table>` : "")
       + plan.filter(p=>p.chk.issues.length).map(p=>`<details class="impsec"${p.op==="skip"?" open":""}><summary>${SC_BADGE[p.chk.sev]} ${esc(nmOf(p))} <span class="help">ชีท ${esc(p.sheet)}</span></summary>${scIssuesHTML(p.chk.issues, p.conflict&&p.choice==="new"?p.scN:p.sc, p.xrows)}</details>`).join("");
     const sumHTML = () => `<li><span class="op c">เพิ่มใหม่</span> ${n("create")} Scenario</li><li><span class="op u">อัปเดต</span> ${n("update")} Scenario</li><li><span class="op d">ไม่นำเข้า (มี Error)</span> ${n("skip")} Scenario</li>${B.sign.length?`<li>ผู้ลงนาม ${B.sign.length} คน</li>`:""}${B.US?.rows?.some(r=>r.name)?`<li>ผู้ใช้งาน ${B.US.rows.filter(r=>r.name).length} คน</li>`:""}`;
-    const body = impTarget(PFNAME) + (!PF.cur ? `<label class="mlabel" style="padding:0 0 8px">ชื่อโปรไฟล์ที่จะบันทึก<input class="field" id="impPfName" value="${esc(PFNAME)}"></label>` : "")
+    const body = impTarget(PFNAME) + (!PF.cur && !PF.single ? `<label class="mlabel" style="padding:0 0 8px">ชื่อโปรไฟล์ที่จะบันทึก<input class="field" id="impPfName" value="${esc(PFNAME)}"></label>` : "")
       + (SAMPLE_ON ? `<div class="mdwarn">ข้อมูลบนหน้าจอเป็นข้อมูลตัวอย่าง Scenario จะถูกตรวจกับ Flow ตัวอย่าง และบันทึกรวมเป็นโปรไฟล์ใหม่</div>` : "")
       + `<div class="mdinfo" style="margin-bottom:8px">ระบบตรวจทุก Scenario กับ Flow และกฎในโปรไฟล์นี้ · <b>Scenario ที่มี Error จะไม่ถูกนำเข้า</b> (Scenario อื่นนำเข้าได้) · Warning นำเข้าได้และแสดงที่ป้ายของ Scenario · จับคู่ด้วยรหัส Scenario แล้วจึงชื่อ ตรงกัน = แทนที่ขั้นตอนของ Scenario นั้น (ช่องหัวที่ไฟล์เว้นว่างใช้ค่าเดิม) · รหัสตรงแต่ชื่อต่าง = เตือนและเลือกเพิ่มเป็นรายการใหม่ได้ · Scenario ที่ไม่อยู่ในไฟล์ไม่ถูกแก้หรือลบ</div>`
       + `<ul class="sum" id="scImpSum">${sumHTML()}</ul>`
@@ -4605,6 +4683,7 @@ const impDiffHTML = d => d.map(x=>`<span class="dchg"><b>${esc(x.lbl)}</b>: <s>$
 // impTarget: ข้อความ "นำเข้าไปที่ <ลูกค้า/พื้นที่> · <โปรไฟล์>" ในพรีวิว
 function impTarget(pfName){
   const wi = PF.mode==="cloud" && !window.claude?.use ? fbWsInfo() : {kind:"me", name:""};
+  if (wi.kind==="project") return `<div class="mdinfo imptgt">นำเข้าไปที่ <b>ลูกค้า ${esc(pjCName(pjCust(wi.P.cid), wi.P.cid))}</b> · <b>โครงการ ${esc(wi.P.code)} ${esc(pjPName(wi.P))}</b> (สมาชิกของโครงการนี้เห็นข้อมูลชุดนี้)</div>`;
   const where = PF.mode!=="cloud" ? "เบราว์เซอร์นี้ (ยังไม่ได้เข้าสู่ระบบ)" : window.claude?.use ? "บัญชี claude.ai" : wi.kind==="client" ? `ลูกค้า ${wi.name}` : wi.kind==="legacy" ? "ข้อมูลทีมเดิม (ยังไม่ระบุลูกค้า)" : "พื้นที่ส่วนตัว";
   const nm = String(pfName??"").trim() || $("#pfName").value.trim() || state.info.client || "ไม่มีชื่อ";
   const pf = PF.cur ? `โปรไฟล์ "${PF.list.find(p=>p.id===PF.cur)?.name||nm}"` : `โปรไฟล์ใหม่ "${nm}" (ยังไม่เคยบันทึก ระบบจะบันทึกเป็นโปรไฟล์ใหม่)`;
@@ -4649,7 +4728,8 @@ function impDetailHTML(P, info, SI, US){
   return `<h4 style="margin:12px 0 0">ตัวอย่างการเปลี่ยนแปลง</h4>${h}`; }
 /* after Confirm: keep the merge in this browser and save it to the current profile (a new profile if none is open) */
 // impCommit: หลังยืนยันนำเข้า: บันทึกในเบราว์เซอร์ และบันทึกขึ้นโปรไฟล์ (ไม่มีโปรไฟล์เปิด = สร้างใหม่)
-function impCommit(){ save(); if (PF.ready && PF.role!=="viewer") pfSave(!PF.cur, true); }
+// โหมดโครงการ: ข้อมูลหน้าปกที่มาจากข้อมูลหลักคืนค่าเดิม และ Site / ผู้ใช้งานที่เปลี่ยนส่งไปข้อมูลหลักของลูกค้า (ตามสิทธิ์)
+function impCommit(){ if (pjByKey(FB.ws)){ pjInfoSync(); pjPushSites(true); } save(); if (PF.ready && !isRO()) pfSave(!PF.cur, true); }
 /* value checks shared by both sheets: list columns are matched without case (wms → WMS, noted), unknown values are kept but
    flagged with the nearest list value; empty required cells are flagged (UX-02) */
 // impCheckRow: ตรวจค่าแถวหนึ่ง: ช่องบังคับว่าง, ค่าในรายการ (แก้ตัวพิมพ์ให้ / แนะนำค่าใกล้เคียง), Level "1.1" → 2
@@ -4886,7 +4966,7 @@ async function xlImportFile(f){
       <label style="display:block"><input type="radio" name="${nm}" value="over"${m==="over"?" checked":""}> อัปเดตของเดิมตามรหัส (เปลี่ยนชื่อและข้อมูลของรายการที่รหัสตรง)</label></div>`; };
     const cbox = cf.length ? `<div class="mdwarn" style="margin-bottom:10px"><b>⚠ รหัสตรงกับของเดิม แต่ชื่อต่างกัน และไม่มีรายการเดิมที่ชื่อตรงกัน</b> (อาจเป็นการแก้ชื่อ หรือเป็นคนละเรื่องที่บังเอิญใช้รหัสเดียวกัน · รายการที่ชื่อตรงกับของเดิมจะอัปเดตรายการนั้นเสมอ)${cgrp("rule","impModeR","กฎ",mode.rules)}${cgrp("flow","impModeF","Flow",mode.flows)}</div>` : "";
     const sampleOpt = fromSample ? `<label class="mdwarn" style="display:block"><input type="checkbox" id="impFresh"${fresh?" checked":""}> <b>ไม่รวมข้อมูลตัวอย่าง</b> นำเข้าลงหน้าว่าง (โปรไฟล์ใหม่) · หากไม่เลือก ข้อมูลในไฟล์จะรวมกับข้อมูลตัวอย่างบนหน้าจอ</label>` : "";
-    const askName = !PF.cur || fresh;
+    const askName = (!PF.cur || fresh) && !PF.single;
     const pfAsk = askName ? `<label class="mlabel" style="padding:0 0 8px">ชื่อโปรไฟล์ที่จะบันทึก<input class="field" id="impPfName" value="${esc(PFNAME)}"></label>` : "";
     return impTarget(PFNAME) + pfAsk + `<div class="mdinfo" style="margin-bottom:10px">นำเข้าแบบ<b>เพิ่ม / อัปเดต</b>: รหัสที่มีอยู่แล้ว = อัปเดตของเดิม · รหัสใหม่ / ไม่มีรหัส = เพิ่มใหม่ (กฎที่ชื่อตรงกับของเดิมจะอัปเดตกฎนั้น) · Flow และกฎที่ไม่อยู่ในไฟล์จะ<b>ไม่ถูกลบหรือเปลี่ยน</b> · ยังไม่มีอะไรถูกบันทึกจนกว่าจะกด <b>ยืนยันนำเข้า</b></div>`
       + sampleOpt + impIssuesHTML([...P.issues, ...impGraphIssues(P, after)]) + cbox + body + impDetailHTML(P, infoArg(), SI, US); };
@@ -5781,10 +5861,11 @@ const FB_V = "10.12.2";
 const loadJS = src => new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("โหลด "+src+" ไม่สำเร็จ")); document.head.appendChild(s); });
 // fbCol: ห่อ Firestore collection ให้มีรูปแบบเดียวกับที่เก็บข้อมูลของ Claude {get, doc(id).get/set/delete}
 // ข้อมูลโปรไฟล์เก็บเป็นข้อความ JSON ในช่อง dataJSON (Firestore เก็บ array ซ้อน array ไม่ได้)
+// fbOut: dataJSON → data ตอนอ่าน; fbIn: data → dataJSON ตอนเขียน (ตัดค่า undefined) · ใช้ร่วมกับ pjCol ของโหมดโครงการ
+const fbOut=d=>{ if(!d) return d; const v={...d}; if (typeof v.dataJSON==="string"){ try{ v.data=JSON.parse(v.dataJSON); }catch(e){} delete v.dataJSON; } return v; };
+const fbIn=v=>{ const o={...v}; if (o.data!==undefined){ o.dataJSON=JSON.stringify(o.data); delete o.data; } return JSON.parse(JSON.stringify(o)); };
 function fbCol(fs, path){ // same shape as the Claude db collection; profile data stored as JSON text (Firestore cannot hold nested arrays)
-  // out: dataJSON → data ตอนอ่าน; inn: data → dataJSON ตอนเขียน (ตัดค่า undefined)
-  const out=d=>{ if(!d) return d; const v={...d}; if (typeof v.dataJSON==="string"){ try{ v.data=JSON.parse(v.dataJSON); }catch(e){} delete v.dataJSON; } return v; };
-  const inn=v=>{ const o={...v}; if (o.data!==undefined){ o.dataJSON=JSON.stringify(o.data); delete o.data; } return JSON.parse(JSON.stringify(o)); };
+  const out=fbOut, inn=fbIn;
   const col=fs.collection(path);
   return {get:async()=>{ const q=await col.get(); return {docs:q.docs.map(d=>({id:d.id, exists:d.exists, data:()=>out(d.data())}))}; },
     doc:id=>{ const r=col.doc(id); return {get:async()=>{ const d=await r.get(); return {exists:d.exists, data:()=>out(d.data())}; }, set:v=>r.set(inn(v)), delete:()=>r.delete()}; }};
@@ -5803,7 +5884,7 @@ const FB = {fs:null, user:null, clients:[], invites:[], legacy:false, oldTeam:nu
 // myMail: e-mail ของผู้ใช้ (ตัวพิมพ์เล็ก)
 const myMail = () => String(FB.user?.email||"").toLowerCase();
 // RL / ST = ข้อความแสดงบทบาท และสถานะคำเชิญ
-const RL = {owner:"ผู้ดูแล", editor:"แก้ไขได้", viewer:"ดูอย่างเดียว"};
+const RL = {owner:"ผู้ดูแล", editor:"แก้ไขได้", viewer:"ดูอย่างเดียว", sysadmin:"Admin", admin:"ผู้ดูแลโครงการ", none:"ยังไม่มีโครงการ"};
 const ST = {pending:"รอตอบรับ", accepted:"ยอมรับแล้ว", declined:"ปฏิเสธ"};
 // cKey: คีย์ workspace ของลูกค้า "c:<ownerUid>/<cid>"; cLabel: ชื่อที่แสดง (+ e-mail เจ้าของถ้าไม่ใช่ของเรา)
 const cKey = c => `c:${c.owner}/${c.cid}`;
@@ -5829,11 +5910,17 @@ async function fbClients(){
       out.push({owner:u.uid, cid:d.id, name:c.name||d.id, ownerEmail:c.ownerEmail||myMail(), mem:c.mem}); } }
   catch(e){ console.warn(e); }
   FB.cgErr=null;   // my own invitations: the query is constrained to my e-mail so the rules can check it
+  const pm=[];     // ระยะ 1: การเป็นสมาชิกโครงการของฉัน customers/{cid}/projects/{pid}/members/{อีเมลของฉัน}
   try{ const q=await fs.collectionGroup("members").where("email","==",myMail()).get();
     q.docs.forEach(d=>{ const m=d.data()||{};
       /* trust only real invitations: path must be exactly teams/{owner}/clients/{cid}/members/{my e-mail}; owner and cid come from
          the path, never from fields (QA 2026-12-07: forged "members" docs elsewhere must be ignored) */
-      const seg=String(d.ref?.path||"").split("/"); if (seg.length!==6 || seg[0]!=="teams" || seg[2]!=="clients" || seg[4]!=="members" || seg[5]!==myMail()) return;
+      const seg=String(d.ref?.path||"").split("/");
+      // โครงการ (ระยะ 1): เชื่อเฉพาะ path customers/{cid}/projects/{pid}/members/{อีเมลของฉัน} · cid / pid มาจาก path เท่านั้น
+      if (seg.length===6 && seg[0]==="customers" && seg[2]==="projects" && seg[4]==="members" && seg[5]===myMail() && m.email===myMail()){
+        pm.push({cid:seg[1], pid:seg[3], role:["viewer","editor","admin"].includes(m.role)?m.role:"viewer", status:["pending","accepted","declined"].includes(m.status)?m.status:"pending",
+          customerName:String(m.customerName||seg[1]), projectName:String(m.projectName||""), projectCode:String(m.projectCode||""), invitedBy:String(m.invitedBy||""), invitedAt:m.invitedAt||""}); return; }
+      if (seg.length!==6 || seg[0]!=="teams" || seg[2]!=="clients" || seg[4]!=="members" || seg[5]!==myMail()) return;
       const owner=seg[1], cid=seg[3]; if (owner===u.uid || m.email!==myMail() || (m.owner && m.owner!==owner)) return;
       const c={owner, cid, name:m.clientName||cid, ownerEmail:m.ownerEmail||"", myRole:m.role==="editor"?"editor":"viewer", status:m.status||"pending"};
       if (c.status==="accepted"){ if (!out.some(x=>x.owner===owner && x.cid===cid)) out.push(c); } else if (c.status==="pending") inv.push(c); }); }
@@ -5842,7 +5929,8 @@ async function fbClients(){
   try{ const q=await fs.collection("teams").doc(u.uid).collection("rfb").get(); FB.legacy=q.docs.some(d=>d.data()?.kind==="rfb-profile"); }catch(e){ FB.legacy=false; }
   out.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"th"));
   FB.clients=out; FB.invites=inv;
-  const b=$("#wsTeam"); if (b) b.textContent = "👥 ลูกค้า & สิทธิ์" + (inv.length ? ` · คำเชิญ ${inv.length}` : "");
+  try{ await pjLoad(pm); }catch(e){ console.warn(e); PJ.err=e; }
+  pjTeamBtn();
 }
 // fbRole: บทบาทของผู้ใช้ในลูกค้า c (owner / editor / viewer; ไม่มีลูกค้า = "me")
 function fbRole(c){ if (!c) return "me"; if (c.owner===FB.user?.uid) return "owner"; return c.myRole==="editor" ? "editor" : "viewer"; }
@@ -5854,26 +5942,31 @@ async function fbAnswer(c, ok){
 }
 // invShown = ชุดคำเชิญที่แสดงไปแล้ว (ไม่แสดงซ้ำ เว้นแต่ force)
 let invShown="";
-// inviteModal: หน้าต่างคำเชิญที่รอตอบ (ลูกค้า สิทธิ์ เชิญโดย) พร้อมปุ่มยอมรับ/ปฏิเสธ; ยอมรับแล้วสลับไปลูกค้านั้น
+// inviteModal: หน้าต่างคำเชิญเข้าโครงการที่รอตอบ (ลูกค้า โครงการ บทบาท เชิญโดย) พร้อมปุ่มยอมรับ / ปฏิเสธ; ยอมรับแล้วเปิดโครงการนั้น
+// (ระยะ 1: คำเชิญแบบเดิมของลูกค้าเดิมตอบได้ในโหมดข้อมูลเดิมของ Owner เท่านั้น)
 function inviteModal(force){
-  const L=FB.invites; if (!L.length) return; const sig=L.map(cKey).join(","); if (!force && (invShown===sig || $("#mdBack"))) return; invShown=sig;
-  const rows=()=>FB.invites.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${RL[c.myRole]}</td><td>${esc(c.ownerEmail)}</td><td class="cmact"><button class="primary" data-inv="1" data-k="${esc(cKey(c))}">ยอมรับ</button><button class="ghost" data-inv="0" data-k="${esc(cKey(c))}">ปฏิเสธ</button></td></tr>`).join("") || `<tr><td colspan="4" class="help">ไม่มีคำเชิญค้างแล้ว</td></tr>`;
-  const md=modal({title:"คำเชิญเข้าใช้ข้อมูลลูกค้า", wide:true, body:`<p class="help" style="margin-top:0">ผู้ดูแลเชิญอีเมล <b>${esc(myMail())}</b> ให้เข้าถึงข้อมูลของลูกค้าต่อไปนี้ · จะเห็นข้อมูลก็ต่อเมื่อกดยอมรับ</p>
-    <table class="tm"><thead><tr><th>ลูกค้า</th><th>สิทธิ์</th><th>เชิญโดย</th><th></th></tr></thead><tbody id="invRows">${rows()}</tbody></table>`, actions:[{label:"ไว้ทีหลัง", onClick:closeModal}]});
-  md.addEventListener("click", async e=>{ const b=e.target.closest("[data-inv]"); if (!b) return; const c=FB.invites.find(x=>cKey(x)===b.dataset.k); if (!c) return;
-    b.disabled=true; const ok=b.dataset.inv==="1";
-    try{ await fbAnswer(c, ok); await fbClients(); fbUseWs(FB.ws); md.querySelector("#invRows").innerHTML=rows();
-      if (ok){ closeModal(); pfGuard(async ()=>{ await wsSwitch(cKey(c)); toast(`ยอมรับแล้ว · เปิดลูกค้า "${c.name}" (${RL[fbRole(c)]})${!PF.list.length && fbRole(c)!=="viewer" ? " · ยังไม่มีโปรไฟล์ เริ่มจากดาวน์โหลดแม่แบบหรือนำเข้า Excel" : ""}`, 6000); }, "เปิดลูกค้าที่ยอมรับ"); }
-      else toast(`ปฏิเสธคำเชิญของ "${c.name}" แล้ว`, 5000); }
+  const L=PJ.invites; if (!L.length || document.body.classList.contains("gate")) return; const sig=L.map(m=>m.cid+"/"+m.pid).join(","); if (!force && (invShown===sig || $("#mdBack"))) return; invShown=sig;
+  const md=modal({title:"คำเชิญเข้าโครงการ", wide:true, body:`<p class="help" style="margin-top:0">มีผู้เชิญอีเมล <b>${esc(myMail())}</b> เข้าร่วมโครงการต่อไปนี้ · จะเห็นข้อมูลของโครงการก็ต่อเมื่อกดยอมรับ</p>
+    <div id="invRows">${pjInviteTable()}</div>`, actions:[{label:"ไว้ทีหลัง", onClick:closeModal}]});
+  md.addEventListener("click", async e=>{ const b=e.target.closest("[data-pinv]"); if (!b) return; const m=PJ.invites.find(x=>x.cid+"/"+x.pid===b.dataset.k); if (!m) return;
+    b.disabled=true; const ok=b.dataset.pinv==="1";
+    try{ await pjAnswer(m, ok); await fbClients(); renderPjBar(); md.querySelector("#invRows").innerHTML=pjInviteTable();
+      if (ok){ closeModal(); pjOpenAfterAccept(m); } else toast(`ปฏิเสธคำเชิญของโครงการ "${m.projectName||m.projectCode}" แล้ว`, 5000); }
     catch(err){ console.error(err); b.disabled=false; toast("ตอบคำเชิญไม่สำเร็จ ("+(err?.code||err?.message||err)+")", 6000); } });
 }
 // fbWsInfo: ข้อมูล workspace ws {kind: me | legacy | client, name, c}
 function fbWsInfo(ws=FB.ws){
+  // ระยะ 1: "p:<cid>/<pid>" = โครงการ {kind:"project", P} · "none" = ยังไม่ได้เปิดโครงการ
+  if (String(ws).startsWith("p:")){ const P=pjByKey(ws); if (P) return {kind:"project", name:`${pjCName(pjCust(P.cid), P.cid)} · ${pjPName(P)}`, P}; }
+  if (ws==="none") return {kind:"none", name:""};
   if (ws==="legacy") return {kind:"legacy", name:"ข้อมูลทีมเดิม (ยังไม่ระบุลูกค้า)"};
   const c=FB.clients.find(x=>cKey(x)===ws); return c ? {kind:"client", name:c.name||c.cid, c} : {kind:"me", name:""};
 }
 // fbUseWs: ตั้ง workspace ปัจจุบัน: บทบาท (PF.role), ที่เก็บโปรไฟล์ (PF.col) และวาด drop-down ลูกค้าใหม่ แล้ว roApply
+// ระยะ 1: ถ้าไม่ได้เปิดโหมดข้อมูลเดิม (Owner) ทุก workspace เป็นโครงการ (pjUseWs) · โหมดข้อมูลเดิมทำงานแบบเดิมทุกอย่าง
 function fbUseWs(ws){
+  if (!PJ.legacyOn || String(ws).startsWith("p:") || ws==="none"){ pjUseWs(ws); return; }
+  document.body.classList.remove("pjmode"); PF.single=null;
   let info=fbWsInfo(ws); if (info.kind==="legacy" && !FB.legacy) info={kind:"me"}; if (info.kind==="me") ws="me";
   FB.ws=ws; PF.role = info.kind==="client" ? fbRole(info.c) : info.kind==="legacy" ? "owner" : "me";
   PF.col = fbCol(FB.fs, info.kind==="client" ? cPath(info.c)+"/rfb" : info.kind==="legacy" ? `teams/${FB.user.uid}/rfb` : `users/${FB.user.uid}/rfb`); lsSet("rfb-ws", ws);
@@ -5902,7 +5995,7 @@ $("#wsSel")?.addEventListener("change", e=>{ const v=e.target.value; pfGuard(asy
 async function pfWsCheck(){
   if (PF.mode!=="cloud" || window.claude?.use || !FB.user) return;
   const sw=lsGet("rfb-state-ws", null); if (!sw || sw===FB.ws) return;
-  const avail = sw==="me" || (sw==="legacy" && FB.legacy) || FB.clients.some(c=>cKey(c)===sw);
+  const avail = !PJ.legacyOn ? !!pjByKey(sw) : (sw==="me" || (sw==="legacy" && FB.legacy) || FB.clients.some(c=>cKey(c)===sw));
   if (avail && !PF.cur){ clearTimeout(pfAutoT); fbUseWs(sw); await pfRefresh(true); return; }
   if (!PF.cur){ clearTimeout(pfAutoT); clearTimeout(saveT); pfApply(PF.list[0]||null); }
 }
@@ -5914,23 +6007,27 @@ async function fbRecheck(force){
   if (PF.mode!=="cloud" || !FB.user || window.claude?.use) return false;
   if (!force && Date.now()-fbChkAt<120000) return false; fbChkAt=Date.now();
   const ws=FB.ws, role=PF.role, nm=fbWsInfo(ws).name; await fbClients();
-  const still = ws==="me" || (ws==="legacy" && FB.legacy) || FB.clients.some(c=>cKey(c)===ws);
-  if (!still){ await wsSwitch("me"); toast(`สิทธิ์ของคุณในลูกค้า "${nm||"เดิม"}" ถูกยกเลิก ระบบเปลี่ยนเป็นพื้นที่ส่วนตัวแล้ว`, 9000); return true; }
-  fbUseWs(ws); if (FB.invites.length) inviteModal(false);
+  const pjm = !PJ.legacyOn;
+  const still = pjm ? (ws==="none" ? true : !!pjByKey(ws)) : (ws==="me" || (ws==="legacy" && FB.legacy) || FB.clients.some(c=>cKey(c)===ws));
+  if (!still){ if (pjm){ await wsSwitch(pjPick()); toast(`สิทธิ์ของคุณในโครงการ "${nm||"เดิม"}" ถูกยกเลิก ระบบเปิด${FB.ws==="none"?"หน้าว่าง (ยังไม่มีโครงการ)":"โครงการอื่นที่คุณมีสิทธิ์"}แล้ว`, 9000); return true; }
+    await wsSwitch("me"); toast(`สิทธิ์ของคุณในลูกค้า "${nm||"เดิม"}" ถูกยกเลิก ระบบเปลี่ยนเป็นพื้นที่ส่วนตัวแล้ว`, 9000); return true; }
+  fbUseWs(ws); if (PJ.invites.length) inviteModal(false);
   if (PF.role!==role){ if (isRO()){ clearTimeout(pfAutoT); clearTimeout(saveT); await pfRefresh(false); const p=PF.list.find(x=>x.id===PF.cur); if (p) pfApply(p); }
-    renderPF(); toast(`สิทธิ์ของคุณในลูกค้า "${fbWsInfo().name}" เปลี่ยนเป็น ${RL[PF.role]} แล้ว`, 9000); return true; }
+    renderPF(); toast(`สิทธิ์ของคุณใน${pjm?"โครงการ":"ลูกค้า"} "${fbWsInfo().name}" เปลี่ยนเป็น ${pjm?PR[PF.role]:RL[PF.role]} แล้ว`, 9000); return true; }
   return false;
 }
 
 // ===== หมวด: โหมดดูอย่างเดียว (viewer) =====
 /* View-only (ดูอย่างเดียว): hide and block every edit, import and save in the UI */
 // isRO: ผู้ใช้มีสิทธิ์ดูอย่างเดียวใน workspace นี้
-const isRO = () => PF.role==="viewer";
+// (ระยะ 1: "none" = ยังไม่ได้เปิดโครงการ ถือเป็นอ่านอย่างเดียวด้วย)
+const isRO = () => PF.role==="viewer" || PF.role==="none";
 // RO_SEL = ปุ่ม/ช่องที่ผู้ดูอย่างเดียวกดไม่ได้; RO_BOX = กล่องที่ช่องกรอกต้องล็อก
 const RO_SEL = "[data-ro],[data-bulkdel],table.grid td.act button,#delFlow,#fmAdd,#aiGo,#scGo,#mnGo,[data-aiflow],[data-aidel],#btnClear";
 const RO_BOX = ["#rulesTable","#ruleDetail","#stepsTable","#infoGrid","#flowHead","#scenDetail"];
 // roToast: แจ้งว่าดูอย่างเดียว
-const roToast = () => toast(`คุณมีสิทธิ์ดูอย่างเดียวในลูกค้า "${fbWsInfo().name}" · เปิดดูและ Export ได้ แต่แก้ไข / นำเข้า / บันทึกไม่ได้`, 5000);
+const roToast = () => PF.role==="none" ? toast("ยังไม่ได้เปิดโครงการ · กรุณาเลือกลูกค้าและโครงการที่แถบด้านบนก่อน", 5000)
+  : toast(`คุณมีสิทธิ์ดูอย่างเดียวใน${fbWsInfo().kind==="project"?"โครงการ":"ลูกค้า"} "${fbWsInfo().name}" · เปิดดูและ Export ได้ แต่แก้ไข / นำเข้า / บันทึกไม่ได้`, 5000);
 // roLock: ล็อกช่องกรอกในตาราง (select/checkbox ปิด, ข้อความ readOnly) ยกเว้นตัวกรองและการเลือกแถว
 function roLock(){ if (!isRO()) return;
   RO_BOX.forEach(s=>$(s)?.querySelectorAll("input,textarea,select").forEach(el=>{ if (el.matches("[data-cf],[data-sel],[data-selall]") || el.dataset.rolock) return;
@@ -5938,7 +6035,7 @@ function roLock(){ if (!isRO()) return;
 // roApply: เปิด/ปิดโหมดดูอย่างเดียว (body.ro) ปิดโหมดแก้ไขเส้น และล็อก/ปลดล็อกช่อง
 function roApply(){ const ro=isRO(); document.body.classList.toggle("ro", ro); updSampleUI();
   if (ro){ if (DG.edit){ DG.edit=false; selectEdge(null); selectNode(null); updEditUI(); } roLock(); }
-  else document.querySelectorAll("[data-rolock]").forEach(el=>{ if (el.dataset.rolock==="d") el.disabled=false; else el.readOnly=false; delete el.dataset.rolock; }); }
+  else document.querySelectorAll("[data-rolock]").forEach(el=>{ if (el.dataset.rolock==="m") return; if (el.dataset.rolock==="d") el.disabled=false; else el.readOnly=false; delete el.dataset.rolock; }); }
 // เฝ้าตารางที่ถูกวาดใหม่ให้ล็อกเสมอ; บล็อกคลิกปุ่มแก้ไขและการเลือกไฟล์นำเข้าเมื่อดูอย่างเดียว
 { const mo=new MutationObserver(()=>{ if (isRO()) roLock(); }); RO_BOX.forEach(s=>{ const el=$(s); if (el) mo.observe(el, {childList:true, subtree:true}); }); }
 document.addEventListener("click", e=>{ if (!isRO()) return; const b=e.target.closest?.(RO_SEL); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); roToast(); }, true);
@@ -6050,8 +6147,8 @@ function clientModal(){
       return; }
   });
 }
-// ปุ่ม 👥 ลูกค้า & สิทธิ์
-$("#wsTeam")?.addEventListener("click", clientModal);
+// ปุ่ม 👥 บนแถบบน: โหมดโครงการ = หน้า ผู้ใช้ & สิทธิ์ · ข้อมูลเดิม (Owner) = หน้าต่างลูกค้า & สิทธิ์แบบเดิม
+$("#wsTeam")?.addEventListener("click", ()=>{ if (document.body.classList.contains("pjmode")) showTab("acc"); else clientModal(); });
 // ⇢ คัดลอกโปรไฟล์ที่เปิดอยู่ไปพื้นที่อื่น (ส่วนตัว / ลูกค้าที่แก้ไขได้) ต้องเลือกปลายทางและยืนยันทุกครั้ง
 /* ⇢ copy the open profile to another workspace: an explicit command, source → target confirmed every time */
 $("#pfCopy").addEventListener("click", ()=>{
@@ -6072,18 +6169,24 @@ $("#pfCopy").addEventListener("click", ()=>{
       catch(err){ console.error(err); b.disabled=false; toast("คัดลอกไม่สำเร็จ ("+(err?.code||err?.message||err)+")", 6000); } }}]});
 });
 // fbInit: โหลด Firebase compat SDK (ครั้งแรก) ผูกปุ่มเข้า/ออกจากระบบ Google และติดตามสถานะการเข้าสู่ระบบ
-// เข้าสู่ระบบแล้ว → mode cloud, โหลดลูกค้า, เลือก workspace ล่าสุด, แสดงคำเชิญ; resolve เมื่อรู้สถานะครั้งแรก
+// เข้าสู่ระบบแล้ว → เอาหน้าเข้าสู่ระบบออก (body.gate), mode cloud, โหลดลูกค้า / โครงการ, เปิดโครงการล่าสุด (หรือของลูกค้าเริ่มต้น), แสดงคำเชิญ
+// ยังไม่เข้าสู่ระบบ / ออกจากระบบ → แสดงเฉพาะหน้าเข้าสู่ระบบ และล้างข้อมูลบนจอ; resolve เมื่อรู้สถานะครั้งแรก
 async function fbInit(){
   if (!window.firebase?.firestore){ for (const m of ["app","auth","firestore"]) await loadJS(`https://cdn.jsdelivr.net/npm/firebase@${FB_V}/firebase-${m}-compat.js`); }
   const app = firebase.apps?.length ? firebase.app() : firebase.initializeApp(FB_CONFIG);
   const auth=firebase.auth(), fs=firebase.firestore();
   $("#fbBox").hidden=false;
   $("#fbIn").onclick=async ()=>{ const pr=new firebase.auth.GoogleAuthProvider(); try{ await auth.signInWithPopup(pr); }catch(e){ if (/popup/i.test(e?.code||"")) await auth.signInWithRedirect(pr); else toast("เข้าสู่ระบบไม่สำเร็จ: "+(e?.message||e), 6000); } };
-  $("#fbOut").onclick=async ()=>{ await auth.signOut(); toast("ออกจากระบบแล้ว ข้อมูลจะเก็บในเบราว์เซอร์นี้เท่านั้นจนกว่าจะเข้าสู่ระบบอีกครั้ง", 5000); };
+  $("#lgIn").onclick=$("#fbIn").onclick;
+  $("#fbOut").onclick=async ()=>{ $("#mAcct").open=false; await auth.signOut(); toast("ออกจากระบบแล้ว", 4000); };
   return new Promise(res=>{ let first=true; auth.onAuthStateChanged(async u=>{
+    document.body.classList.toggle("gate", !u); $("#lgIn").hidden=!!u; $("#lgMsg").textContent = u ? "กำลังเปิดข้อมูลของคุณ…" : "ยังไม่ได้เข้าสู่ระบบ";
     $("#fbIn").hidden=!!u; $("#mAcct").hidden=!u; $("#fbOut").hidden=!u; { const m=u ? (u.email||u.displayName||"") : ""; $("#fbWho").textContent = "👤 "+(m.length>22 ? m.slice(0,20)+"…" : m); $("#fbWhoFull").textContent = m ? `เข้าสู่ระบบเป็น ${m}` : ""; }
     FB.fs=fs; FB.user=u||null;
-    if (u){ PF.mode="cloud"; await fbClients(); fbUseWs(lsGet("rfb-ws")||"me"); setTimeout(()=>inviteModal(false), 800); } else { PF.mode="local"; PF.col=null; PF.cur=null; PF.role=""; FB.clients=[]; FB.ws="me"; $("#wsBox").hidden=true; $("#wsTeam").hidden=true; $("#pfCopy").hidden=true; roApply(); }
+    if (u){ PF.mode="cloud"; await fbClients(); PJ.legacyOn = PJ.owner && lsGet(pjLs("legacy"))===true; fbUseWs(PJ.legacyOn ? (lsGet("rfb-ws")||"me") : pjPick()); setTimeout(()=>inviteModal(false), 800); }
+    else { PF.mode="local"; PF.col=null; PF.cur=null; PF.role=""; PF.single=null; FB.clients=[]; FB.ws="me"; pjReset(); $("#wsBox").hidden=true; $("#wsTeam").hidden=true; $("#pfCopy").hidden=true; roApply();
+      // ไม่มีข้อมูลใดค้างบนจอหรือในเบราว์เซอร์หลังออกจากระบบ (ก่อนเข้าสู่ระบบมองไม่เห็นข้อมูล)
+      if (!first){ clearTimeout(pfAutoT); clearTimeout(saveT); pfApply(null); clearTimeout(saveT); try{ ["rfb-state","rfb-state-ws","rfb-profile"].forEach(k=>localStorage.removeItem(k)); }catch(e){} } }
     if (first){ first=false; res(); } else { await pfRefresh(!!u); await pfWsCheck(); if (u) toast("เข้าสู่ระบบแล้ว ข้อมูลจะซิงก์ทุกเครื่องที่ใช้บัญชี Google นี้", 5000); } }); });
 }
 // pfInit: เริ่มที่เก็บโปรไฟล์: GitHub Pages → Firebase; ลิงก์ Claude → ที่เก็บของ Claude; แล้วโหลดรายการโปรไฟล์
@@ -6091,11 +6194,13 @@ async function pfInit(){
   try{
     if (!window.claude?.use && FB_CONFIG) await fbInit();
     else if (window.claude?.use){
+      // ลิงก์ Claude artifact เดิม: ไม่มีหน้าเข้าสู่ระบบ (ใช้บัญชี claude.ai)
+      document.body.classList.remove("gate");
       const [db,user] = await Promise.all([claude.use("db"), claude.use("user")]);
       const uid = user ? await user.id() : null;
       if (db && uid){ PF.mode="cloud"; PF.col = db.collection("data/users/"+uid); }
     }
-  }catch(e){ console.warn(e); }
+  }catch(e){ console.warn(e); $("#lgMsg").textContent = "เชื่อมต่อระบบเข้าสู่ระบบไม่ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้า"; }
   await pfRefresh(true); await pfWsCheck();
 }
 // pfRefresh: โหลดรายการโปรไฟล์ (cloud หรือ localStorage) เรียงใหม่สุดก่อน
@@ -6111,10 +6216,13 @@ async function pfRefresh(first){
   PF.list.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
   if (first){
     // cloud: open the profile last used on any device; take the cloud copy when it is newer than this browser's copy
-    const id = lsGet("rfb-profile") || (PF.mode==="cloud" ? PF.meta?.cur : null); const p = PF.list.find(x=>x.id===id) || (PF.mode==="cloud" && PF.meta?.cur ? PF.list.find(x=>x.id===PF.meta.cur) : null);
+    // โหมดโครงการ (ระยะ 1): โครงการมีข้อมูลชุดเดียว (PF.single) เปิดชุดนั้นเสมอ
+    const id = PF.single || lsGet("rfb-profile") || (PF.mode==="cloud" ? PF.meta?.cur : null); const p = PF.list.find(x=>x.id===id) || (PF.mode==="cloud" && PF.meta?.cur ? PF.list.find(x=>x.id===PF.meta.cur) : null);
     if (p){ const localAt=+lsGet("rfb-state-at",0)||0, cloudAt=Date.parse(p.updatedAt)||0, same = lsGet("rfb-profile")===p.id;
       if (PF.mode==="cloud" && (!same || cloudAt>localAt)){ PF.ready=true; pfApply(p); if (!same) toast(`เปิดโปรไฟล์ "${p.name}" จากที่เก็บกลางแล้ว`); }
       else { PF.cur=p.id; $("#pfName").value=p.name; PF.savedJSON=JSON.stringify({name:p.name, state:p.data}); PF.cloudAt=p.updatedAt; } }
+    // โหมดโครงการที่ยังไม่มีข้อมูล (หรือยังไม่ได้เปิดโครงการ): ไม่แสดงข้อมูลตัวอย่าง / ข้อมูลของที่อื่นที่ค้างในเบราว์เซอร์ (งานที่ยังไม่บันทึกของโครงการนี้คงไว้)
+    else if (document.body.classList.contains("pjmode") && (FB.ws==="none" || lsGet("rfb-state-ws")!==FB.ws || SAMPLE_ON)){ PF.ready=true; pfApply(null); }
   } else if (PF.mode==="cloud" && PF.cur){ // another device saved newer data
     const p=PF.list.find(x=>x.id===PF.cur);
     if (p && PF.cloudAt && p.updatedAt>PF.cloudAt){ if (!pfDirty()){ pfApply(p); toast("อัปเดตข้อมูลล่าสุดจากอีกเครื่องแล้ว", 4000); } else PF.conflict=true; }
@@ -6132,10 +6240,11 @@ function renderPF(){
 function pfStatus(){
   if (!PF.ready) return;
   const wi = PF.mode==="cloud" && !window.claude?.use ? fbWsInfo() : {kind:"me", name:""};
-  if (PF.role==="viewer"){ $("#pfStatus").innerHTML = `<b class="dirty">👁 ดูอย่างเดียว</b> · ลูกค้า ${esc(wi.name)} · อัปเดตอัตโนมัติ · แก้ไข / นำเข้า / บันทึกไม่ได้ (Export ได้)`; return; }
-  const acct = window.claude?.use ? "บัญชี claude.ai" : wi.kind==="client" ? "ลูกค้า "+wi.name : wi.kind==="legacy" ? "ข้อมูลทีมเดิม" : "บัญชี Google";
-  const who = wi.kind==="client" ? "ทุกคนที่มีสิทธิ์ในลูกค้านี้เห็นข้อมูลชุดนี้" : wi.kind==="legacy" ? "เห็นเฉพาะคุณ จนกว่าจะย้ายเข้าลูกค้า (👥 ลูกค้า & สิทธิ์)" : "ทุกเครื่องที่ล็อกอินบัญชีเดียวกันเห็นข้อมูลชุดนี้";
-  const where = PF.mode==="cloud" ? (PF.cur ? `ซิงก์อัตโนมัติกับ${acct} · ${who}` : wi.kind==="client" ? `กดบันทึกเป็นโปรไฟล์ของลูกค้า ${wi.name}` : "กดบันทึกเป็นโปรไฟล์ เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง") : "บันทึกในเบราว์เซอร์นี้เท่านั้น (เครื่องอื่นจะไม่เห็น)";
+  if (PF.role==="none"){ $("#pfStatus").textContent = "ยังไม่ได้เปิดโครงการ"; return; }
+  if (PF.role==="viewer"){ $("#pfStatus").innerHTML = `<b class="dirty">👁 ดูอย่างเดียว</b> · ${wi.kind==="project"?"โครงการ":"ลูกค้า"} ${esc(wi.name)} · อัปเดตอัตโนมัติ · แก้ไข / นำเข้า / บันทึกไม่ได้ (Export ได้)`; return; }
+  const acct = window.claude?.use ? "บัญชี claude.ai" : wi.kind==="project" ? "โครงการ "+wi.name : wi.kind==="client" ? "ลูกค้า "+wi.name : wi.kind==="legacy" ? "ข้อมูลทีมเดิม" : "บัญชี Google";
+  const who = wi.kind==="project" ? "สมาชิกของโครงการนี้เห็นข้อมูลชุดนี้" : wi.kind==="client" ? "ทุกคนที่มีสิทธิ์ในลูกค้านี้เห็นข้อมูลชุดนี้" : wi.kind==="legacy" ? "เห็นเฉพาะคุณ จนกว่าจะย้ายเข้าลูกค้า (👥 ลูกค้า & สิทธิ์)" : "ทุกเครื่องที่ล็อกอินบัญชีเดียวกันเห็นข้อมูลชุดนี้";
+  const where = PF.mode==="cloud" ? (PF.cur ? `ซิงก์อัตโนมัติกับ${acct} · ${who}` : wi.kind==="project" ? `ยังไม่มีข้อมูลของโครงการ ${wi.name} · เริ่มกรอกหรือนำเข้าไฟล์ แล้วกด 💾 บันทึก` : wi.kind==="client" ? `กดบันทึกเป็นโปรไฟล์ของลูกค้า ${wi.name}` : "กดบันทึกเป็นโปรไฟล์ เพื่อใช้ข้อมูลชุดเดียวกันทุกเครื่อง") : "บันทึกในเบราว์เซอร์นี้เท่านั้น (เครื่องอื่นจะไม่เห็น)";
   const p = PF.list.find(x=>x.id===PF.cur);
   const st = PF.conflict ? `<b class="dirty">⚠ อีกเครื่องบันทึกโปรไฟล์นี้ใหม่กว่า</b> <button data-pfc="theirs" class="primary">โหลดของอีกเครื่อง</button> <button data-pfc="mine">ใช้ของเครื่องนี้ (บันทึกทับ)</button>`
     : pfDirty() ? `<b class="dirty">● ${PF.mode==="cloud"&&PF.cur?"กำลังรอซิงก์…":"มีการแก้ไขที่ยังไม่บันทึก"}</b>` : (p ? `<span class="ok">✓ ${PF.mode==="cloud"?"ซิงก์แล้ว":"บันทึกแล้ว"} ${esc(fmtTime(p.updatedAt))}</span>` : "");
@@ -6144,16 +6253,18 @@ function pfStatus(){
 // pfSave: บันทึกโปรไฟล์ (asNew = สร้างใหม่; silent = บันทึกอัตโนมัติ ซึ่งอัปเดตเฉพาะโปรไฟล์ที่เปิดอยู่ ไม่สร้างใหม่)
 // จำกัดขนาด 240 KB; permission-denied → อ่านสิทธิ์ใหม่; คืนค่า true เมื่อสำเร็จ
 async function pfSave(asNew, silent){
-  if (PF.role==="viewer"){ if (!silent) roToast(); return false; }
+  if (isRO()){ if (!silent) roToast(); return false; }
   if (PF.busy) return; if (silent && !asNew && !PF.cur) return false;   // auto-save only updates an open profile
-  const name = $("#pfName").value.trim() || state.info.client || "ไม่มีชื่อ";
-  const id = (!asNew && PF.cur) || ("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  // โหมดโครงการ: 1 โครงการ = ข้อมูล 1 ก้อน (PF.single) ชื่อ = ชื่อโครงการ ข้อมูลหน้าปกจากข้อมูลหลักคืนค่าก่อนบันทึก
+  if (PF.single) pjInfoSync();
+  const name = PF.single ? (pjPName(pjByKey(FB.ws)) || "โครงการ") : ($("#pfName").value.trim() || state.info.client || "ไม่มีชื่อ");
+  const id = PF.single || (!asNew && PF.cur) || ("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const wi = PF.mode==="cloud" && !window.claude?.use ? fbWsInfo() : {kind:"me"};
   const body = {kind:"rfb-profile", name, client:state.info.client||"", ...(wi.kind==="client"?{clientId:wi.c.cid}:{}), updatedAt:new Date().toISOString(), data:JSON.parse(JSON.stringify(state))};
   if (JSON.stringify(body).length > 240000){ toast("โปรไฟล์นี้มีข้อมูลมากเกินไป (เกิน 240 KB) กรุณาแยกเป็นหลายโปรไฟล์", 5000); return; }
   PF.busy=true; const btn=$("#pfSave"); if (!silent){ btn.disabled=true; btn.textContent="กำลังบันทึก…"; }
   try{
-    if (PF.mode==="cloud"){ await withTimeout(PF.col.doc(id).set(body), 15000); PF.col.doc("_meta").set({kind:"rfb-meta", cur:id, at:body.updatedAt}).catch(()=>{}); }
+    if (PF.mode==="cloud"){ await withTimeout(PF.col.doc(id).set(body), 15000); if (!PF.single) PF.col.doc("_meta").set({kind:"rfb-meta", cur:id, at:body.updatedAt}).catch(()=>{}); }
     else { const l=lsGet("rfb-profiles",[]).filter(x=>x.id!==id); l.push({id,...body}); lsSet("rfb-profiles", l); }
     PF.list = PF.list.filter(x=>x.id!==id); PF.list.unshift({id,...body});
     // Undo ที่ถ่ายก่อนมีโปรไฟล์ ผูกกับโปรไฟล์ที่เพิ่งสร้าง (ย้อนกลับต่อได้)
@@ -6162,7 +6273,7 @@ async function pfSave(asNew, silent){
     return true;
   }catch(e){ console.error(e);
     if (e?.code==="permission-denied"){ PF.busy=false; if (await fbRecheck(true)) return false;
-      $("#pfStatus").innerHTML=`<b class="dirty">⚠ บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนในพื้นที่นี้</b> · ติดต่อผู้ดูแลลูกค้า`; if (!silent) toast("บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนในพื้นที่นี้ (permission-denied)", 6000); return false; }
+      $("#pfStatus").innerHTML=`<b class="dirty">⚠ บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนในพื้นที่นี้</b> · ติดต่อ${PF.single?"ผู้ดูแลโครงการ":"ผู้ดูแลลูกค้า"}`; if (!silent) toast("บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนในพื้นที่นี้ (permission-denied)", 6000); return false; }
     if (silent){ $("#pfStatus").innerHTML=`<b class="dirty">⚠ ซิงก์ไม่สำเร็จ จะลองใหม่อัตโนมัติ</b>`; setTimeout(pfAuto, 15000); return false; } toast(e?.code==="quota_exceeded" ? "พื้นที่จัดเก็บเต็ม กรุณาลบโปรไฟล์ที่ไม่ใช้แล้ว" : "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); return false; }
   finally{ PF.busy=false; if (!silent){ btn.disabled=false; btn.textContent="บันทึก"; } }
 }
@@ -6192,7 +6303,8 @@ async function pfRestoreFile(f){
   if (!profs.length){ toast("ไฟล์สำรองนี้ไม่มีข้อมูล"); return; }
   const have=new Map(PF.list.map(p=>[p.id,p]));
   const rows=profs.map(p=>{ const h=have.get(p.id); const act = !h ? "เพิ่มใหม่" : (p.updatedAt>h.updatedAt ? "แทนที่ (ไฟล์ใหม่กว่า)" : "ข้าม (ที่นี่ใหม่กว่าหรือเท่ากัน)"); return {p, act}; });
-  if (PF.role==="viewer"){ roToast(); return; }
+  if (isRO()){ roToast(); return; }
+  if (PF.single) return pjRestore(b, profs);
   const where = PF.mode==="cloud" ? (FB.ws!=="me" && !window.claude?.use ? (fbWsInfo().kind==="client" ? `ลูกค้า ${fbWsInfo().name} (ทุกคนที่มีสิทธิ์ในลูกค้านี้จะเห็น)` : "ข้อมูลทีมเดิม (เห็นเฉพาะคุณ)") : `ที่เก็บกลางในบัญชี ${window.claude?.use?"claude.ai":"Google"} (ทุกเครื่องที่ล็อกอินบัญชีเดียวกันจะเห็น)`) : "เบราว์เซอร์นี้";
   const md=modal({title:"นำเข้าข้อมูลสำรอง", body:`<p style="margin-top:0">นำเข้าไปที่ <b>${esc(where)}</b></p><ul style="padding-left:20px">${rows.map(x=>`<li><b>${esc(x.p.name)}</b> · ${esc(fmtTime(x.p.updatedAt))} → ${esc(x.act)}</li>`).join("")}</ul>`,
     actions:[{label:"ยกเลิก", onClick:closeModal}, {label:"นำเข้า", cls:"primary", onClick:async ()=>{ closeModal(); let n=0;
@@ -6207,7 +6319,7 @@ async function pfRestoreFile(f){
 let pfAutoT;
 // pfAuto: บันทึกขึ้น cloud อัตโนมัติ 2.5 วินาทีหลังแก้ (เฉพาะโปรไฟล์ที่เปิด และ workspace/โปรไฟล์ยังเป็นอันเดิม)
 // ถ้าอีกเครื่องบันทึกใหม่กว่า → ตั้งสถานะขัดแย้งแทนการบันทึกทับ
-function pfAuto(){ clearTimeout(pfAutoT); if (PF.mode!=="cloud" || !PF.cur || !PF.ready || PF.conflict || PF.role==="viewer") return;
+function pfAuto(){ clearTimeout(pfAutoT); if (PF.mode!=="cloud" || !PF.cur || !PF.ready || PF.conflict || isRO()) return;
   const ws0=FB.ws, cur0=PF.cur;
   pfAutoT=setTimeout(async ()=>{ if (FB.ws!==ws0 || PF.cur!==cur0 || !PF.cur || isRO()) return; if (PF.busy){ pfAuto(); return; } if (!pfDirty()) return;
     try{ const d=await withTimeout(PF.col.doc(PF.cur).get(), 8000); const at=d?.exists ? d.data()?.updatedAt : null; if (at && PF.cloudAt && at>PF.cloudAt){ PF.conflict=true; pfStatus(); return; } }catch(e){}
@@ -6220,8 +6332,10 @@ setInterval(pfPull, 30000);
 // pfApply: เปิดโปรไฟล์ p (null = หน้าว่างใหม่ที่ยังไม่บันทึก): โหลด state, ซ่อมรหัส, ล้าง Undo แล้ววาดทุกอย่างใหม่
 function pfApply(p){
   PF.conflict=false;
-  if (p){ state = JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); repairNextRefs(); PF.cur=p.id; PF.cloudAt=p.updatedAt; $("#pfName").value=p.name; lsSet("rfb-profile", p.id); if (PF.mode==="cloud" && PF.role!=="viewer") PF.col.doc("_meta").set({kind:"rfb-meta", cur:p.id, at:new Date().toISOString()}).catch(()=>{}); }
+  if (p){ state = JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); repairNextRefs(); PF.cur=p.id; PF.cloudAt=p.updatedAt; $("#pfName").value=p.name; lsSet("rfb-profile", p.id); if (PF.mode==="cloud" && !isRO() && !PF.single) PF.col.doc("_meta").set({kind:"rfb-meta", cur:p.id, at:new Date().toISOString()}).catch(()=>{}); }
   else { state = {info:Object.fromEntries(INFO_FIELDS.map(f=>[f.k,""])), rules:[], steps:[]}; state.info.date=new Date().toISOString().slice(0,10); PF.cur=null; $("#pfName").value=""; lsSet("rfb-profile", null); }
+  // โหมดโครงการ: ข้อมูลหน้าปก (ลูกค้า โครงการ เวอร์ชัน ผู้จัดทำ) และ Site / ผู้ใช้งาน มาจากข้อมูลหลักเสมอ
+  if (PF.single){ ensureMeta(); pjInfoSync(); pjSitesSync(); }
   undoClear(); SAMPLE_ON=false; normalizeIds(); pruneRefs(); curFlow=null; save(); renderAll(); PF.savedJSON = PF.cur ? pfSnapshot() : null; renderPF();
 }
 // pfPending = งานที่รอทำหลังผู้ใช้ตอบคำถาม "มีการแก้ไขที่ยังไม่บันทึก"
@@ -6254,6 +6368,521 @@ $("#pfDel").addEventListener("click", async e=>{
 });
 $("#pfName").addEventListener("input", pfStatus);
 document.addEventListener("keydown", e=>{ if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){ e.preventDefault(); pfSave(false); } });
+
+// ===== หมวด: ลูกค้า → โครงการ (ระยะ 1): Owner / Admin, ลูกค้า, โครงการ, สมาชิก, คำเชิญ, ลูกค้าเริ่มต้น, หน้าการจัดการ =====
+/* Firestore (Rules: docs/firebase/firestore-rules-projects_20261217-1622.txt)
+   meta/owner (get ได้ = Owner) · admins/{email} · userProfiles/{email} {defaultCustomer}
+   customers/{cid} {code, nameTh, nameEn, address, taxId, status, sites[], workers[], contacts[]} + access/{email} + projectCodes/{code}
+   customers/{cid}/projects/{pid} {code, nameTh, nameEn, scope, systems[], siteCodes[], start, end, status, pm, docVersion, preparedBy}
+     + members/{email} {role viewer|editor|admin, status pending|accepted|declined} + config/state (ข้อมูลทั้งโครงการก้อนเดียว ชั่วคราวในระยะ 1)
+   workspace ของโครงการ = "p:<cid>/<pid>" · "none" = ยังไม่ได้เปิดโครงการ */
+// PJ = สถานะระยะ 1: owner / admin, customers (เอกสารลูกค้าที่อ่านได้), projects (+ myRole), mem (การเป็นสมาชิกของฉัน), invites (รอตอบ),
+// profile (ลูกค้าเริ่มต้น), legacyOn (Owner เปิดข้อมูลเดิม), curCid (ลูกค้าที่เลือกเมื่อยังไม่มีโครงการ)
+const PJ = {owner:false, ownerChecked:false, admin:false, customers:[], projects:[], mem:[], invites:[], profile:null, legacyOn:false, curCid:"", ready:false, err:null};
+// PR = ชื่อบทบาท (ป้ายบนแถบบนและตาราง); CST = สถานะลูกค้า; PST = สถานะโครงการ; PSYS = ระบบที่เลือกได้ในโครงการ
+const PR = {owner:"Owner", sysadmin:"Admin", admin:"ผู้ดูแลโครงการ", editor:"แก้ไขได้", viewer:"ดูอย่างเดียว", none:""};
+const CST = {active:"ใช้งาน", inactive:"ปิดใช้งาน"};
+const PST = {planned:"วางแผน", active:"ดำเนินการ", closed:"ปิดแล้ว"};
+const PSYS = ["WMS","OMS","ERP","POS"];
+// PJ_INFO_LOCK = ช่องข้อมูลหน้าปกที่มาจากข้อมูลหลัก (อ่านอย่างเดียวในโหมดโครงการ)
+const PJ_INFO_LOCK = ["client","project","ver","by"];
+// pjLs: คีย์ localStorage ของผู้ใช้คนนี้ (แยกตามอีเมล เพื่อไม่ให้ค่าของผู้ใช้อื่นในเครื่องเดียวกันปนกัน)
+const pjLs = k => `rfb-pj-${k}:${myMail()}`;
+// pjKey / pjByKey: คีย์ workspace ของโครงการ และค้นหาโครงการจากคีย์
+const pjKey = P => `p:${P.cid}/${P.pid}`;
+const pjByKey = k => PJ.projects.find(P=>pjKey(P)===k) || null;
+// pjCust: เอกสารลูกค้า cid ที่อ่านได้ (หรือ null)
+const pjCust = cid => PJ.customers.find(c=>c.code===cid) || null;
+// pjCName / pjPName: ชื่อที่แสดงของลูกค้า (ไม่มีเอกสาร = ชื่อจากคำเชิญ) / โครงการ
+const pjCName = (c, cid) => c ? (c.nameTh || c.nameEn || c.code) : (PJ.mem.find(m=>m.cid===cid)?.customerName || cid || "");
+const pjPName = P => P ? (P.nameTh || P.nameEn || P.code || P.pid) : "";
+// pjIsSys: Owner หรือ Admin (เห็นและจัดการได้ทุกลูกค้า / โครงการ)
+const pjIsSys = () => PJ.owner || PJ.admin;
+// pjRole: บทบาทของฉันในโครงการ P (owner / sysadmin = ทุกสิทธิ์ · admin / editor / viewer จากเอกสารสมาชิก)
+const pjRole = P => PJ.owner ? "owner" : PJ.admin ? "sysadmin" : (P?.myRole || "viewer");
+// pjCanManage: แก้ข้อมูลโครงการและจัดการสมาชิกได้ (Admin หรือผู้ดูแลโครงการของโครงการนั้น)
+const pjCanManage = P => pjIsSys() || P?.myRole==="admin";
+// pjCanCustLists: แก้ Sites / ผู้ปฏิบัติงาน / ผู้ติดต่อของลูกค้า cid ได้ (Admin หรือผู้ดูแลโครงการใดของลูกค้านั้น)
+const pjCanCustLists = cid => pjIsSys() || PJ.projects.some(P=>P.cid===cid && P.myRole==="admin");
+// pjProjOf: โครงการที่เห็นได้ของลูกค้า cid (เรียงตามรหัส)
+const pjProjOf = cid => PJ.projects.filter(P=>P.cid===cid);
+// pjCustList: ลูกค้าในช่องเลือกแถบบน (Admin = ทั้งหมด · ผู้ใช้อื่น = ลูกค้าที่มีโครงการที่ตนเป็นสมาชิก)
+const pjCustList = () => pjIsSys() ? PJ.customers : PJ.customers.filter(c=>pjProjOf(c.code).length);
+// pjStPill / pjPStPill: ป้ายสถานะลูกค้า / โครงการ
+const pjStPill = s => `<span class="op ${s==="inactive"?"d":"c"}">${esc(CST[s]||CST.active)}</span>`;
+const pjPStPill = s => `<span class="op ${s==="closed"?"d":s==="planned"?"u":"c"}">${esc(PST[s]||PST.active)}</span>`;
+// pjNow: เวลาปัจจุบันแบบ ISO; pjErr: ข้อความผิดพลาดสั้น (รหัส Firestore หรือข้อความ)
+const pjNow = () => new Date().toISOString();
+const pjErr = e => e?.code==="permission-denied" ? "ระบบปฏิเสธ (permission-denied): บัญชีนี้ไม่มีสิทธิ์ หรือ Firestore Rules ชุดใหม่ยังไม่ได้ publish" : (e?.code||e?.message||String(e));
+
+// pjReset: ล้างสถานะระยะ 1 (ตอนออกจากระบบ)
+function pjReset(){ Object.assign(PJ, {owner:false, ownerChecked:false, admin:false, customers:[], projects:[], mem:[], invites:[], profile:null, legacyOn:false, curCid:"", ready:false, err:null});
+  Object.assign(PJV, {cust:null, cd:null, proj:null, pd:null, accProj:"", members:{}, admins:null, profiles:null, arm:""}); document.body.classList.remove("pjmode"); }
+// pjLoad: โหลดสิทธิ์และข้อมูลหลัก: ตรวจ Owner (get meta/owner), Admin (admins/{ฉัน}), ลูกค้าเริ่มต้น (userProfiles/{ฉัน}),
+// ลูกค้า + โครงการ (Admin: list ทั้งหมด · ผู้ใช้อื่น: get ทีละรายการจากการเป็นสมาชิกที่ยอมรับแล้ว) · mem = ผลจาก collection group ของ fbClients
+async function pjLoad(mem){
+  const fs=FB.fs, me=myMail();
+  if (!PJ.ownerChecked){ try{ await fs.collection("meta").doc("owner").get(); PJ.owner=true; }catch(e){ PJ.owner=false; } PJ.ownerChecked=true; }
+  try{ const a=await fs.collection("admins").doc(me).get(); PJ.admin = PJ.owner || !!a.exists; }catch(e){ PJ.admin = PJ.owner; }
+  try{ const u=await fs.collection("userProfiles").doc(me).get(); PJ.profile = u.exists ? u.data() : null; }catch(e){ PJ.profile=null; }
+  PJ.mem = mem; PJ.invites = mem.filter(m=>m.status==="pending");
+  const acc = mem.filter(m=>m.status==="accepted"), myRole=(cid,pid)=>acc.find(m=>m.cid===cid && m.pid===pid)?.role || "";
+  const C=[], P=[];
+  if (pjIsSys()){
+    const q=await fs.collection("customers").get(); q.docs.forEach(d=>C.push({...d.data(), code:d.id}));
+    for (const c of C){ try{ const pq=await fs.collection(`customers/${c.code}/projects`).get(); pq.docs.forEach(d=>P.push({...d.data(), cid:c.code, pid:d.id, myRole:myRole(c.code, d.id)})); }catch(e){ console.warn(e); } }
+  } else {
+    for (const cid of new Set(acc.map(m=>m.cid))){ try{ const d=await fs.collection("customers").doc(cid).get(); C.push(d.exists ? {...d.data(), code:cid} : {code:cid, nameTh:acc.find(m=>m.cid===cid)?.customerName||cid, _ph:true}); }
+      catch(e){ C.push({code:cid, nameTh:acc.find(m=>m.cid===cid)?.customerName||cid, _ph:true}); } }
+    for (const m of acc){ try{ const d=await fs.collection(`customers/${m.cid}/projects`).doc(m.pid).get(); if (d.exists) P.push({...d.data(), cid:m.cid, pid:m.pid, myRole:m.role}); }catch(e){ console.warn(e); } }
+  }
+  C.sort((a,b)=>String(a.code).localeCompare(String(b.code))); P.sort((a,b)=>String(a.code||"").localeCompare(String(b.code||"")));
+  PJ.customers=C; PJ.projects=P; PJ.ready=true; PJ.err=null;
+}
+// pjPick: เลือกโครงการที่จะเปิดหลังเข้าสู่ระบบ: โครงการล่าสุดในเครื่องนี้ → ลูกค้าที่เลือกล่าสุด → ลูกค้าเริ่มต้น (Admin กำหนด) → ลูกค้าแรก
+// ที่มีโครงการ (ไม่มีเลย = "none") · ในลูกค้าเดียวกันเปิดโครงการล่าสุดของลูกค้านั้น หรือโครงการแรก
+function pjPick(){
+  const k=lsGet(pjLs("ws")); if (k && pjByKey(k)) return k;
+  const L=pjCustList(), has=c=>c && pjProjOf(c).length && L.some(x=>x.code===c);
+  const cid=[lsGet(pjLs("cust")), PJ.profile?.defaultCustomer].find(has) || L.find(c=>pjProjOf(c.code).length)?.code;
+  PJ.curCid = cid || PJ.profile?.defaultCustomer || L[0]?.code || "";
+  if (!cid) return "none";
+  const last=(lsGet(pjLs("proj"))||{})[cid], PL=pjProjOf(cid);
+  return pjKey(PL.find(P=>P.pid===last) || PL[0]);
+}
+// pjCol: ที่เก็บข้อมูลของโครงการ P ในรูปแบบเดียวกับ fbCol (โปรไฟล์เดียว id = "pj:<pid>" ↔ เอกสาร config/state)
+// id อื่น (เช่น _meta ของระบบเดิม) ไม่ถูกเขียน
+function pjCol(P){
+  const ref=FB.fs.collection(`customers/${P.cid}/projects/${P.pid}/config`).doc("state"), id="pj:"+P.pid;
+  const none={get:async()=>({exists:false, data:()=>null}), set:async()=>{}, delete:async()=>{}};
+  return {get:async()=>{ const d=await ref.get(); return {docs: d.exists ? [{id, exists:true, data:()=>fbOut(d.data())}] : []}; },
+    doc:x=> x!==id ? none : {get:async()=>{ const d=await ref.get(); return {exists:d.exists, data:()=>fbOut(d.data())}; }, set:v=>ref.set(fbIn(v)), delete:()=>ref.delete()}};
+}
+// PJ_NOCOL = ที่เก็บว่างเมื่อยังไม่ได้เปิดโครงการ (ไม่มีข้อมูล ไม่เขียน)
+const PJ_NOCOL = {get:async()=>({docs:[]}), doc:()=>({get:async()=>({exists:false, data:()=>null}), set:async()=>{}, delete:async()=>{}})};
+// pjUseWs: ตั้ง workspace เป็นโครงการ ws ("p:<cid>/<pid>") หรือ "none": บทบาท (PF.role), ที่เก็บ (PF.col), PF.single, จำในเครื่อง แล้ววาดแถบบนใหม่
+// คีย์ที่ไม่มีสิทธิ์ (หรือคีย์ของพื้นที่เดิม) → เลือกด้วย pjPick
+function pjUseWs(ws){
+  let P=pjByKey(ws); if (!P && ws!=="none"){ ws=pjPick(); P=pjByKey(ws); } if (!P) ws="none";
+  FB.ws=ws; document.body.classList.add("pjmode");
+  if (P){ PJ.curCid=P.cid; PF.role=pjRole(P); PF.col=pjCol(P); PF.single="pj:"+P.pid;
+    lsSet(pjLs("ws"), ws); lsSet(pjLs("cust"), P.cid); lsSet(pjLs("proj"), {...(lsGet(pjLs("proj"))||{}), [P.cid]:P.pid}); }
+  else { PF.role="none"; PF.col=PJ_NOCOL; PF.single=null; }
+  $("#wsTeam").hidden=false; renderPjBar(); roApply(); pjTeamBtn();
+}
+// pjTeamBtn: ปุ่ม 👥 บนแถบบน (โหมดโครงการ = ผู้ใช้ & สิทธิ์ + จำนวนคำเชิญ · ข้อมูลเดิม = ลูกค้า & สิทธิ์แบบเดิม) และเมนูข้อมูลเดิมของ Owner
+function pjTeamBtn(){ const b=$("#wsTeam"); if (!b) return; const pj=document.body.classList.contains("pjmode");
+  b.textContent = pj ? "👥 ผู้ใช้ & สิทธิ์" + (PJ.invites.length ? ` · คำเชิญ ${PJ.invites.length}` : "") : "👥 ลูกค้า & สิทธิ์" + (FB.invites.length ? ` · คำเชิญ ${FB.invites.length}` : "");
+  $("#btnLegacy").hidden = $("#mhLegacy").hidden = !(PJ.owner && pj); }
+// renderPjBar: วาดช่องลูกค้า ▾ / โครงการ ▾ / ป้ายบทบาท, เมนูการจัดการ (ลูกค้าเห็นเฉพาะ Admin / ผู้ดูแลโครงการ), จำนวน และการ์ดแจ้งยังไม่มีโครงการ
+function renderPjBar(){
+  const L=pjCustList(), cur=pjByKey(FB.ws), cid=cur?.cid || PJ.curCid || "";
+  const cs=$("#pjCust"), ps=$("#pjProj"); if (!cs) return;
+  cs.innerHTML = L.length ? L.map(c=>`<option value="${esc(c.code)}">${esc(pjCName(c))} (${esc(c.code)})</option>`).join("") + (cid && !L.some(c=>c.code===cid) ? `<option value="${esc(cid)}">${esc(cid)}</option>` : "") : `<option value="">— ยังไม่มีลูกค้า —</option>`;
+  cs.value=cid; cs.title=cs.selectedOptions[0]?.textContent||"";
+  const PL=pjProjOf(cid);
+  ps.innerHTML = PL.length ? PL.map(P=>`<option value="${esc(pjKey(P))}">${esc(P.code)} · ${esc(pjPName(P))}</option>`).join("") + (cur ? "" : `<option value="">— เลือกโครงการ —</option>`) : `<option value="">— ยังไม่มีโครงการ —</option>`;
+  ps.value = cur ? pjKey(cur) : ""; ps.title=ps.selectedOptions[0]?.textContent||"";
+  const r = cur ? pjRole(cur) : (PJ.owner ? "owner" : PJ.admin ? "sysadmin" : ""), bd=$("#roleBadge");
+  bd.textContent = PR[r]||""; bd.className = "rbadge" + (r==="viewer" ? " v" : r==="owner"||r==="sysadmin" ? " a" : "");
+  bd.title = cur ? `บทบาทของคุณในโครงการ ${cur.code}: ${PR[r]}` : "บทบาทของคุณ";
+  $("#nav-cust").hidden = !(pjIsSys() || PJ.projects.some(P=>P.myRole==="admin"));
+  $("#cntCust").textContent = pjIsSys() ? PJ.customers.length : ""; $("#cntProj").textContent = PJ.projects.length;
+  $("#cntInv").textContent = PJ.invites.length ? `คำเชิญ ${PJ.invites.length}` : "";
+  pjNoProj();
+}
+// pjNoProj: การ์ดแจ้งเมื่อยังไม่ได้เปิดโครงการ (ไม่แสดงในหน้าการจัดการ) และซ่อนการ์ดต้อนรับ
+function pjNoProj(){ const el=$("#noProj"); if (!el) return; const page=localStorage.getItem("rfb-tab")||"", mg=["cust","proj","acc"].includes(page);
+  if (FB.ws!=="none" || mg || !document.body.classList.contains("pjmode")){ el.hidden=true; return; }
+  const c=pjCust(PJ.curCid), sys=pjIsSys();
+  el.innerHTML = c ? `<b>ลูกค้า ${esc(pjCName(c))} ยังไม่มีโครงการ${sys?"":"ที่คุณได้รับมอบหมาย"}</b><span class="help">เลือกลูกค้าอื่นที่แถบด้านบน${sys?" หรือสร้างโครงการใหม่":" หรือติดต่อ Admin"}</span>${sys?`<button class="primary" id="npNewProj">＋ เพิ่มโครงการ</button>`:""}`
+    : `<b>${sys?"ยังไม่มีลูกค้าในระบบ":"ยังไม่มีโครงการที่คุณได้รับมอบหมาย"}</b><span class="help">${sys?"เริ่มจากสร้างลูกค้า แล้วสร้างโครงการ และเชิญสมาชิก":"กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าโครงการ · คำเชิญที่รอตอบอยู่ที่หน้า ผู้ใช้ & สิทธิ์"}</span>${sys?`<button class="primary" id="npNewCust">＋ เพิ่มลูกค้า</button>`:`<button data-nav="acc">👥 ผู้ใช้ &amp; สิทธิ์</button>`}`;
+  el.hidden=false; $("#welcome").hidden=true; }
+// pjReload: โหลดสิทธิ์ / ลูกค้า / โครงการใหม่ (หลังแก้ข้อมูลหลักหรือสมาชิก) แล้วใช้ workspace เดิมต่อ และปรับข้อมูลหน้าปก / Site ของโครงการที่เปิด
+async function pjReload(){ await fbClients(); fbUseWs(FB.ws);
+  if (pjByKey(FB.ws)){ const a=JSON.stringify([state.info, state.sites, state.users]); pjInfoSync(); pjSitesSync();
+    if (JSON.stringify([state.info, state.sites, state.users])!==a){ renderInfo(); renderSiteSel(); if (!isRO()) save(); } } }
+
+// pjInfoSync: เขียนค่าจากข้อมูลหลักลงข้อมูลหน้าปกของโครงการที่เปิด (ลูกค้า โครงการ เวอร์ชันเอกสาร ผู้จัดทำ); คืน true เมื่อมีการเปลี่ยน
+function pjInfoSync(){ const P=pjByKey(FB.ws); if (!P || !state?.info) return false; const c=pjCust(P.cid);
+  const v={client:pjCName(c, P.cid), project:pjPName(P), ver:String(P.docVersion||""), by:String(P.preparedBy||P.pm||"")}; let ch=false;
+  for (const k of PJ_INFO_LOCK){ if (String(state.info[k]??"")!==v[k]){ state.info[k]=v[k]; ch=true; } } return ch; }
+// pjSitesSync: เติม state.sites / state.users จากข้อมูลหลักของลูกค้า (sites[], workers[]) ของโครงการที่เปิด
+function pjSitesSync(){ const P=pjByKey(FB.ws); if (!P) return; const c=pjCust(P.cid); if (!c || c._ph) return; const cn=pjCName(c, P.cid);
+  state.sites = (c.sites||[]).map(s=>({...Object.fromEntries(SITE_COLS.map(k=>[k.k,""])), ...s, client:cn}));
+  state.users = (c.workers||[]).map(w=>({...Object.fromEntries(USER_COLS.map(k=>[k.k,""])), name:String(w.name||""), role:String(w.role||""), sites:(w.sites||[]).join(";")})); }
+// pjNormSites / pjNormWorkers: รูปแบบที่เก็บในข้อมูลหลัก {code, name, type, address, remark} / {name, role, sites[]} (ใช้เทียบและบันทึก)
+const pjNormSites = L => (L||[]).filter(x=>String(x.code||"").trim()).map(x=>({code:String(x.code).trim(), name:String(x.name||""), type:String(x.type||""), address:String(x.address||""), remark:String(x.remark||"")}));
+const pjNormWorkers = L => (L||[]).filter(u=>String(u.name||"").trim()).map(u=>({name:String(u.name).trim(), role:String(u.role||""), sites:Array.isArray(u.sites) ? u.sites.map(String) : splitCodes(u.sites)}));
+// pjPushSites: ส่ง Site / ผู้ใช้งานที่แก้ในโครงการ (หน้าต่าง Site & ผู้ใช้งาน หรือการนำเข้า) ไปข้อมูลหลักของลูกค้า
+// ไม่มีสิทธิ์ (ไม่ใช่ Admin / ผู้ดูแลโครงการ) = คืนค่าตามข้อมูลหลักและแจ้ง · ไม่เปลี่ยน = ไม่เขียน
+async function pjPushSites(){
+  const P=pjByKey(FB.ws); if (!P) return; const c=pjCust(P.cid); if (!c || c._ph) return;
+  const sites=pjNormSites(state.sites).map(s=>{ const o=(c.sites||[]).find(x=>String(x.code).toUpperCase()===s.code.toUpperCase())||{}; return {...s, type:s.type||String(o.type||""), address:s.address||String(o.address||"")}; });
+  const workers=pjNormWorkers(state.users);
+  if (JSON.stringify(sites)===JSON.stringify(pjNormSites(c.sites)) && JSON.stringify(workers)===JSON.stringify(pjNormWorkers(c.workers))) return;
+  if (!pjCanCustLists(P.cid)){ pjSitesSync(); renderSiteSel(); save(); toast("Site และผู้ใช้งานเป็นข้อมูลหลักของลูกค้า แก้ได้เฉพาะ Admin และผู้ดูแลโครงการ · ระบบคืนค่าตามข้อมูลหลักแล้ว", 7000); return; }
+  try{ await withTimeout(FB.fs.doc(`customers/${P.cid}`).update({sites, workers, updatedBy:myMail(), updatedAt:pjNow()}), 15000);
+    c.sites=sites; c.workers=workers; pjSitesSync(); renderSiteSel(); save(); toast(`บันทึกข้อมูลหลักของลูกค้าแล้ว: ${sites.length} Site · ${workers.length} ผู้ใช้งาน (ใช้ร่วมกันทุกโครงการของลูกค้านี้)`, 6000); }
+  catch(e){ console.error(e); pjSitesSync(); renderSiteSel(); save(); toast("บันทึก Site / ผู้ใช้งานในข้อมูลหลักไม่สำเร็จ · คืนค่าตามข้อมูลหลัก ("+pjErr(e)+")", 8000); }
+}
+// pjRestore: นำเข้าไฟล์สำรอง .json เข้าโครงการที่เปิด: เลือกชุดข้อมูลในไฟล์ แล้วแทนที่ข้อมูลของโครงการ (ย้อนกลับได้ด้วย ↶)
+// ข้อมูลหน้าปกที่ซ้ำกับข้อมูลหลักใช้ค่าจากข้อมูลหลัก · Site / ผู้ใช้งานในไฟล์ส่งไปข้อมูลหลักตามสิทธิ์ (เหมือนการนำเข้า Excel)
+function pjRestore(b, profs){
+  const P=pjByKey(FB.ws); if (!P) return;
+  const md=modal({title:"นำเข้าไฟล์สำรองเข้าโครงการ", wide:true, body:`<div class="mdwarn">ข้อมูลของโครงการ <b>${esc(P.code)} ${esc(pjPName(P))}</b> จะถูก<b>แทนที่</b>ด้วยชุดข้อมูลที่เลือก (ย้อนกลับได้ด้วย ↶ ย้อนกลับ)</div>
+    <label class="mlabel">ชุดข้อมูลในไฟล์<select class="field" id="pjRsSel">${profs.map((p,i)=>`<option value="${i}">${esc(p.name)} · กฎ ${p.data.rules.length} · ขั้นตอน ${p.data.steps.length} · ${esc(fmtTime(p.updatedAt))}</option>`).join("")}</select></label>
+    <p class="help">ลูกค้า โครงการ เวอร์ชันเอกสาร และผู้จัดทำ ใช้ค่าจากข้อมูลหลักเสมอ · Site และผู้ใช้งานในไฟล์จะบันทึกเป็นข้อมูลหลักของลูกค้า (เฉพาะ Admin / ผู้ดูแลโครงการ)</p>`,
+    actions:[{label:"ยกเลิก", cls:"ghost", onClick:closeModal}, {label:"แทนที่ข้อมูลโครงการ", cls:"primary", onClick:()=>{ const p=profs[+md.querySelector("#pjRsSel").value]; closeModal(); pushUndo();
+      state=JSON.parse(JSON.stringify(p.data)); migrateRules(); normalizeRuleIds(); repairNextRefs(); ensureMeta(); normalizeIds(); pruneRefs(); curFlow=null;
+      impCommit(); renderAll(); toast(`นำเข้า "${p.name}" เข้าโครงการ ${P.code} แล้ว`, 5000); }}]});
+}
+
+// ----- คำเชิญ / สมาชิก -----
+// pjAnswer: ตอบคำเชิญ m: ยอมรับ = batch เดียว (member accepted + access ของฉัน) · ปฏิเสธ = member declined (ตามที่ Rules ตรวจ)
+async function pjAnswer(m, ok){
+  const me=myMail(), ref=FB.fs.doc(`customers/${m.cid}/projects/${m.pid}/members/${me}`), d=await ref.get();
+  if (!d.exists) throw new Error("คำเชิญนี้ถูกยกเลิกแล้ว"); const cur=d.data(); if (cur.status!=="pending") throw new Error("คำเชิญนี้ตอบไปแล้ว");
+  const b=FB.fs.batch(), now=pjNow();
+  b.update(ref, {status:ok?"accepted":"declined", respondedAt:now});
+  if (ok) b.set(FB.fs.doc(`customers/${m.cid}/access/${me}`), {email:me, projects:{[m.pid]:cur.role}, touch:m.pid, updatedAt:now}, {merge:true});
+  await withTimeout(b.commit(), 15000);
+}
+// pjOpenAfterAccept: หลังยอมรับคำเชิญ เปิดโครงการนั้น (ถามก่อนหากมีงานที่ยังไม่บันทึก)
+function pjOpenAfterAccept(m){ pfGuard(async ()=>{ await wsSwitch(`p:${m.cid}/${m.pid}`); toast(`ยอมรับแล้ว · เปิดโครงการ "${m.projectCode} ${m.projectName}" (${PR[PF.role]||""})`, 6000); }, "เปิดโครงการที่ยอมรับ"); }
+// pjInviteTable: ตารางคำเชิญที่รอตอบของฉัน (ปุ่ม data-pinv = 1 ยอมรับ / 0 ปฏิเสธ)
+function pjInviteTable(){ const L=PJ.invites;
+  return L.length ? `<table class="pjtbl"><thead><tr><th>ลูกค้า</th><th>โครงการ</th><th>บทบาท</th><th>เชิญโดย</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.customerName)}</b> <span class="help mono">${esc(m.cid)}</span></td><td><span class="mono">${esc(m.projectCode)}</span> ${esc(m.projectName)}</td><td>${esc(PR[m.role]||m.role)}</td><td>${esc(m.invitedBy)}</td><td class="x"><span class="cmact"><button class="primary" data-pinv="1" data-k="${esc(m.cid+"/"+m.pid)}">ยอมรับ</button><button class="ghost" data-pinv="0" data-k="${esc(m.cid+"/"+m.pid)}">ปฏิเสธ</button></span></td></tr>`).join("")}</tbody></table>`
+    : `<p class="help" style="margin:0">ไม่มีคำเชิญที่รอตอบ</p>`; }
+// memRef / accRef: เอกสารสมาชิกของโครงการ และเอกสารสิทธิ์ระดับลูกค้าของอีเมล
+const memRef = (P, e) => FB.fs.doc(`customers/${P.cid}/projects/${P.pid}/members/${e}`);
+const accRef = (cid, e) => FB.fs.doc(`customers/${cid}/access/${e}`);
+// pjDelField: ค่าลบฟิลด์ของ Firestore
+const pjDelField = () => firebase.firestore.FieldValue.delete();
+// pjMemDoc: เอกสารคำเชิญตามรูปแบบที่ Rules ตรวจ (invitedBy = อีเมลของผู้เขียน · customerCode / projectCode ตรงกับลูกค้า / โครงการจริง)
+function pjMemDoc(P, email, role, status){ return {email, role, status, customerCode:P.cid, customerName:pjCName(pjCust(P.cid), P.cid).slice(0,200), projectCode:P.code, projectName:pjPName(P).slice(0,200), invitedBy:myMail(), invitedAt:pjNow()}; }
+// pjAccUpd: ค่าที่ใช้แก้ access ของสมาชิกที่ยอมรับแล้ว (role = บทบาทใหม่ · null = ถอนโครงการนี้ออก)
+const pjAccUpd = (P, role) => ({["projects."+P.pid]: role==null ? pjDelField() : role, touch:P.pid, updatedAt:pjNow(), updatedBy:myMail()});
+// pjLoadMembers: โหลดสมาชิกของโครงการ P (Admin / ผู้ดูแลโครงการ) เก็บใน PJV.members แล้ววาดหน้าใหม่
+async function pjLoadMembers(P, redraw=true){ const k=pjKey(P);
+  try{ const q=await FB.fs.collection(`customers/${P.cid}/projects/${P.pid}/members`).get(); PJV.members[k]=q.docs.map(d=>({...d.data(), email:d.id})).sort((a,b)=>a.email.localeCompare(b.email)); }
+  catch(e){ console.warn(e); PJV.members[k]={err:pjErr(e)}; }
+  if (redraw && !$("#pane-acc").hidden) renderAccPage(); }
+// pjInvite: เชิญอีเมลเข้าโครงการ: ยังไม่มี = pending ใหม่ · ปฏิเสธแล้ว = เชิญอีกครั้ง · มีอยู่แล้ว = เปลี่ยนบทบาท
+// บทบาทผู้ดูแลโครงการ (Admin เท่านั้น) = แทนผู้ดูแลเดิม (pjMakeAdmin) · Admin เชิญแล้วตั้งลูกค้าเริ่มต้นให้ผู้ใช้ด้วย (เฉพาะผู้ที่ยังไม่มี)
+// คืนผล "new" | "reinvite" | "role" | "same"
+async function pjInvite(P, email, role){
+  const ref=memRef(P, email), d=await ref.get(), cur=d.exists ? {...d.data(), email} : null;
+  let r="new";
+  if (cur){ if (cur.status==="declined" && role!=="admin"){ await pjReinvite(P, cur, role); r="reinvite"; } else if (cur.role!==role){ await pjSetRole(P, cur, role); r="role"; } else return "same"; }
+  else if (role==="admin") await pjMakeAdmin(P, {email, role:"", status:""}, true);
+  else await withTimeout(ref.set(pjMemDoc(P, email, role, "pending")), 15000);
+  if (pjIsSys()){ try{ const u=FB.fs.doc(`userProfiles/${email}`), x=await u.get(); if (!x.exists) await u.set({email, defaultCustomer:P.cid, updatedBy:myMail(), updatedAt:pjNow()}); }catch(e){ console.warn(e); } }
+  return r;
+}
+// pjSetRole: เปลี่ยนบทบาทสมาชิก m (คงสถานะ) · ยอมรับแล้ว = แก้ access ใน batch เดียวกัน
+// เป็นผู้ดูแลโครงการ = pjMakeAdmin · ลดผู้ดูแลโครงการ (Admin) = ล้าง projectAdmin ของโครงการใน batch เดียวกัน
+async function pjSetRole(P, m, role){ if (role==="admin") return pjMakeAdmin(P, m);
+  const b=FB.fs.batch(); b.update(memRef(P, m.email), {role, invitedBy:myMail()}); if (m.status==="accepted") b.update(accRef(P.cid, m.email), pjAccUpd(P, role));
+  if (m.role==="admin") b.update(pjRef(P), {projectAdmin:"", updatedBy:myMail(), updatedAt:pjNow()}); await withTimeout(b.commit(), 15000); }
+// pjRef: เอกสารโครงการ P
+const pjRef = P => FB.fs.doc(`customers/${P.cid}/projects/${P.pid}`);
+// pjMakeAdmin: ตั้ง m เป็นผู้ดูแลโครงการ (มีได้คนเดียวต่อโครงการ) ใน batch เดียว: m → admin (newInvite = สร้างคำเชิญ pending ใหม่)
+// + ผู้ดูแลเดิม → แก้ไขได้ (คงสิทธิ์เข้าโครงการ) + projectAdmin ของโครงการ = อีเมลของ m · ใช้ทั้ง Admin (ตั้ง / เปลี่ยน) และผู้ดูแลโครงการ (ส่งมอบ)
+async function pjMakeAdmin(P, m, newInvite){
+  const pd=await pjRef(P).get(), old=String(pd.data()?.projectAdmin||""), b=FB.fs.batch(), me=myMail();
+  if (newInvite) b.set(memRef(P, m.email), pjMemDoc(P, m.email, "admin", "pending"));
+  else { b.update(memRef(P, m.email), {role:"admin", invitedBy:me}); if (m.status==="accepted") b.update(accRef(P.cid, m.email), pjAccUpd(P, "admin")); }
+  if (old && old!==m.email){ const od=await memRef(P, old).get().catch(()=>null);
+    if (od?.exists && od.data().role==="admin"){ b.update(memRef(P, old), {role:"editor", invitedBy:me}); if (od.data().status==="accepted") b.update(accRef(P.cid, old), pjAccUpd(P, "editor")); } }
+  b.update(pjRef(P), {projectAdmin:m.email, updatedBy:me, updatedAt:pjNow()});
+  await withTimeout(b.commit(), 15000); P.projectAdmin=m.email;
+}
+// pjReinvite: เชิญอีกครั้ง (สถานะกลับเป็น pending) · เดิมยอมรับแล้ว = ถอนโครงการนี้ออกจาก access ใน batch เดียวกัน
+async function pjReinvite(P, m, role){ const b=FB.fs.batch(); b.update(memRef(P, m.email), {status:"pending", role:role||m.role, invitedBy:myMail(), invitedAt:pjNow()}); if (m.status==="accepted") b.update(accRef(P.cid, m.email), pjAccUpd(P, null)); await withTimeout(b.commit(), 15000); }
+// pjRemoveMember: นำสมาชิกออก / ยกเลิกคำเชิญ = ลบเอกสารสมาชิก (+ ถอน access เมื่อยอมรับแล้ว) → ถอนสิทธิ์ทันที
+// (นำผู้ดูแลโครงการออก = ล้าง projectAdmin ของโครงการใน batch เดียวกัน)
+async function pjRemoveMember(P, m){ const b=FB.fs.batch(); b.delete(memRef(P, m.email)); if (m.status==="accepted") b.update(accRef(P.cid, m.email), pjAccUpd(P, null));
+  if (m.role==="admin") b.update(pjRef(P), {projectAdmin:"", updatedBy:myMail(), updatedAt:pjNow()}); await withTimeout(b.commit(), 15000); }
+// pjCanTouch: จัดการสมาชิก m ได้หรือไม่ (Admin ได้ทุกคน · ผู้ดูแลโครงการได้เฉพาะ viewer / editor และไม่ใช่ตัวเอง)
+const pjCanTouch = m => pjIsSys() || (m.role!=="admin" && m.email!==myMail());
+
+// ----- ลูกค้า / โครงการ (บันทึก / ลบ) -----
+// pjCleanList: ตัดแถวว่าง และทำความสะอาดรายการในข้อมูลลูกค้า (sites / workers / contacts) ก่อนบันทึก; คืน {sites, workers, contacts, err}
+function pjCleanList(d){
+  const sites=pjNormSites(d.sites), workers=pjNormWorkers(d.workers);
+  const contacts=(d.contacts||[]).filter(x=>["name","position","email","phone","note"].some(k=>String(x[k]||"").trim())).map(x=>({name:String(x.name||"").trim(), position:String(x.position||""), email:String(x.email||"").trim(), phone:String(x.phone||""), note:String(x.note||"")}));
+  const dup=sites.map(x=>x.code.toUpperCase()).find((c,i,a)=>a.indexOf(c)!==i);
+  const err = (d.sites||[]).some(x=>!String(x.code||"").trim() && String(x.name||"").trim()) ? "กรุณาใส่รหัส Site ให้ครบทุกแถว" : dup ? `รหัส Site ซ้ำ: ${dup}`
+    : contacts.some(x=>!x.name) ? "กรุณาใส่ชื่อผู้ติดต่อให้ครบทุกแถว" : (d.workers||[]).some(x=>!String(x.name||"").trim() && String(x.role||"").trim()) ? "กรุณาใส่ชื่อผู้ปฏิบัติงานให้ครบทุกแถว" : "";
+  return {sites, workers, contacts, err}; }
+// pjSaveCust: บันทึกลูกค้าจากร่าง PJV.cd: สร้างใหม่ (Admin: รหัสไม่ซ้ำ รูปแบบ A-Z 0-9 _ - 2–20 ตัว) · Admin แก้ทุกช่องยกเว้นรหัส ·
+// ผู้ดูแลโครงการแก้ได้เฉพาะ Sites / ผู้ปฏิบัติงาน / ผู้ติดต่อ
+async function pjSaveCust(){
+  const d=PJV.cd, isNew=PJV.cust==="+new", sys=pjIsSys(), me=myMail(), now=pjNow(), L=pjCleanList(d); if (L.err) throw new Error(L.err);
+  const lists={sites:L.sites, workers:L.workers, contacts:L.contacts};
+  const master={nameTh:String(d.nameTh||"").trim(), nameEn:String(d.nameEn||"").trim(), address:String(d.address||""), taxId:String(d.taxId||"").trim(), status:d.status==="inactive"?"inactive":"active"};
+  if ((isNew || sys) && !master.nameTh && !master.nameEn) throw new Error("กรุณาใส่ชื่อลูกค้า (ไทย หรือ อังกฤษ)");
+  if (isNew){ const code=String(d.code||"").trim().toUpperCase(); if (!/^[A-Z0-9_-]{2,20}$/.test(code)) throw new Error("รหัสลูกค้าใช้ได้เฉพาะ A-Z 0-9 _ - ยาว 2–20 ตัว");
+    const ex=await FB.fs.doc(`customers/${code}`).get(); if (ex.exists) throw new Error(`มีรหัสลูกค้า ${code} อยู่แล้ว (รหัสลูกค้าใช้ซ้ำไม่ได้)`);
+    await withTimeout(FB.fs.doc(`customers/${code}`).set({code, ...master, ...lists, createdBy:me, createdAt:now, updatedBy:me, updatedAt:now}), 15000); return code; }
+  await withTimeout(FB.fs.doc(`customers/${d.code}`).update(sys ? {...master, ...lists, updatedBy:me, updatedAt:now} : {...lists, updatedBy:me, updatedAt:now}), 15000); return d.code;
+}
+// pjDelCust: ลบลูกค้า (Admin · ต้องไม่มีโครงการเหลือ) พร้อมเอกสาร access ที่ค้าง
+async function pjDelCust(cid){
+  if (pjProjOf(cid).length) throw new Error("ลูกค้านี้ยังมีโครงการ กรุณาลบโครงการก่อน");
+  try{ const q=await FB.fs.collection(`customers/${cid}/access`).get(); for (const d of q.docs) await FB.fs.doc(`customers/${cid}/access/${d.id}`).delete(); }catch(e){ console.warn(e); }
+  await withTimeout(FB.fs.doc(`customers/${cid}`).delete(), 15000);
+}
+// pjSaveProj: บันทึกโครงการจากร่าง PJV.pd: สร้างใหม่ (Admin: รหัสไม่ซ้ำในลูกค้า จองด้วย projectCodes ใน batch เดียว) · แก้ไข (Admin / ผู้ดูแลโครงการ) ยกเว้นรหัสและลูกค้า
+// คืนคีย์ workspace ของโครงการ
+async function pjSaveProj(){
+  const d=PJV.pd, isNew=PJV.proj==="+new", me=myMail(), now=pjNow();
+  const f={nameTh:String(d.nameTh||"").trim(), nameEn:String(d.nameEn||"").trim(), scope:String(d.scope||""), systems:(d.systems||[]).filter(x=>PSYS.includes(x)), siteCodes:(d.siteCodes||[]).map(String),
+    start:String(d.start||""), end:String(d.end||""), status:PST[d.status]?d.status:"active", pm:String(d.pm||"").trim(), docVersion:String(d.docVersion||"").trim(), preparedBy:String(d.preparedBy||"").trim()};
+  if (!f.nameTh && !f.nameEn) throw new Error("กรุณาใส่ชื่อโครงการ (ไทย หรือ อังกฤษ)");
+  if (f.start && f.end && f.end<f.start) throw new Error("วันสิ้นสุดต้องไม่ก่อนวันเริ่ม");
+  if (isNew){ const cid=d.cid, code=String(d.code||"").trim(); if (!pjCust(cid)) throw new Error("กรุณาเลือกลูกค้า");
+    if (!/^[A-Za-z0-9_.-]{1,40}$/.test(code)) throw new Error("รหัสโครงการใช้ได้เฉพาะ A-Z a-z 0-9 _ . - ยาว 1–40 ตัว");
+    const ex=await FB.fs.doc(`customers/${cid}/projectCodes/${code}`).get(); if (ex.exists) throw new Error(`ลูกค้านี้มีรหัสโครงการ ${code} อยู่แล้ว`);
+    const pid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), b=FB.fs.batch();
+    b.set(FB.fs.doc(`customers/${cid}/projects/${pid}`), {code, ...f, createdBy:me, createdAt:now, updatedBy:me, updatedAt:now});
+    b.set(FB.fs.doc(`customers/${cid}/projectCodes/${code}`), {pid}); await withTimeout(b.commit(), 15000); return `p:${cid}/${pid}`; }
+  const P=pjByKey(PJV.proj); await withTimeout(FB.fs.doc(`customers/${P.cid}/projects/${P.pid}`).update({...f, updatedBy:me, updatedAt:now}), 15000); return pjKey(P);
+}
+// pjDelProj: ลบโครงการ (Admin): นำสมาชิกออกทีละคน (ถอน access) → ลบข้อมูลโครงการ (config/state) → ลบรหัสที่จองและเอกสารโครงการ
+async function pjDelProj(P){
+  const q=await FB.fs.collection(`customers/${P.cid}/projects/${P.pid}/members`).get();
+  for (const d of q.docs) await pjRemoveMember(P, {...d.data(), email:d.id});
+  try{ await FB.fs.doc(`customers/${P.cid}/projects/${P.pid}/config/state`).delete(); }catch(e){ console.warn(e); }
+  const b=FB.fs.batch(); b.delete(FB.fs.doc(`customers/${P.cid}/projectCodes/${P.code}`)); b.delete(FB.fs.doc(`customers/${P.cid}/projects/${P.pid}`)); await withTimeout(b.commit(), 15000);
+}
+
+// ----- หน้าการจัดการ: สถานะการแสดงผล -----
+// PJV = หน้าที่เปิดในกลุ่มการจัดการ: cust (รหัสลูกค้า / "+new" / null = รายการ) + cd ร่าง, proj (คีย์ / "+new") + pd ร่าง,
+// accProj (โครงการที่จัดการสมาชิก), members (แคชสมาชิกต่อโครงการ), admins / profiles (แคช), arm (ปุ่มที่รอกดยืนยันครั้งที่สอง)
+const PJV = {cust:null, cd:null, proj:null, pd:null, accProj:"", members:{}, admins:null, profiles:null, arm:""};
+// pjArm: ปุ่มอันตรายต้องกดสองครั้ง (ครั้งแรกเปลี่ยนข้อความ 3.5 วินาที); คืน true เมื่อกดครั้งที่สอง
+function pjArm(key, redraw){ if (PJV.arm===key){ PJV.arm=""; return true; } PJV.arm=key; redraw(); setTimeout(()=>{ if (PJV.arm===key){ PJV.arm=""; redraw(); } }, 3500); return false; }
+// pjBusy: ปิดปุ่มระหว่างทำงาน แล้วแจ้งผลผิดพลาดเป็นภาษาไทย
+async function pjBusy(btn, fn){ if (btn) btn.disabled=true; try{ await fn(); }catch(e){ (e?.code?console.error:console.warn)(e); toast(e?.code ? pjErr(e) : (e?.message||String(e)), 7000); } finally{ if (btn && btn.isConnected) btn.disabled=false; } }
+// pjIn: ช่องกรอกในหน้ารายละเอียด (attr = data-* ที่ใช้ผูกค่า, ro = อ่านอย่างเดียว, o = {ta, wide, mono, ph, max, type})
+function pjIn(attr, k, lbl, v, ro, o={}){
+  const a=`${attr}="${esc(k)}"${ro?" readonly":""}${o.ph?` placeholder="${esc(o.ph)}"`:""}${o.max?` maxlength="${o.max}"`:""}`;
+  return `<label${o.wide?' class="wide"':""}>${lbl}${o.ta ? `<textarea class="field" ${a} rows="3">${esc(v||"")}</textarea>` : `<input class="field${o.mono?" mono":""}" type="${o.type||"text"}" ${a} value="${esc(v||"")}">`}</label>`; }
+
+// ----- หน้า ลูกค้า -----
+// renderCustPage: หน้า ลูกค้า: รายการ (รหัส ชื่อ จำนวนโครงการ / Site สถานะ) หรือหน้ารายละเอียด (PJV.cust)
+function renderCustPage(){ const box=$("#custBox"); if (!box) return; if (PJV.cust){ box.innerHTML=custDetailHTML(); return; }
+  const L=pjIsSys() ? PJ.customers : PJ.customers.filter(c=>pjCanCustLists(c.code)), sys=pjIsSys();
+  box.innerHTML = `<div class="phead"><h2>ลูกค้า</h2><p class="help">ข้อมูลหลักของลูกค้า Sites ผู้ปฏิบัติงาน / บทบาท ผู้ติดต่อ และโครงการ · ${sys?"Admin สร้างและแก้ได้ทุกช่อง (รหัสลูกค้าแก้ไม่ได้หลังสร้าง)":"ผู้ดูแลโครงการแก้ Sites ผู้ปฏิบัติงาน และผู้ติดต่อของลูกค้าที่ตนดูแลได้"}</p></div>
+    ${sys?`<div class="bar"><div class="left"><button class="primary" id="cuNew">＋ เพิ่มลูกค้า</button><span class="help">${L.length} ลูกค้า</span></div></div>`:""}
+    ${L.length ? `<div class="rgrp">${L.map(c=>`<div class="pjr"><button type="button" class="rgo" data-cuopen="${esc(c.code)}" title="เปิดรายละเอียดลูกค้า ${esc(c.code)}"><span class="rid">${esc(c.code)}</span><span class="rnm"><b>${esc(c.nameTh||c.nameEn||c.code)}</b>${c.nameTh&&c.nameEn?`<span>${esc(c.nameEn)}</span>`:""}</span><span class="rmeta x">${pjProjOf(c.code).length} โครงการ</span><span class="rmeta x">${(c.sites||[]).length} Site</span><span>${pjStPill(c.status)}</span><span class="rarr" aria-hidden="true">›</span></button></div>`).join("")}</div>`
+      : `<div class="panel rlempty help">ยังไม่มีลูกค้า${sys?" · กด ＋ เพิ่มลูกค้า":""}</div>`}`; }
+// pjCustOpen: เปิดหน้ารายละเอียดลูกค้า cid ("+new" = สร้างใหม่) โดยแก้บนสำเนา PJV.cd
+function pjCustOpen(cid){ const c=pjCust(cid); PJV.cust=cid; PJV.cd = cid==="+new" ? {code:"", nameTh:"", nameEn:"", address:"", taxId:"", status:"active", sites:[], workers:[], contacts:[]}
+  : JSON.parse(JSON.stringify({sites:[], workers:[], contacts:[], ...c})); PJV.cd.workers=(PJV.cd.workers||[]).map(w=>({...w, sites:Array.isArray(w.sites)?w.sites:splitCodes(w.sites)})); renderCustPage(); $("#content").scrollIntoView({block:"start"}); }
+// custDetailHTML: หน้ารายละเอียดลูกค้า: ข้อมูลหลัก (Admin) · Sites / ผู้ปฏิบัติงาน / ผู้ติดต่อ (Admin + ผู้ดูแลโครงการ) · โครงการของลูกค้า
+function custDetailHTML(){
+  const isNew=PJV.cust==="+new", d=PJV.cd, sys=pjIsSys(), canL=isNew ? sys : pjCanCustLists(d.code), ro=!sys;
+  const lro=!canL, cell=(t,i,k,v,ph)=>`<td><input class="field" data-cul="${t}:${i}:${k}" value="${esc(v||"")}"${lro?" readonly":""}${ph?` placeholder="${esc(ph)}"`:""}></td>`, rm=(t,i)=>canL?`<td class="x"><button class="iconbtn" data-curm="${t}:${i}" aria-label="ลบแถว">✕</button></td>`:"";
+  const codes=(d.sites||[]).filter(s=>String(s.code||"").trim()).map(s=>String(s.code).trim());
+  const wchk=(w,i)=>{ const all=(w.sites||[]).map(x=>String(x).toUpperCase()).includes("ALL"), has=c=>(w.sites||[]).map(x=>String(x).toUpperCase()).includes(c.toUpperCase());
+    return `<div class="pjchk"><label><input type="checkbox" data-cuw="${i}" data-code="ALL"${all?" checked":""}${lro?" disabled":""}> <b>ทุก Site</b></label>${codes.map(c=>`<label><input type="checkbox" data-cuw="${i}" data-code="${esc(c)}"${all||has(c)?" checked":""}${all||lro?" disabled":""}> <span class="mono">${esc(c)}</span></label>`).join("")}</div>`; };
+  const tbl=(head, rows, empty)=>`<table class="pjtbl"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}${canL?"<th></th>":""}</tr></thead><tbody>${rows||`<tr><td colspan="${head.length+1}" class="help">${empty}</td></tr>`}</tbody></table>`;
+  const PL=isNew?[]:pjProjOf(d.code);
+  return `<div class="rdtop"><button class="ghost" data-pjback="cust">← รายการลูกค้า</button><span class="crumb">ลูกค้า · <b>${esc(isNew?"(ใหม่)":d.code)}</b></span><span class="sp"></span></div>
+  <section class="rdcard"><div class="rdtitle"><span class="rid">${esc(isNew?"ลูกค้าใหม่":d.code)}</span><h2>${esc(d.nameTh||d.nameEn||"")}</h2>${isNew?"":pjStPill(d.status)}</div>
+    <h4 class="rdsec">ข้อมูลหลัก</h4>
+    <div class="rdgrid">${pjIn("data-cuf","code","รหัสลูกค้า (Customer Code) *",d.code,!isNew,{mono:1, ph:"เช่น ACME", max:20})}${pjIn("data-cuf","nameTh","ชื่อลูกค้า (ไทย)",d.nameTh,ro,{max:200})}${pjIn("data-cuf","nameEn","ชื่อลูกค้า (อังกฤษ)",d.nameEn,ro,{max:200})}${pjIn("data-cuf","taxId","เลขประจำตัวผู้เสียภาษี",d.taxId,ro,{mono:1, max:20})}
+      <label>สถานะ<select class="field" data-cuf="status"${ro?" disabled":""}>${Object.entries(CST).map(([k,v])=>`<option value="${k}"${(d.status||"active")===k?" selected":""}>${v}</option>`).join("")}</select></label>${pjIn("data-cuf","address","ที่อยู่",d.address,ro,{ta:1, wide:1})}</div>
+    ${isNew?`<p class="help" style="margin:0">รหัสลูกค้าแก้ไม่ได้หลังสร้าง · ใช้ได้เฉพาะ A-Z 0-9 _ - ยาว 2–20 ตัว</p>`:!sys?`<p class="help" style="margin:0">ข้อมูลหลักแก้ได้เฉพาะ Admin</p>`:""}</section>
+  <section class="rdcard"><h4 class="rdsec">Sites</h4>
+    ${tbl(["รหัส Site *","ชื่อ Site","ประเภท","ที่อยู่","หมายเหตุ"], (d.sites||[]).map((s,i)=>`<tr>${cell("sites",i,"code",s.code,"เช่น BKK01")}${cell("sites",i,"name",s.name)}${cell("sites",i,"type",s.type,"เช่น คลังสินค้า")}${cell("sites",i,"address",s.address)}${cell("sites",i,"remark",s.remark)}${rm("sites",i)}</tr>`).join(""), "ยังไม่มี Site")}
+    ${canL?`<div><button class="ghost" data-cuadd="sites">＋ เพิ่ม Site</button></div>`:""}
+    <h4 class="rdsec">ผู้ปฏิบัติงาน / บทบาท</h4><p class="help" style="margin:0">ใช้เป็น Lane / ผู้ปฏิบัติงานในขั้นตอนและ Scenario และตัวกรองตาม Site · ไม่ใช่บัญชีผู้ใช้ระบบ</p>
+    ${tbl(["ชื่อ *","บทบาท / ตำแหน่ง","Site ที่ทำงานได้"], (d.workers||[]).map((w,i)=>`<tr>${cell("workers",i,"name",w.name)}${cell("workers",i,"role",w.role,"เช่น Supervisor")}<td>${wchk(w,i)}</td>${rm("workers",i)}</tr>`).join(""), "ยังไม่มีผู้ปฏิบัติงาน")}
+    ${canL?`<div><button class="ghost" data-cuadd="workers">＋ เพิ่มผู้ปฏิบัติงาน</button></div>`:""}
+    <h4 class="rdsec">ผู้ติดต่อ</h4><p class="help" style="margin:0">ผู้ติดต่อของลูกค้าไว้อ้างอิงในเอกสาร ไม่ใช่บัญชีผู้ใช้ระบบ</p>
+    ${tbl(["ชื่อ *","ตำแหน่ง","อีเมล","โทรศัพท์","หมายเหตุ"], (d.contacts||[]).map((x,i)=>`<tr>${cell("contacts",i,"name",x.name)}${cell("contacts",i,"position",x.position)}${cell("contacts",i,"email",x.email)}${cell("contacts",i,"phone",x.phone)}${cell("contacts",i,"note",x.note)}${rm("contacts",i)}</tr>`).join(""), "ยังไม่มีผู้ติดต่อ")}
+    ${canL?`<div><button class="ghost" data-cuadd="contacts">＋ เพิ่มผู้ติดต่อ</button></div>`:""}
+    <div class="pjact">${sys||canL?`<button class="primary" id="cuSave">${isNew?"＋ สร้างลูกค้า":sys?"💾 บันทึกลูกค้า":"💾 บันทึก Sites / ผู้ปฏิบัติงาน / ผู้ติดต่อ"}</button>`:`<span class="help">ดูอย่างเดียว</span>`}${sys&&!isNew?`<span class="sp" style="flex:1"></span><button class="danger" id="cuDel" title="ลบลูกค้า (ต้องไม่มีโครงการเหลือ)">${PJV.arm==="cu:"+d.code?"กดอีกครั้งเพื่อลบลูกค้า":"🗑 ลบลูกค้า"}</button>`:""}</div></section>
+  ${isNew?"":`<section class="rdcard"><h4 class="rdsec">โครงการของลูกค้านี้ (${PL.length})</h4>${PL.length?`<div class="rgrp">${PL.map(pjProjRow).join("")}</div>`:`<p class="help" style="margin:0">ยังไม่มีโครงการ</p>`}${sys?`<div><button data-pjnew="${esc(d.code)}">＋ เพิ่มโครงการของลูกค้านี้</button></div>`:""}</section>`}`;
+}
+// pjProjRow: แถวโครงการในรายการ (รหัส ชื่อ บทบาทของฉัน สถานะ ระบบ) คลิกเพื่อเปิดรายละเอียดโครงการ
+const pjProjRow = P => `<div class="pjr"><button type="button" class="rgo" data-pjopen="${esc(pjKey(P))}" title="เปิดรายละเอียดโครงการ ${esc(P.code)}"><span class="rid">${esc(P.code)}</span><span class="rnm"><b>${esc(pjPName(P))}</b>${P.nameTh&&P.nameEn?`<span>${esc(P.nameEn)}</span>`:""}</span><span class="rmeta x">${esc(PR[pjRole(P)]||"")}${pjKey(P)===FB.ws?" · เปิดอยู่":""}</span><span class="rmeta x">${esc((P.systems||[]).join(", ")||"—")}</span><span>${pjPStPill(P.status)}</span><span class="rarr" aria-hidden="true">›</span></button></div>`;
+
+// ----- หน้า โครงการ -----
+// renderProjPage: หน้า โครงการ: รายการจัดกลุ่มตามลูกค้า (เฉพาะโครงการที่เห็นได้) หรือหน้ารายละเอียด (PJV.proj)
+function renderProjPage(){ const box=$("#projBox"); if (!box) return; if (PJV.proj){ box.innerHTML=projDetailHTML(); return; }
+  const sys=pjIsSys(), C=pjCustList();
+  box.innerHTML = `<div class="phead"><h2>โครงการ</h2><p class="help">${sys?"Admin สร้างโครงการ และเห็นทุกโครงการ":"เห็นเฉพาะโครงการที่คุณได้รับมอบหมาย"} · ผู้ดูแลโครงการแก้ข้อมูลโครงการ (ยกเว้นรหัส) และเชิญสมาชิกได้</p></div>
+    ${sys?`<div class="bar"><div class="left"><button class="primary" data-pjnew="${esc(PJ.curCid||"")}">＋ เพิ่มโครงการ</button><span class="help">${PJ.projects.length} โครงการ</span></div></div>`:""}
+    ${C.length ? C.map(c=>`<details class="rgrp" open><summary><b>${esc(pjCName(c))}</b><span class="help mono">${esc(c.code)}</span><span class="help">${pjProjOf(c.code).length} โครงการ</span></summary>${pjProjOf(c.code).map(pjProjRow).join("") || `<p class="help" style="margin:10px 14px">ยังไม่มีโครงการ</p>`}</details>`).join("")
+      : `<div class="panel rlempty help">${sys?"ยังไม่มีลูกค้า · สร้างลูกค้าก่อนที่หน้า ลูกค้า":"ยังไม่มีโครงการที่คุณได้รับมอบหมาย"}</div>`}`; }
+// pjProjOpen: เปิดหน้ารายละเอียดโครงการ key ("+new" = สร้างใหม่ของลูกค้า cid) โดยแก้บนสำเนา PJV.pd
+function pjProjOpen(key, cid){ PJV.proj=key; const P=pjByKey(key);
+  PJV.pd = key==="+new" ? {cid: cid && pjCust(cid) ? cid : (PJ.customers[0]?.code||""), code:"", nameTh:"", nameEn:"", scope:"", systems:[], siteCodes:[], start:"", end:"", status:"active", pm:"", docVersion:"", preparedBy:""} : JSON.parse(JSON.stringify(P));
+  showTab("proj"); $("#content").scrollIntoView({block:"start"}); }
+// projDetailHTML: หน้ารายละเอียดโครงการ: ลูกค้า + รหัส (แก้ได้เฉพาะตอนสร้าง) ชื่อ ขอบเขต ระบบ Sites ในขอบเขต วันที่ สถานะ PM เวอร์ชันเอกสาร ผู้จัดทำ
+// ปุ่ม: บันทึก (Admin / ผู้ดูแลโครงการ) · เปิดโครงการนี้ · สมาชิก · ลบโครงการ (Admin)
+function projDetailHTML(){
+  const isNew=PJV.proj==="+new", d=PJV.pd, P=isNew?null:pjByKey(PJV.proj), sys=pjIsSys(), can=isNew?sys:pjCanManage(P), ro=!can, c=pjCust(d.cid);
+  if (!isNew && !P) return `<div class="panel rlempty help">ไม่พบโครงการนี้ หรือคุณไม่มีสิทธิ์ · <button class="linkbtn" data-pjback="proj">← รายการโครงการ</button></div>`;
+  const sites=(c?.sites||[]).filter(s=>s.code);
+  return `<div class="rdtop"><button class="ghost" data-pjback="proj">← รายการโครงการ</button><span class="crumb">${esc(pjCName(c, d.cid))} · <b>${esc(isNew?"(ใหม่)":d.code)}</b></span><span class="sp"></span>
+      ${!isNew && pjKey(P)!==FB.ws?`<button class="primary" data-pjgo="${esc(pjKey(P))}">▶ เปิดโครงการนี้</button>`:!isNew?`<span class="help">กำลังเปิดโครงการนี้อยู่</span>`:""}${!isNew && can?`<button data-pjmem="${esc(pjKey(P))}">👥 สมาชิก</button>`:""}</div>
+  <section class="rdcard"><div class="rdtitle"><span class="rid">${esc(isNew?"โครงการใหม่":d.code)}</span><h2>${esc(d.nameTh||d.nameEn||"")}</h2>${isNew?"":pjPStPill(d.status)+` <span class="${"rbadge"+(pjRole(P)==="viewer"?" v":"")}">${esc(PR[pjRole(P)]||"")}</span>`}</div>
+    <h4 class="rdsec">ข้อมูลโครงการ</h4>
+    <div class="rdgrid">${isNew?`<label>ลูกค้า *<select class="field" data-pjf="cid">${PJ.customers.map(x=>`<option value="${esc(x.code)}"${x.code===d.cid?" selected":""}>${esc(pjCName(x))} (${esc(x.code)})</option>`).join("")}</select></label>`:pjIn("data-pjf","_cust","ลูกค้า",`${pjCName(c, d.cid)} (${d.cid})`,true)}
+      ${pjIn("data-pjf","code","รหัสโครงการ (Project Code) *",d.code,!isNew,{mono:1, max:40, ph:"เช่น WMS-2027"})}${pjIn("data-pjf","nameTh","ชื่อโครงการ (ไทย)",d.nameTh,ro,{max:200})}${pjIn("data-pjf","nameEn","ชื่อโครงการ (อังกฤษ)",d.nameEn,ro,{max:200})}
+      <label>สถานะ<select class="field" data-pjf="status"${ro?" disabled":""}>${Object.entries(PST).map(([k,v])=>`<option value="${k}"${(d.status||"active")===k?" selected":""}>${v}</option>`).join("")}</select></label>
+      ${pjIn("data-pjf","start","วันเริ่ม",d.start,ro,{type:"date"})}${pjIn("data-pjf","end","วันสิ้นสุด",d.end,ro,{type:"date"})}${pjIn("data-pjf","pm","ผู้จัดการโครงการ (PM)",d.pm,ro,{max:120})}${pjIn("data-pjf","docVersion","เวอร์ชันเอกสาร",d.docVersion,ro,{max:20, ph:"เช่น 1.0"})}${pjIn("data-pjf","preparedBy","ผู้จัดทำเอกสาร",d.preparedBy,ro,{max:120, ph:"ว่าง = ใช้ชื่อ PM"})}
+      ${isNew?"":pjIn("data-pjf","_pa","ผู้ดูแลโครงการ (มีได้ 1 คน · เปลี่ยนที่ 👥 สมาชิก)",d.projectAdmin||"ยังไม่มี",true)}
+      ${pjIn("data-pjf","scope","ขอบเขตโครงการ",d.scope,ro,{ta:1, wide:1})}
+      <label class="wide">ระบบในโครงการ<div class="pjchk">${PSYS.map(x=>`<label><input type="checkbox" data-pjsys="${x}"${(d.systems||[]).includes(x)?" checked":""}${ro?" disabled":""}> ${x}</label>`).join("")}</div></label>
+      <label class="wide">Sites ในขอบเขต (จาก Sites ของลูกค้า)<div class="pjchk">${sites.map(s=>`<label title="${esc(s.name||"")}"><input type="checkbox" data-pjsite="${esc(s.code)}"${(d.siteCodes||[]).includes(s.code)?" checked":""}${ro?" disabled":""}> <span class="mono">${esc(s.code)}</span> ${esc(s.name||"")}</label>`).join("") || `<span class="help">ลูกค้านี้ยังไม่มี Site (เพิ่มได้ที่หน้า ลูกค้า)</span>`}</div></label></div>
+    <p class="help" style="margin:0">${isNew?"รหัสโครงการแก้ไม่ได้หลังสร้าง และต้องไม่ซ้ำกับโครงการอื่นของลูกค้าเดียวกัน":"รหัสโครงการและลูกค้าแก้ไม่ได้"} · ชื่อลูกค้า ชื่อโครงการ เวอร์ชันเอกสาร และผู้จัดทำ ใช้เป็นข้อมูลหน้าปกของทุกเอกสารที่ส่งออก</p>
+    <div class="pjact">${can?`<button class="primary" id="pjSave">${isNew?"＋ สร้างโครงการ":"💾 บันทึกโครงการ"}</button>`:`<span class="help">ดูอย่างเดียว (แก้ได้เฉพาะ Admin และผู้ดูแลโครงการ)</span>`}${sys&&!isNew?`<span class="sp" style="flex:1"></span><button class="danger" id="pjDel" title="ลบโครงการ สมาชิก และข้อมูลของโครงการ">${PJV.arm==="pj:"+pjKey(P)?"กดอีกครั้งเพื่อลบโครงการ":"🗑 ลบโครงการ"}</button>`:""}</div></section>`;
+}
+
+// ----- หน้า ผู้ใช้ & สิทธิ์ -----
+// renderAccPage: คำเชิญของฉัน · โครงการของฉัน · สมาชิกโครงการ (Admin / ผู้ดูแลโครงการ) · ลูกค้าเริ่มต้นของผู้ใช้ (Admin) · Admin (Owner)
+function renderAccPage(){ const box=$("#accBox"); if (!box) return; const sys=pjIsSys();
+  const mine=PJ.mem.filter(m=>m.status==="accepted"), MP=PJ.projects.filter(pjCanManage);
+  if (PJV.accProj && !MP.some(P=>pjKey(P)===PJV.accProj)) PJV.accProj="";
+  if (!PJV.accProj && MP.length) PJV.accProj = MP.some(P=>pjKey(P)===FB.ws) ? FB.ws : pjKey(MP[0]);
+  const AP=pjByKey(PJV.accProj);
+  box.innerHTML = `<div class="phead"><h2>ผู้ใช้ &amp; สิทธิ์</h2><p class="help">เข้าสู่ระบบเป็น <b>${esc(myMail())}</b> · ${esc(PJ.owner?"Owner":PJ.admin?"Admin":"ผู้ใช้")} · ลูกค้าเริ่มต้น: <b>${esc(PJ.profile?.defaultCustomer ? pjCName(pjCust(PJ.profile.defaultCustomer), PJ.profile.defaultCustomer) : "ยังไม่กำหนด")}</b> (Admin กำหนด · เลือกลูกค้าอื่นที่มีสิทธิ์ได้ที่แถบด้านบน)</p></div>
+    ${PJ.err?`<div class="mdwarn">โหลดสิทธิ์ไม่สำเร็จ (${esc(pjErr(PJ.err))}) · ผู้ดูแลระบบต้อง publish Firestore Rules ชุดใหม่ และมี Index แบบ Collection group ของ members.email</div>`:""}
+    <section class="panel mgsec" style="padding:14px"><h3>คำเชิญของฉัน <span class="help">${PJ.invites.length} รายการ</span></h3><div id="accInv">${pjInviteTable()}</div></section>
+    <section class="panel mgsec" style="padding:14px"><h3>โครงการของฉัน <span class="help">${mine.length} โครงการ${sys?" · Admin เปิดได้ทุกโครงการที่หน้า โครงการ":""}</span></h3>
+      ${mine.length?`<table class="pjtbl"><thead><tr><th>ลูกค้า</th><th>โครงการ</th><th>บทบาท</th><th></th></tr></thead><tbody>${mine.map(m=>{ const P=PJ.projects.find(x=>x.cid===m.cid&&x.pid===m.pid);
+        return `<tr><td>${esc(pjCName(pjCust(m.cid), m.cid))}</td><td><span class="mono">${esc(P?.code||m.projectCode)}</span> ${esc(P?pjPName(P):m.projectName)}</td><td>${esc(PR[m.role]||m.role)}</td><td class="x">${P?(pjKey(P)===FB.ws?`<span class="help">เปิดอยู่</span>`:`<button data-pjgo="${esc(pjKey(P))}">▶ เปิด</button>`):""}</td></tr>`; }).join("")}</tbody></table>`:`<p class="help" style="margin:0">ยังไม่ได้เป็นสมาชิกโครงการใด${sys?" (Admin เข้าถึงทุกโครงการโดยไม่ต้องเป็นสมาชิก)":""}</p>`}</section>
+    ${MP.length?`<section class="panel mgsec" style="padding:14px"><h3>สมาชิกโครงการ</h3>
+      <label class="help" style="display:flex;gap:8px;align-items:center">โครงการ<select class="field" id="accProj" style="max-width:420px">${MP.map(P=>`<option value="${esc(pjKey(P))}"${pjKey(P)===PJV.accProj?" selected":""}>${esc(pjCName(pjCust(P.cid), P.cid))} · ${esc(P.code)} ${esc(pjPName(P))}</option>`).join("")}</select></label>
+      ${AP?pjMembersHTML(AP):""}</section>`:""}
+    ${sys?`<section class="panel mgsec" style="padding:14px"><h3>ลูกค้าเริ่มต้นของผู้ใช้ <span class="help">Admin กำหนด · ผู้ใช้เปิดลูกค้านี้เมื่อเข้าสู่ระบบครั้งแรกในเครื่อง</span></h3>${pjProfilesHTML()}</section>`:""}
+    ${PJ.owner?`<section class="panel mgsec" style="padding:14px"><h3>ผู้ดูแลระบบ (Admin) <span class="help">เฉพาะ Owner แต่งตั้ง / ถอน · Admin สร้างลูกค้าและโครงการ และจัดการสมาชิกได้ทุกโครงการ</span></h3>${pjAdminsHTML()}</section>`:""}`;
+}
+// pjRoleOpts: ตัวเลือกบทบาทในโครงการ (ผู้ดูแลโครงการเลือกได้เฉพาะเมื่อเป็น Admin)
+const pjRoleOpts = (cur, withAdmin) => ["viewer","editor",...(withAdmin||cur==="admin"?["admin"]:[])].map(r=>`<option value="${r}"${r===cur?" selected":""}>${PR[r]}</option>`).join("");
+// pjMembersHTML: ตารางสมาชิกของโครงการ P (อีเมล บทบาท สถานะ ปุ่ม) + ฟอร์มเชิญ · โหลดครั้งแรกแบบไม่รอ
+function pjMembersHTML(P){ const k=pjKey(P), L=PJV.members[k], sys=pjIsSys();
+  if (L===undefined){ PJV.members[k]=null; pjLoadMembers(P); }
+  if (!L) return `<p class="help">กำลังโหลดสมาชิก…</p>`;
+  if (L.err) return `<div class="mdwarn">โหลดสมาชิกไม่สำเร็จ (${esc(L.err)})</div>`;
+  const pill=s=>`<span class="op ${s==="accepted"?"c":s==="declined"?"d":"u"}">${ST[s]||ST.pending}</span>`;
+  const adm=L.find(m=>m.role==="admin"), cand=L.filter(m=>m.status==="accepted" && m.role!=="admin"), canHo=sys || (adm && adm.email===myMail());
+  const hoHTML = canHo && cand.length ? `<div class="pjact"><span class="help">${adm?"ส่งมอบสิทธิ์ผู้ดูแลโครงการให้":"ตั้งผู้ดูแลโครงการ"}</span><select class="field" id="mHoTo" style="width:auto">${cand.map(m=>`<option value="${esc(m.email)}">${esc(m.email)} (${esc(PR[m.role])})</option>`).join("")}</select><button id="mHo">${PJV.arm==="ho:"+k?"กดอีกครั้งเพื่อยืนยัน":adm?"⇄ ส่งมอบสิทธิ์":"＋ ตั้งเป็นผู้ดูแลโครงการ"}</button></div>
+    <p class="help" style="margin:0">ผู้ดูแลโครงการมีได้ 1 คนต่อโครงการ · ส่งมอบให้สมาชิกที่ยอมรับแล้ว ผู้ดูแลเดิมจะเป็น "แก้ไขได้" และยังเข้าโครงการได้</p>` : "";
+  return `<p style="margin:4px 0">ผู้ดูแลโครงการ: <b>${esc(adm?adm.email:"ยังไม่มี")}</b>${adm&&adm.status!=="accepted"?` <span class="help">(${esc(ST[adm.status]||"")})</span>`:""}</p>${hoHTML}
+  <table class="pjtbl"><thead><tr><th>อีเมล</th><th>บทบาท</th><th>สถานะ</th><th></th></tr></thead><tbody>${L.map(m=>{ const t=pjCanTouch(m), a=`m:${k}:${m.email}`;
+      return `<tr><td>${esc(m.email)}${m.email===myMail()?' <span class="help">(คุณ)</span>':""}</td><td>${t?`<select class="field" data-mrole="${esc(m.email)}" style="width:auto">${pjRoleOpts(m.role, sys)}</select>`:esc(PR[m.role]||m.role)}</td><td>${pill(m.status)}</td>
+        <td class="x"><span class="cmact">${t && m.status==="declined"?`<button class="ghost" data-mre="${esc(m.email)}">↻ เชิญอีกครั้ง</button>`:""}${t?`<button class="ghost danger" data-mrm="${esc(m.email)}">${PJV.arm===a?"กดอีกครั้งเพื่อยืนยัน":m.status==="accepted"?"✕ นำออก":"✕ ยกเลิกคำเชิญ"}</button>`:m.role==="admin"&&!sys?`<span class="help">เฉพาะ Admin</span>`:""}</span></td></tr>`; }).join("") || `<tr><td colspan="4" class="help">ยังไม่มีสมาชิก</td></tr>`}</tbody></table>
+    <div class="pjact"><input class="field" id="mEmail" type="email" placeholder="อีเมล Google ที่จะเชิญ" style="flex:1;min-width:220px"><select class="field" id="mRole" style="width:auto">${pjRoleOpts("viewer", sys)}</select><button class="primary" id="mInvite">＋ เชิญ</button></div>
+    <p class="help" style="margin:0">ผู้ถูกเชิญเห็นโครงการหลังเข้าสู่ระบบด้วยบัญชี Google ของอีเมลนั้นและกดยอมรับ · เปลี่ยนบทบาทไม่ต้องตอบรับใหม่ · นำออก = ถอนสิทธิ์ทันที · ${sys?"Admin แต่งตั้งผู้ดูแลโครงการได้ และการเชิญตั้งลูกค้าเริ่มต้นให้ผู้ใช้ที่ยังไม่มี":"ผู้ดูแลโครงการจัดการได้เฉพาะสมาชิกบทบาท ดูอย่างเดียว / แก้ไขได้ และส่งมอบสิทธิ์ของตนได้ (เฉพาะ Admin แต่งตั้ง เปลี่ยน หรือนำออก ผู้ดูแลโครงการ)"}${sys?" · เลือกบทบาทผู้ดูแลโครงการ = แทนผู้ดูแลคนเดิม (ผู้ดูแลเดิมเป็น แก้ไขได้)":""}</p>`; }
+// pjProfilesHTML: ตารางลูกค้าเริ่มต้นของผู้ใช้ (Admin) + ฟอร์มกำหนด · โหลดครั้งแรกแบบไม่รอ
+function pjProfilesHTML(){ const L=PJV.profiles;
+  if (L===null){ PJV.profiles=undefined; FB.fs.collection("userProfiles").get().then(q=>{ PJV.profiles=q.docs.map(d=>({...d.data(), email:d.id})).sort((a,b)=>a.email.localeCompare(b.email)); }).catch(e=>{ PJV.profiles={err:pjErr(e)}; }).finally(()=>{ if (!$("#pane-acc").hidden) renderAccPage(); }); }
+  if (!L) return `<p class="help">กำลังโหลด…</p>`; if (L.err) return `<div class="mdwarn">โหลดไม่สำเร็จ (${esc(L.err)})</div>`;
+  const opts=cur=>PJ.customers.map(c=>`<option value="${esc(c.code)}"${c.code===cur?" selected":""}>${esc(pjCName(c))} (${esc(c.code)})</option>`).join("");
+  return `<table class="pjtbl"><thead><tr><th>อีเมล</th><th>ลูกค้าเริ่มต้น</th><th>กำหนดโดย</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.email)}</td><td><select class="field" data-upc="${esc(u.email)}" style="width:auto">${opts(u.defaultCustomer)}${pjCust(u.defaultCustomer)?"":`<option value="" selected>(ลูกค้าไม่มีแล้ว)</option>`}</select></td><td class="help">${esc(u.updatedBy||"")} · ${esc(fmtTime(u.updatedAt))}</td></tr>`).join("") || `<tr><td colspan="3" class="help">ยังไม่มี</td></tr>`}</tbody></table>
+    <div class="pjact"><input class="field" id="upEmail" type="email" placeholder="อีเมลผู้ใช้" style="flex:1;min-width:220px"><select class="field" id="upCust" style="width:auto">${opts(PJ.curCid)}</select><button id="upSet">กำหนดลูกค้าเริ่มต้น</button></div>`; }
+// pjAdminsHTML: ตาราง Admin (Owner) + ฟอร์มแต่งตั้ง · โหลดครั้งแรกแบบไม่รอ
+function pjAdminsHTML(){ const L=PJV.admins;
+  if (L===null){ PJV.admins=undefined; FB.fs.collection("admins").get().then(q=>{ PJV.admins=q.docs.map(d=>({...d.data(), email:d.id})).sort((a,b)=>a.email.localeCompare(b.email)); }).catch(e=>{ PJV.admins={err:pjErr(e)}; }).finally(()=>{ if (!$("#pane-acc").hidden) renderAccPage(); }); }
+  if (!L) return `<p class="help">กำลังโหลด…</p>`; if (L.err) return `<div class="mdwarn">โหลดไม่สำเร็จ (${esc(L.err)})</div>`;
+  return `<table class="pjtbl"><thead><tr><th>อีเมล</th><th>แต่งตั้งโดย</th><th></th></tr></thead><tbody>${L.map(a=>`<tr><td>${esc(a.email)}</td><td class="help">${esc(a.grantedBy||"")} · ${esc(fmtTime(a.grantedAt))}</td><td class="x"><button class="ghost danger" data-adrm="${esc(a.email)}">${PJV.arm==="ad:"+a.email?"กดอีกครั้งเพื่อถอน":"✕ ถอน Admin"}</button></td></tr>`).join("") || `<tr><td colspan="3" class="help">ยังไม่มี Admin (Owner ทำงานได้ทุกอย่างของ Admin)</td></tr>`}</tbody></table>
+    <div class="pjact"><input class="field" id="adEmail" type="email" placeholder="อีเมล Google ที่จะแต่งตั้งเป็น Admin" style="flex:1;min-width:220px"><button class="primary" id="adAdd">＋ แต่งตั้ง Admin</button></div>`; }
+// pjMail: ตรวจรูปแบบอีเมล (คืนอีเมลตัวพิมพ์เล็ก หรือ "" เมื่อไม่ถูกต้อง)
+const pjMail = v => { const e=String(v||"").trim().toLowerCase(); return /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(e) ? e : ""; };
+
+// ----- การโต้ตอบของหน้าการจัดการ -----
+// หน้า ลูกค้า: เปิดรายการ / สร้าง / แก้ช่อง / เพิ่ม-ลบแถว / Site ของผู้ปฏิบัติงาน / บันทึก / ลบ
+$("#custBox").addEventListener("click", e=>{ const t=e.target;
+  if (t.id==="cuNew") return pjCustOpen("+new");
+  const o=t.closest("[data-cuopen]"); if (o) return pjCustOpen(o.dataset.cuopen);
+  if (t.closest('[data-pjback="cust"]')){ PJV.cust=null; PJV.cd=null; return renderCustPage(); }
+  const a=t.closest("[data-cuadd]"); if (a){ const k=a.dataset.cuadd; PJV.cd[k]=[...(PJV.cd[k]||[]), k==="workers"?{name:"", role:"", sites:[]}:{}]; renderCustPage(); return; }
+  const r=t.closest("[data-curm]"); if (r){ const [k,i]=r.dataset.curm.split(":"); PJV.cd[k].splice(+i,1); renderCustPage(); return; }
+  const np=t.closest("[data-pjnew]"); if (np) return pjProjOpen("+new", np.dataset.pjnew);
+  const po=t.closest("[data-pjopen]"); if (po){ return pjProjOpen(po.dataset.pjopen); }
+  if (t.id==="cuSave") return pjBusy(t, async ()=>{ const isNew=PJV.cust==="+new", code=await pjSaveCust(); await pjReload(); PJV.cust=code; pjCustOpen(code); toast(isNew?`สร้างลูกค้า ${code} แล้ว`:`บันทึกลูกค้า ${code} แล้ว`, 5000); });
+  if (t.id==="cuDel"){ const cid=PJV.cd.code; if (!pjArm("cu:"+cid, renderCustPage)) return;
+    return pjBusy(null, async ()=>{ await pjDelCust(cid); PJV.cust=null; await pjReload(); renderCustPage(); toast(`ลบลูกค้า ${cid} แล้ว`, 5000); }); } });
+$("#custBox").addEventListener("input", e=>{ const t=e.target; if (!PJV.cd || t.readOnly) return;
+  if (t.dataset.cuf){ PJV.cd[t.dataset.cuf] = t.dataset.cuf==="code" ? t.value.toUpperCase() : t.value; if (t.dataset.cuf==="code" && t.value!==t.value.toUpperCase()){ const p=t.selectionStart; t.value=t.value.toUpperCase(); t.setSelectionRange(p,p); } return; }
+  if (t.dataset.cul){ const [k,i,f]=t.dataset.cul.split(":"); PJV.cd[k][+i][f]=t.value; } });
+$("#custBox").addEventListener("change", e=>{ const t=e.target; if (!PJV.cd) return;
+  if (t.dataset.cuf==="status"){ PJV.cd.status=t.value; return; }
+  if (t.dataset.cul?.startsWith("sites:") && t.dataset.cul.endsWith(":code")){ renderCustPage(); return; }
+  if (t.dataset.cuw!=null){ const w=PJV.cd.workers[+t.dataset.cuw], c=t.dataset.code; let s=(w.sites||[]).filter(x=>String(x).toUpperCase()!=="ALL");
+    if (c==="ALL") s = t.checked ? ["ALL"] : []; else s = t.checked ? [...new Set([...s, c])] : s.filter(x=>x!==c); w.sites=s; renderCustPage(); } });
+// หน้า โครงการ: เปิดรายการ / สร้าง / แก้ช่อง / ระบบ / Sites ในขอบเขต / บันทึก / เปิดโครงการ / สมาชิก / ลบ
+$("#projBox").addEventListener("click", e=>{ const t=e.target;
+  const np=t.closest("[data-pjnew]"); if (np) return pjProjOpen("+new", np.dataset.pjnew);
+  const po=t.closest("[data-pjopen]"); if (po) return pjProjOpen(po.dataset.pjopen);
+  if (t.closest('[data-pjback="proj"]')){ PJV.proj=null; PJV.pd=null; return renderProjPage(); }
+  const pm=t.closest("[data-pjmem]"); if (pm){ PJV.accProj=pm.dataset.pjmem; return showTab("acc"); }
+  if (t.id==="pjSave") return pjBusy(t, async ()=>{ const isNew=PJV.proj==="+new", key=await pjSaveProj(); await pjReload(); const P=pjByKey(key);
+    if (P){ PJV.proj=key; PJV.pd=JSON.parse(JSON.stringify(P)); } renderProjPage(); renderPjBar(); toast(isNew?`สร้างโครงการ ${P?.code||""} แล้ว · เชิญสมาชิกได้ที่ปุ่ม 👥 สมาชิก`:`บันทึกโครงการ ${P?.code||""} แล้ว`, 6000); });
+  if (t.id==="pjDel"){ const P=pjByKey(PJV.proj); if (!P || !pjArm("pj:"+pjKey(P), renderProjPage)) return;
+    return pjBusy(null, async ()=>{ const wasCur=pjKey(P)===FB.ws; await pjDelProj(P); PJV.proj=null; await pjReload(); if (wasCur){ clearTimeout(pfAutoT); await wsSwitch(pjPick()); } renderProjPage(); toast(`ลบโครงการ ${P.code} แล้ว`, 5000); }); } });
+$("#projBox").addEventListener("input", e=>{ const t=e.target; if (!PJV.pd || t.readOnly || !t.dataset.pjf || t.dataset.pjf.startsWith("_")) return; PJV.pd[t.dataset.pjf]=t.value; });
+$("#projBox").addEventListener("change", e=>{ const t=e.target; if (!PJV.pd) return;
+  if (t.dataset.pjf==="cid"){ PJV.pd.cid=t.value; PJV.pd.siteCodes=[]; renderProjPage(); return; }
+  if (t.dataset.pjf==="status"){ PJV.pd.status=t.value; return; }
+  if (t.dataset.pjsys){ const s=new Set(PJV.pd.systems||[]); t.checked?s.add(t.dataset.pjsys):s.delete(t.dataset.pjsys); PJV.pd.systems=PSYS.filter(x=>s.has(x)); return; }
+  if (t.dataset.pjsite){ const s=new Set(PJV.pd.siteCodes||[]); t.checked?s.add(t.dataset.pjsite):s.delete(t.dataset.pjsite); PJV.pd.siteCodes=[...s]; } });
+// ปุ่ม ▶ เปิดโครงการ (หน้าโครงการ / ผู้ใช้ & สิทธิ์): สลับไปโครงการนั้น (ถามก่อนหากมีงานค้าง) แล้วไปหน้า 1 ข้อมูลโครงการ
+document.addEventListener("click", e=>{ const g=e.target.closest?.("[data-pjgo]"); if (!g) return; const k=g.dataset.pjgo;
+  pfGuard(async ()=>{ await wsSwitch(k); PJV.proj=null; showTab("info"); toast(`เปิดโครงการ ${pjByKey(k)?.code||""} แล้ว · บทบาทของคุณ: ${PR[PF.role]||""}`, 5000); }, "เปิดโครงการอื่น"); });
+// หน้า ผู้ใช้ & สิทธิ์: ตอบคำเชิญ / เลือกโครงการ / เปลี่ยนบทบาท / เชิญอีกครั้ง / นำออก / เชิญ / ลูกค้าเริ่มต้น / Admin
+$("#accBox").addEventListener("click", e=>{ const t=e.target, AP=pjByKey(PJV.accProj), me=myMail();
+  const inv=t.closest("[data-pinv]"); if (inv){ const m=PJ.invites.find(x=>x.cid+"/"+x.pid===inv.dataset.k); if (!m) return; const ok=inv.dataset.pinv==="1";
+    return pjBusy(inv, async ()=>{ await pjAnswer(m, ok); await pjReload(); renderAccPage(); if (ok) pjOpenAfterAccept(m); else toast(`ปฏิเสธคำเชิญของโครงการ "${m.projectName||m.projectCode}" แล้ว`, 5000); }); }
+  const re=t.closest("[data-mre]"); if (re && AP){ const m=(PJV.members[PJV.accProj]||[]).find(x=>x.email===re.dataset.mre); if (!m) return;
+    return pjBusy(re, async ()=>{ await pjReinvite(AP, m); await pjLoadMembers(AP); toast(`เชิญ ${m.email} อีกครั้งแล้ว`, 4000); }); }
+  const rm=t.closest("[data-mrm]"); if (rm && AP){ const m=(PJV.members[PJV.accProj]||[]).find(x=>x.email===rm.dataset.mrm); if (!m || !pjArm(`m:${PJV.accProj}:${m.email}`, renderAccPage)) return;
+    return pjBusy(null, async ()=>{ await pjRemoveMember(AP, m); await pjLoadMembers(AP, false); if (m.email===me) await pjReload(); renderAccPage(); toast(m.status==="accepted"?`นำ ${m.email} ออกจากโครงการแล้ว (ถอนสิทธิ์ทันที)`:`ยกเลิกคำเชิญของ ${m.email} แล้ว`, 5000); }); }
+  if (t.id==="mHo" && AP){ const em=$("#mHoTo").value, m=(PJV.members[PJV.accProj]||[]).find(x=>x.email===em); if (!m || !pjArm("ho:"+PJV.accProj, renderAccPage)) return;
+    return pjBusy(null, async ()=>{ await pjMakeAdmin(AP, m); await pjReload(); if (pjCanManage(pjByKey(PJV.accProj))) await pjLoadMembers(AP, false); renderAccPage(); toast(`${em} เป็นผู้ดูแลโครงการ ${AP.code} แล้ว${pjIsSys()?"":" · คุณเป็นสมาชิกบทบาท แก้ไขได้"}`, 6000); }); }
+  if (t.id==="mInvite" && AP){ const em=pjMail($("#mEmail").value), role=$("#mRole").value; if (!em) return toast("กรุณาใส่อีเมลให้ถูกต้อง");
+    if (role==="admin" && !pjIsSys()) return toast("เฉพาะ Admin แต่งตั้งผู้ดูแลโครงการได้");
+    return pjBusy(t, async ()=>{ const r=await pjInvite(AP, em, role); await pjLoadMembers(AP, false); PJV.profiles=null; if (role==="admin") await pjReload(); renderAccPage();
+      toast(r==="same" ? `${em} เป็นสมาชิกบทบาท ${PR[role]} อยู่แล้ว` : r==="role" ? `เปลี่ยนบทบาทของ ${em} เป็น ${PR[role]} แล้ว` : r==="reinvite" ? `เชิญ ${em} อีกครั้งแล้ว` : `ส่งคำเชิญถึง ${em} แล้ว (ผู้ถูกเชิญต้องเข้าสู่ระบบและกดยอมรับ)`, 6000); }); }
+  if (t.id==="upSet"){ const em=pjMail($("#upEmail").value), c=$("#upCust").value; if (!em) return toast("กรุณาใส่อีเมลให้ถูกต้อง"); if (!c) return toast("กรุณาเลือกลูกค้า");
+    return pjBusy(t, async ()=>{ await withTimeout(FB.fs.doc(`userProfiles/${em}`).set({email:em, defaultCustomer:c, updatedBy:me, updatedAt:pjNow()}), 15000); PJV.profiles=null; if (em===me) await pjReload(); renderAccPage(); toast(`กำหนดลูกค้าเริ่มต้นของ ${em} เป็น ${c} แล้ว`, 5000); }); }
+  if (t.id==="adAdd"){ const em=pjMail($("#adEmail").value); if (!em) return toast("กรุณาใส่อีเมลให้ถูกต้อง");
+    return pjBusy(t, async ()=>{ await withTimeout(FB.fs.doc(`admins/${em}`).set({email:em, grantedBy:me, grantedAt:pjNow()}), 15000); PJV.admins=null; renderAccPage(); toast(`แต่งตั้ง ${em} เป็น Admin แล้ว`, 5000); }); }
+  const ad=t.closest("[data-adrm]"); if (ad){ const em=ad.dataset.adrm; if (!pjArm("ad:"+em, renderAccPage)) return;
+    return pjBusy(null, async ()=>{ await withTimeout(FB.fs.doc(`admins/${em}`).delete(), 15000); PJV.admins=null; renderAccPage(); toast(`ถอนสิทธิ์ Admin ของ ${em} แล้ว`, 5000); }); } });
+$("#accBox").addEventListener("change", e=>{ const t=e.target, AP=pjByKey(PJV.accProj);
+  if (t.id==="accProj"){ PJV.accProj=t.value; renderAccPage(); return; }
+  if (t.dataset.mrole && AP){ const m=(PJV.members[PJV.accProj]||[]).find(x=>x.email===t.dataset.mrole); if (!m || m.role===t.value) return; const role=t.value;
+    if (role==="admin" && !pjIsSys()){ t.value=m.role; return toast("เฉพาะ Admin แต่งตั้งผู้ดูแลโครงการได้"); }
+    pjBusy(t, async ()=>{ await pjSetRole(AP, m, role); await pjLoadMembers(AP, false); if (role==="admin"||m.role==="admin") await pjReload(); renderAccPage(); toast(`เปลี่ยนบทบาทของ ${m.email} เป็น ${PR[role]} แล้ว${m.status==="accepted"?" (มีผลทันที ไม่ต้องตอบรับใหม่)":""}`, 5000); }); return; }
+  if (t.dataset.upc){ const em=t.dataset.upc, c=t.value; if (!c) return;
+    pjBusy(t, async ()=>{ await withTimeout(FB.fs.doc(`userProfiles/${em}`).set({email:em, defaultCustomer:c, updatedBy:myMail(), updatedAt:pjNow()}), 15000); PJV.profiles=null; renderAccPage(); toast(`กำหนดลูกค้าเริ่มต้นของ ${em} เป็น ${c} แล้ว`, 5000); }); } });
+// การ์ดแจ้งยังไม่มีโครงการ: ＋ เพิ่มลูกค้า / ＋ เพิ่มโครงการ
+$("#noProj").addEventListener("click", e=>{ if (e.target.id==="npNewCust"){ showTab("cust"); pjCustOpen("+new"); } if (e.target.id==="npNewProj") pjProjOpen("+new", PJ.curCid); });
+
+// ----- แถบบน: ลูกค้า ▾ / โครงการ ▾ · ข้อมูลเดิม (Owner) -----
+// เปลี่ยนลูกค้า: เปิดโครงการล่าสุดของลูกค้านั้น (หรือโครงการแรก · ไม่มี = หน้าว่าง) ถามก่อนหากมีงานที่ยังไม่บันทึก; จำลูกค้าที่เลือกในเครื่อง
+$("#pjCust").addEventListener("change", e=>{ const cid=e.target.value; renderPjBar(); if (!cid) return;
+  pfGuard(async ()=>{ const PL=pjProjOf(cid), last=(lsGet(pjLs("proj"))||{})[cid], P=PL.find(x=>x.pid===last)||PL[0];
+    PJ.curCid=cid; lsSet(pjLs("cust"), cid); await wsSwitch(P ? pjKey(P) : "none");
+    toast(P ? `เปลี่ยนเป็นลูกค้า ${pjCName(pjCust(cid), cid)} · โครงการ ${P.code} แล้ว (${PR[PF.role]||""})` : `ลูกค้า ${pjCName(pjCust(cid), cid)} ยังไม่มีโครงการ`, 5000); }, "เปลี่ยนลูกค้า"); });
+// เปลี่ยนโครงการ (ในลูกค้าเดียวกัน)
+$("#pjProj").addEventListener("change", e=>{ const k=e.target.value; renderPjBar(); if (!k) return;
+  pfGuard(async ()=>{ await wsSwitch(k); toast(`เปิดโครงการ ${pjByKey(k)?.code||""} แล้ว · บทบาทของคุณ: ${PR[PF.role]||""}`, 5000); }, "เปลี่ยนโครงการ"); });
+// ⚙ 🗄 ข้อมูลเดิม (Owner): เปิดพื้นที่ทำงานแบบเดิม (ส่วนตัว / ลูกค้าเดิม / ข้อมูลทีมเดิม) ระหว่างช่วงเปลี่ยนผ่าน · ผู้ใช้อื่นไม่เห็น
+$("#btnLegacy").addEventListener("click", ()=>{ $("#mSet").open=false; if (!PJ.owner) return;
+  pfGuard(async ()=>{ PJ.legacyOn=true; lsSet(pjLs("legacy"), true); await wsSwitch(lsGet("rfb-ws")||"me"); pjTeamBtn(); showTab(PAGES.slice(0,6).includes(localStorage.getItem("rfb-tab")) ? localStorage.getItem("rfb-tab") : "rules");
+    toast("เปิดข้อมูลเดิมแล้ว (เห็นเฉพาะคุณ) · ย้ายข้อมูลเข้าโครงการได้ด้วย ⤓ สำรองข้อมูล .json แล้วนำเข้าในโครงการ หรือ Excel · กลับด้วยปุ่ม ↩ กลับไปโครงการ", 8000); }, "เปิดข้อมูลเดิม"); });
+// ↩ กลับไปโครงการ (จากโหมดข้อมูลเดิม)
+$("#lgBack").addEventListener("click", ()=>pfGuard(async ()=>{ PJ.legacyOn=false; lsSet(pjLs("legacy"), false); await wsSwitch(pjPick()); pjTeamBtn(); toast("กลับไปทำงานในลูกค้า / โครงการแล้ว", 4000); }, "กลับไปโครงการ"));
 
 // ===== หมวด: ข้อมูลตัวอย่าง / เริ่มใหม่ / การ์ดต้อนรับ / คู่มือ =====
 /* ---------- Reset / sample ---------- */
@@ -6331,9 +6960,11 @@ $("#sbImp").addEventListener("click", smartPick);
 let WELCOME_FORCE=false;
 // updWelcome: แสดงการ์ดต้อนรับเมื่อข้อมูลที่เปิดว่าง (ชื่อการ์ดบอกลูกค้าและสิทธิ์)
 function updWelcome(){
+  // ระยะ 1: ยังไม่ได้เปิดโครงการ ("none") = แสดงการ์ดแจ้งยังไม่มีโครงการแทนการ์ดต้อนรับ
+  if (document.body.classList.contains("pjmode") && FB.ws==="none"){ $("#welcome").hidden=true; pjNoProj(); return; }
   const empty=!state.rules.length && !state.steps.length, show=(empty && !SAMPLE_ON) || WELCOME_FORCE; $("#welcome").hidden=!show; if (!show) return;
   const wi = PF.mode==="cloud" && FB.user && !window.claude?.use ? fbWsInfo() : {kind:"me"};
-  $("#wTitle").textContent = wi.kind==="client" ? `ยินดีต้อนรับ · ลูกค้า ${wi.name} (${RL[PF.role]||""})` : "เริ่มต้นใช้งาน";
+  $("#wTitle").textContent = wi.kind==="client" ? `ยินดีต้อนรับ · ลูกค้า ${wi.name} (${RL[PF.role]||""})` : wi.kind==="project" ? `ยินดีต้อนรับ · ${wi.name} (${PR[PF.role]||""})` : "เริ่มต้นใช้งาน";
   $("#wSampleW").hidden = !sampleAllowed(); }
 // ===== คู่มือการใช้งาน (📘) =====
 /* 📘 user manual: docs/guides/manual_latest.json points to the newest PDF / Word (docs-writer updates it); built-in fallback */

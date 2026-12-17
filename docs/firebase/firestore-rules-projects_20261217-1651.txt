@@ -1,0 +1,472 @@
+rules_version = '2';
+// Rules & Flow Builder (func-flow) — ลูกค้า → โครงการ + คลังกฎของลูกค้า (ระยะ 1 · 2026-12-17 16:51)
+// แทนที่ชุดเดิม firestore-rules-clients_20261207-2122.txt ทั้งหมด (วางใน Firebase console > Firestore Database > Rules แล้วกด Publish)
+// ต่อจากร่างระยะ 0 (firestore-rules-projects_20261217-1557.txt) ตามข้อตัดสินใจของผู้ใช้ 2026-12-17:
+//   1 คลังกฎอ่านได้ระดับลูกค้า (กรองที่หน้าเว็บ) · 2 ผู้ดูแลโครงการแก้ / ลบ Flow ที่เผยแพร่แล้วได้ทันที (ไม่ต้องมี history)
+//   3 editor เพิ่มกฎเข้าโครงการได้ แต่เขียน ruleUse ไม่ได้ · 4 เฉพาะ Admin / Owner เปลี่ยนบทบาท / นำออก / แต่งตั้งผู้ดูแลโครงการ
+//   5 ย้ายสมาชิก (migratedFrom) กำหนดบทบาทใหม่ได้ (Admin เท่านั้น) · 6 ลูกค้าเริ่มต้นของผู้ใช้ userProfiles/{email} (Admin เขียน)
+//   + ข้อมูลโครงการแบบก้อนเดียวชั่วคราว config/state (ระยะ 1) · meta/owner ให้หน้าเว็บตรวจว่าเป็น Owner
+// แก้ 16:51 (ข้อตัดสินใจของผู้ใช้ 2026-12-17 แทนฉบับ 16:22): ผู้ดูแลโครงการมีได้ไม่เกิน 1 คนต่อโครงการ (ฟิลด์ projectAdmin ของโครงการ
+//   ต้องตรงกับสมาชิกบทบาท admin คนเดียว) · ผู้ดูแลโครงการส่งมอบสิทธิ์ให้สมาชิกที่ยอมรับแล้วได้ใน batch เดียว (ตัวเองเป็น editor)
+//   · Admin / Owner ตั้งหรือเปลี่ยนผู้ดูแลโครงการได้ · ลูกค้าเริ่มต้นตั้งได้เฉพาะ Admin (ผู้ใช้สลับลูกค้าที่หน้าเว็บได้โดยไม่เปลี่ยนค่านี้)
+// ทดสอบด้วยชุดทดสอบจำลอง (qa-work/fbrules-projects-test.js) เท่านั้น เพราะเครื่องนี้ไม่มี Java สำหรับ emulator
+//
+// ก่อน publish: แทนค่า <OWNER_UID> ในฟังก์ชัน ownerUid() ด้วย uid จริงของ Owner (Firebase console > Authentication > Users)
+//
+// โครงสร้างข้อมูลใหม่ (อีเมลเป็นตัวพิมพ์เล็กเสมอ และเทียบกับอีเมลใน token ที่แปลงเป็นตัวพิมพ์เล็ก)
+//   meta/owner                                             ไม่ต้องมีเอกสาร · อ่านได้เฉพาะ Owner (หน้าเว็บใช้ตรวจว่าเป็น Owner)
+//   admins/{email}                                         ผู้ดูแลระบบ (Admin) · Owner แต่งตั้ง / ถอนเท่านั้น
+//   userProfiles/{email}                                   ลูกค้าเริ่มต้นของผู้ใช้ {email, defaultCustomer, updatedBy, updatedAt} · Admin เขียน
+//   customers/{cid}                                        ลูกค้า (cid = Customer Code) · sites[] workers[] contacts[]
+//   customers/{cid}/projectCodes/{code}                    จองรหัสโครงการไม่ให้ซ้ำ {pid} · Admin เท่านั้น
+//   customers/{cid}/access/{email}                         สำเนาสิทธิ์สำหรับตรวจระดับลูกค้า {email, projects:{pid: role}, touch}
+//   customers/{cid}/rules/{ruleId} (+ history/{rev})       คลังกฎต้นฉบับ · ไม่มีการลบ (ใช้ archived)
+//   customers/{cid}/ruleKeys/{ruleId}                      จอง Rule ID
+//   customers/{cid}/ruleUse/{ruleId}                       การใช้งานกฎ (โครงการ / Flow)
+//   customers/{cid}/ruleDrafts/{id}                        ร่างกฎ (เห็นเฉพาะผู้เขียนและผู้เผยแพร่)
+//   customers/{cid}/projects/{pid}                         โครงการ · projectAdmin = อีเมลผู้ดูแลโครงการคนเดียว ("" / ไม่มี = ยังไม่มี)
+//     members/{email}                                      คำเชิญ / สิทธิ์ {role viewer|editor|admin, status pending|accepted|declined}
+//     config/{rules|doc|cr|state}                          กฎที่โครงการเลือก / ขอบเขตเอกสาร / รายการ CR / ข้อมูลทั้งก้อน (ระยะ 1)
+//     flows/{flowId} (+ history/{rev})                     Flow ที่เผยแพร่แล้ว
+//     flowKeys/{flowId}                                    จอง Flow ID
+//     drafts/{id}                                          ร่าง Flow (เห็นเฉพาะผู้เขียนและผู้ดูแลโครงการ)
+//     scenarios/{sid}                                      Scenario (ผู้แก้ไขเขียนได้โดยตรง)
+//   migrations/{runId}                                     บันทึกการย้ายข้อมูล · Admin เท่านั้น
+// path เดิม (users/{uid}/rfb, teams/**) คงกฎเดิมทุกตัวอักษร (ส่วนท้ายไฟล์) จนกว่าจะถึงระยะที่เปลี่ยนเป็นอ่านอย่างเดียว
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== หมวด: ฟังก์ชันพื้นฐาน (ใช้ร่วมกับกฎเดิม) =====
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function myEmail() { return request.auth.token.email.lower(); }
+
+    // ===== หมวด: ฟังก์ชันของกฎเดิม (คงไว้ตามเดิม ใช้กับ teams/**) =====
+    function isOwner(owner) { return verified() && request.auth.uid == owner; }
+    function memberOf(owner, cid) { return get(/databases/$(database)/documents/teams/$(owner)/clients/$(cid)/members/$(myEmail())).data; }
+    function accepted(owner, cid) { return verified()
+      && exists(/databases/$(database)/documents/teams/$(owner)/clients/$(cid))
+      && exists(/databases/$(database)/documents/teams/$(owner)/clients/$(cid)/members/$(myEmail()))
+      && memberOf(owner, cid).status == 'accepted'; }
+    function validClient(owner) {
+      let d = request.resource.data;
+      return d.owner == owner && d.ownerEmail == myEmail()
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && !('memberEmails' in d) && !('editorEmails' in d) && !('viewerEmails' in d) && !('members' in d);
+    }
+    // คำเชิญที่ owner เขียน: ผู้ดูแลที่แสดงต่อผู้ถูกเชิญต้องเป็นอีเมลของผู้เขียนจริง
+    function validMember(owner, email) {
+      let d = request.resource.data;
+      return d.email == email && d.owner == owner && d.ownerEmail == myEmail()
+        && d.role in ['editor', 'viewer'] && d.status in ['pending', 'accepted', 'declined']
+        && d.clientName is string && d.clientName.size() <= 120;
+    }
+
+    // ===== หมวด: บทบาทระดับระบบ (Owner / Admin) =====
+    // uid ของ Owner (ค่าคงที่) · ต้องแทนค่าก่อน publish
+    function ownerUid() { return '<OWNER_UID>'; }
+    function isAppOwner() { return verified() && request.auth.uid == ownerUid(); }
+    // Admin = Owner หรือมีเอกสาร admins/{อีเมลของฉัน}
+    function isAdmin() { return isAppOwner()
+      || (verified() && exists(/databases/$(database)/documents/admins/$(myEmail()))); }
+
+    // ===== หมวด: path ช่วยเหลือ =====
+    function custPath(cid) { return /databases/$(database)/documents/customers/$(cid); }
+    function projPath(cid, pid) { return /databases/$(database)/documents/customers/$(cid)/projects/$(pid); }
+    function memPath(cid, pid, email) { return /databases/$(database)/documents/customers/$(cid)/projects/$(pid)/members/$(email); }
+    function accPath(cid, email) { return /databases/$(database)/documents/customers/$(cid)/access/$(email); }
+
+    // ===== หมวด: บทบาทระดับโครงการ (อ่านเอกสาร member ของตัวเอง 1 ครั้ง) =====
+    // เป็นสมาชิกที่ยอมรับแล้วของโครงการนี้
+    function isMember(cid, pid) { return verified()
+      && exists(memPath(cid, pid, myEmail()))
+      && get(memPath(cid, pid, myEmail())).data.status == 'accepted'; }
+    function prole(cid, pid) { return get(memPath(cid, pid, myEmail())).data.role; }
+    // อ่านข้อมูลโครงการ: Admin หรือสมาชิกที่ยอมรับแล้ว (ทุกบทบาท)
+    function canRead(cid, pid) { return isAdmin() || isMember(cid, pid); }
+    // แก้ข้อมูลในโครงการ (Scenario, ร่าง Flow, config): Admin หรือ editor / admin ของโครงการ
+    function canEdit(cid, pid) { return isAdmin() || (isMember(cid, pid) && prole(cid, pid) in ['editor', 'admin']); }
+    // ผู้ดูแลโครงการ (Project admin) หรือ Admin
+    function isPA(cid, pid) { return isAdmin() || (isMember(cid, pid) && prole(cid, pid) == 'admin'); }
+
+    // ===== หมวด: บทบาทระดับลูกค้า (อ่านเอกสาร access ของตัวเอง 1 ครั้ง) =====
+    function myAccess(cid) { return get(accPath(cid, myEmail())).data.projects; }
+    function hasAccess(cid) { return verified() && exists(accPath(cid, myEmail())); }
+    // อยู่ในลูกค้านี้ = ยอมรับแล้วอย่างน้อย 1 โครงการของลูกค้า (หรือเป็น Admin)
+    function inCustomer(cid) { return isAdmin() || (hasAccess(cid) && myAccess(cid).size() > 0); }
+    // เป็น editor หรือ admin ในโครงการใดของลูกค้านี้ (สร้างร่างกฎ / จอง Rule ID ได้)
+    function editorIn(cid) { return isAdmin() || (hasAccess(cid) && myAccess(cid).values().hasAny(['editor', 'admin'])); }
+    // ผู้เผยแพร่กฎต้นฉบับ = Admin หรือผู้ดูแลโครงการใดของลูกค้านี้
+    function publisherOf(cid) { return isAdmin() || (hasAccess(cid) && 'admin' in myAccess(cid).values()); }
+
+    // ===== หมวด: ตรวจรูปแบบข้อมูล =====
+    function customerCodeOk(cid) { return cid.matches('[A-Z0-9_-]{2,20}'); }
+    function projectCodeOk(code) { return code is string && code.matches('[A-Za-z0-9_.-]{1,40}'); }
+    function idOk(s) { return s is string && s.matches('[A-Za-z0-9_-]{1,64}'); }
+    // คำเชิญที่ผู้ดูแลโครงการ / Admin เขียน: ผู้เชิญที่แสดงต้องเป็นอีเมลของผู้เขียนจริง · customerCode = cid · projectCode ตรงกับโครงการ
+    function validPMember(cid, pid, email) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['email', 'role', 'status', 'customerCode', 'customerName', 'projectCode', 'projectName',
+                               'invitedBy', 'invitedAt', 'respondedAt', 'migratedFrom'])
+        && d.email == email && d.role in ['viewer', 'editor', 'admin'] && d.status in ['pending', 'accepted', 'declined']
+        && d.customerCode == cid && d.invitedBy == myEmail()
+        && d.customerName is string && d.customerName.size() <= 200
+        && d.projectName is string && d.projectName.size() <= 200
+        && exists(projPath(cid, pid)) && d.projectCode == get(projPath(cid, pid)).data.code;
+    }
+    // หลัง batch: เอกสาร access ของอีเมลนี้ต้องตรงกับสถานะสมาชิกใหม่
+    //   accepted ⇒ access.projects[pid] == role · สถานะอื่น / ลบสมาชิก ⇒ ไม่มี pid ใน access
+    function accessHasAfter(cid, pid, email, role) { return existsAfter(accPath(cid, email))
+      && getAfter(accPath(cid, email)).data.projects.get(pid, '') == role; }
+    function accessLacksAfter(cid, pid, email) { return !existsAfter(accPath(cid, email))
+      || !(pid in getAfter(accPath(cid, email)).data.projects); }
+    function memberAccessOk(cid, pid, email, d) {
+      return (d.status == 'accepted' && accessHasAfter(cid, pid, email, d.role))
+          || (d.status != 'accepted' && accessLacksAfter(cid, pid, email));
+    }
+    // ย้ายสมาชิกจากระบบเดิม: migratedFrom = {owner, client} ต้องชี้เอกสาร teams/{owner}/clients/{client}/members/{email}
+    // ที่มีสถานะ accepted (ปลอมสถานะยอมรับแล้วไม่ได้) · บทบาทใหม่ตั้งได้ตามที่ Admin เลือก (ข้อตัดสินใจ 2026-12-17: ย้ายข้อมูลเปลี่ยนบทบาทได้)
+    // ผู้เรียกต้องเป็น Admin (ตรวจที่ match ของ members)
+    function migratedOk(email) {
+      let m = request.resource.data.migratedFrom;
+      return m is map && m.keys().hasOnly(['owner', 'client']) && idOk(m.owner) && idOk(m.client)
+        && exists(/databases/$(database)/documents/teams/$(m.owner)/clients/$(m.client)/members/$(email))
+        && get(/databases/$(database)/documents/teams/$(m.owner)/clients/$(m.client)/members/$(email)).data.status == 'accepted';
+    }
+    // บทบาทที่ผู้ดูแลโครงการ (ไม่ใช่ Admin) จัดการได้: viewer / editor เท่านั้น
+    // (เฉพาะ Admin / Owner เชิญ เปลี่ยนบทบาท หรือนำออก สมาชิกที่เป็นผู้ดูแลโครงการ และแต่งตั้งผู้ดูแลโครงการ)
+    function paRole(r) { return r in ['viewer', 'editor']; }
+
+    // ===== หมวด: ผู้ดูแลโครงการคนเดียว (ข้อตัดสินใจ 2026-12-17) =====
+    // projectAdmin ของเอกสารโครงการ ("" เมื่อไม่มีฟิลด์)
+    function paOf(d) { return d.get('projectAdmin', ''); }
+    // หลัง batch: สมาชิก email เป็นบทบาท admin ก็ต่อเมื่อ projectAdmin ของโครงการ == email ⇒ มี admin ได้ไม่เกิน 1 คน
+    function paConsistentAfter(cid, pid, email, role) {
+      return (role == 'admin') == (paOf(getAfter(projPath(cid, pid)).data) == email);
+    }
+    // ส่งมอบสิทธิ์ (ผู้ดูแลโครงการที่ไม่ใช่ Admin): ผู้รับต้องเป็นสมาชิก viewer / editor ที่ยอมรับแล้ว → admin
+    // และผู้ส่งมอบ (ตัวเอง) admin → editor · projectAdmin เปลี่ยนจากตัวเองเป็นผู้รับใน batch เดียวกัน
+    function paHandover(cid, pid, email) {
+      let before = paOf(get(projPath(cid, pid)).data);
+      let after = paOf(getAfter(projPath(cid, pid)).data);
+      return before == myEmail() && after != myEmail() && after != ''
+        && ((email == after && paRole(resource.data.role) && request.resource.data.role == 'admin'
+              && resource.data.status == 'accepted' && request.resource.data.status == 'accepted')
+          || (email == myEmail() && resource.data.role == 'admin' && request.resource.data.role == 'editor'));
+    }
+    // เปลี่ยน projectAdmin ได้เมื่อ: ค่าใหม่ว่าง หรือชี้สมาชิกที่เป็น admin หลัง batch · และผู้ดูแลเดิม (ถ้ายังเป็นสมาชิก) ไม่เป็น admin แล้ว
+    function paChangeOk(cid, pid) {
+      let nw = paOf(request.resource.data);
+      let old = paOf(resource.data);
+      return (nw == '' || (nw is string && existsAfter(memPath(cid, pid, nw)) && getAfter(memPath(cid, pid, nw)).data.role == 'admin'))
+        && (old == '' || !existsAfter(memPath(cid, pid, old)) || getAfter(memPath(cid, pid, old)).data.role != 'admin');
+    }
+
+    // ===== หมวด: Admin =====
+    // อ่าน: Admin ทุกคน และเจ้าของอีเมลนั้น (ให้รู้ว่าตนเป็น Admin) · เขียน / ลบ: Owner เท่านั้น
+    match /admins/{email} {
+      allow read: if isAdmin() || (verified() && myEmail() == email);
+      allow create, update: if isAppOwner()
+        && request.resource.data.keys().hasOnly(['email', 'grantedBy', 'grantedAt'])
+        && request.resource.data.email == email && request.resource.data.grantedBy == myEmail();
+      allow delete: if isAppOwner();
+    }
+
+    // ===== หมวด: ตรวจ Owner (หน้าเว็บ) =====
+    // get meta/owner สำเร็จ (เอกสารไม่ต้องมีจริง) = ผู้ใช้เป็น Owner · ผู้อื่นได้ permission-denied · ไม่มีการเขียน
+    match /meta/{doc} {
+      allow get: if doc == 'owner' && isAppOwner();
+    }
+
+    // ===== หมวด: ลูกค้าเริ่มต้นของผู้ใช้ =====
+    // ผู้ใช้ทุกคนมีลูกค้าเริ่มต้น 1 ราย ที่ Admin กำหนด · อ่าน: ผู้ใช้คนนั้น และ Admin · เขียน / ลบ: Admin (รวม Owner) เท่านั้น
+    // ผู้ใช้สลับไปลูกค้าอื่นที่มีสิทธิ์ได้ในหน้าเว็บ (จำในเครื่อง) โดยไม่ต้องเขียนเอกสารนี้
+    match /userProfiles/{email} {
+      allow read: if isAdmin() || (verified() && myEmail() == email);
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['email', 'defaultCustomer', 'updatedBy', 'updatedAt'])
+        && request.resource.data.email == email
+        && customerCodeOk(request.resource.data.defaultCustomer)
+        && exists(custPath(request.resource.data.defaultCustomer))
+        && request.resource.data.updatedBy == myEmail();
+      allow delete: if isAdmin();
+    }
+
+    // ===== หมวด: ลูกค้า =====
+    // อ่าน: Admin หรือผู้ที่ยอมรับแล้วในโครงการใดของลูกค้านี้ (ผ่านเอกสาร access)
+    // สร้าง / ลบ / แก้ทุกช่อง (ยกเว้น code): Admin · ผู้ดูแลโครงการแก้ได้เฉพาะ sites / workers / contacts
+    match /customers/{cid} {
+      allow read: if inCustomer(cid);
+      allow create: if isAdmin() && customerCodeOk(cid) && request.resource.data.code == cid;
+      allow update: if (isAdmin() && request.resource.data.code == resource.data.code)
+                    || (publisherOf(cid)
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['sites', 'workers', 'contacts', 'updatedBy', 'updatedAt'])
+                        && request.resource.data.get('sites', []) is list
+                        && request.resource.data.get('workers', []) is list
+                        && request.resource.data.get('contacts', []) is list);
+      allow delete: if isAdmin();
+    }
+
+    // จองรหัสโครงการ: Admin เท่านั้น (ผู้ใช้อื่นไม่เห็นรหัสโครงการที่ตนไม่ได้รับมอบหมาย)
+    match /customers/{cid}/projectCodes/{code} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && projectCodeOk(code) && idOk(request.resource.data.pid)
+        && existsAfter(projPath(cid, request.resource.data.pid))
+        && getAfter(projPath(cid, request.resource.data.pid)).data.code == code;
+      allow delete: if isAdmin();
+    }
+
+    // สิทธิ์ระดับลูกค้า (access): อ่านได้เฉพาะเจ้าของอีเมลและ Admin
+    // เขียนได้ทีละ 1 โครงการ (key touch = pid) และค่าหลัง batch ต้องตรงกับเอกสาร member ของโครงการนั้น
+    // ผู้เขียน: เจ้าของอีเมล (ตอนยอมรับคำเชิญ ต้องมีเอกสาร member ของโครงการ touch) · ผู้ดูแลโครงการ touch · Admin · ลบเอกสาร: Admin
+    match /customers/{cid}/access/{email} {
+      allow read: if isAdmin() || (verified() && myEmail() == email);
+      allow create, update: if idOk(request.resource.data.touch)
+        && (isAdmin()
+            || (verified() && myEmail() == email && existsAfter(memPath(cid, request.resource.data.touch, email)))
+            || isPA(cid, request.resource.data.touch))
+        && request.resource.data.keys().hasOnly(['email', 'projects', 'touch', 'updatedAt', 'updatedBy'])
+        && request.resource.data.email == email
+        && request.resource.data.projects is map
+        && (resource == null
+              ? request.resource.data.projects.keys().hasOnly([request.resource.data.touch])
+              : request.resource.data.projects.diff(resource.data.projects).affectedKeys().hasOnly([request.resource.data.touch]))
+        && (
+             (existsAfter(memPath(cid, request.resource.data.touch, email))
+               && getAfter(memPath(cid, request.resource.data.touch, email)).data.status == 'accepted'
+               && request.resource.data.projects.get(request.resource.data.touch, '') == getAfter(memPath(cid, request.resource.data.touch, email)).data.role)
+          || ((!existsAfter(memPath(cid, request.resource.data.touch, email))
+                || getAfter(memPath(cid, request.resource.data.touch, email)).data.status != 'accepted')
+               && !(request.resource.data.touch in request.resource.data.projects))
+           );
+      allow delete: if isAdmin();
+    }
+
+    // ===== หมวด: คลังกฎของลูกค้า =====
+    // อ่าน: ทุกคนที่อยู่ในลูกค้านี้ (ทุกบทบาท) · หน้าเว็บแสดงเฉพาะกฎที่โครงการเลือก (ข้อตัดสินใจ 2026-12-17: กรองที่หน้าเว็บเท่านั้น ไม่กรองรายกฎที่ Rules)
+    // สร้าง: ผู้เผยแพร่ · id = รหัสเอกสาร · rev = 1 · ต้องมีการจอง Rule ID
+    // แก้: ผู้เผยแพร่ · id เปลี่ยนไม่ได้ · rev เพิ่มทีละ 1 · ต้องเก็บ history ของ rev เดิมใน batch เดียวกัน
+    //      ผู้ดูแลโครงการ archive ได้เฉพาะเมื่อไม่มีโครงการใช้ (ruleUse.nProjects == 0) · Admin archive ได้เสมอ
+    // ลบ: ไม่มีใครลบได้ (ใช้ archived)
+    match /customers/{cid}/rules/{ruleId} {
+      allow read: if inCustomer(cid);
+      allow create: if publisherOf(cid) && request.resource.data.id == ruleId && request.resource.data.rev == 1
+        && existsAfter(/databases/$(database)/documents/customers/$(cid)/ruleKeys/$(ruleId));
+      allow update: if publisherOf(cid)
+        && request.resource.data.id == ruleId && resource.data.id == ruleId
+        && request.resource.data.rev == resource.data.rev + 1
+        && existsAfter(/databases/$(database)/documents/customers/$(cid)/rules/$(ruleId)/history/$(string(resource.data.rev)))
+        && (isAdmin()
+            || !(request.resource.data.get('archived', false) == true && resource.data.get('archived', false) != true)
+            || !exists(/databases/$(database)/documents/customers/$(cid)/ruleUse/$(ruleId))
+            || get(/databases/$(database)/documents/customers/$(cid)/ruleUse/$(ruleId)).data.get('nProjects', 0) == 0);
+
+      // ประวัติ: เขียนครั้งเดียว ต้องเป็นสำเนาตรงของฉบับก่อนแก้ (rev เดียวกับรหัสเอกสาร) · แก้ / ลบไม่ได้
+      match /history/{rev} {
+        allow read: if inCustomer(cid);
+        allow create: if publisherOf(cid)
+          && exists(/databases/$(database)/documents/customers/$(cid)/rules/$(ruleId))
+          && request.resource.data == get(/databases/$(database)/documents/customers/$(cid)/rules/$(ruleId)).data
+          && string(request.resource.data.rev) == rev;
+      }
+    }
+
+    // จอง Rule ID: editor / admin ในลูกค้านี้ · แก้ไม่ได้ · ลบ (คืนรหัสที่ไม่ได้ใช้) ได้เฉพาะผู้เผยแพร่และเมื่อยังไม่มีกฎ
+    match /customers/{cid}/ruleKeys/{ruleId} {
+      allow read: if inCustomer(cid);
+      allow create: if editorIn(cid) && request.resource.data.keys().hasOnly(['by', 'at', 'draftId'])
+        && request.resource.data.by == myEmail();
+      allow delete: if publisherOf(cid) && !exists(/databases/$(database)/documents/customers/$(cid)/rules/$(ruleId));
+    }
+
+    // การใช้งานกฎ: อ่าน = อยู่ในลูกค้า · เขียน = ผู้เผยแพร่ (ใน batch การเผยแพร่ หรือปุ่มคำนวณใหม่)
+    match /customers/{cid}/ruleUse/{ruleId} {
+      allow read: if inCustomer(cid);
+      allow write: if publisherOf(cid);
+    }
+
+    // ร่างกฎ: ผู้เขียน (author = uid) อ่าน / แก้ของตนเอง · ผู้เผยแพร่อ่านและลบได้ทุกฉบับ · ผู้อื่นไม่เห็น
+    match /customers/{cid}/ruleDrafts/{id} {
+      allow read: if publisherOf(cid) || (inCustomer(cid) && verified() && resource.data.author == request.auth.uid);
+      allow create: if editorIn(cid) && request.resource.data.author == request.auth.uid
+        && request.resource.data.authorEmail == myEmail();
+      allow update: if editorIn(cid) && resource.data.author == request.auth.uid
+        && request.resource.data.author == request.auth.uid && request.resource.data.authorEmail == myEmail();
+      allow delete: if publisherOf(cid) || (verified() && resource.data.author == request.auth.uid);
+    }
+
+    // ===== หมวด: โครงการ =====
+    // อ่าน: Admin หรือสมาชิกที่ยอมรับแล้วเท่านั้น (ผู้ใช้ทั่วไป list โครงการไม่ได้ ต้อง get ตาม pid จาก access)
+    // สร้าง / ลบ: Admin (สร้างคู่กับ projectCodes ใน batch เดียว · สร้างโดยยังไม่มี projectAdmin) · แก้: ผู้ดูแลโครงการ / Admin ยกเว้น code
+    // projectAdmin: Admin เปลี่ยนได้ · ผู้ดูแลโครงการเปลี่ยนได้เฉพาะการส่งมอบให้ผู้อื่น (ล้างเป็นว่างไม่ได้) · ต้องผ่าน paChangeOk
+    match /customers/{cid}/projects/{pid} {
+      allow read: if canRead(cid, pid);
+      allow create: if isAdmin() && idOk(pid) && projectCodeOk(request.resource.data.code)
+        && existsAfter(/databases/$(database)/documents/customers/$(cid)/projectCodes/$(request.resource.data.code))
+        && getAfter(/databases/$(database)/documents/customers/$(cid)/projectCodes/$(request.resource.data.code)).data.pid == pid
+        && paOf(request.resource.data) == '';
+      allow update: if isPA(cid, pid) && request.resource.data.code == resource.data.code
+        && (paOf(request.resource.data) == paOf(resource.data)
+            || ((isAdmin() || (paOf(resource.data) == myEmail() && paOf(request.resource.data) != ''))
+                && paChangeOk(cid, pid)));
+      allow delete: if isAdmin();
+
+      // ----- สมาชิก / คำเชิญ -----
+      // อ่าน: ผู้ดูแลโครงการ / Admin และเจ้าของอีเมล (สมาชิกไม่เห็นอีเมลของคนอื่น)
+      // ผู้ดูแลโครงการ: เชิญ (pending) · เปลี่ยนบทบาทโดยคงสถานะ · เชิญอีกครั้ง (→ pending) · นำออก (ลบ) · ปลอม accepted ไม่ได้
+      //   จัดการได้เฉพาะสมาชิกบทบาท viewer / editor (ข้อตัดสินใจ 2026-12-17: เฉพาะ Admin ถอด / เปลี่ยนบทบาทผู้ดูแลโครงการ
+      //   และผู้ดูแลโครงการแต่งตั้งผู้ดูแลโครงการคนอื่นไม่ได้)
+      // ผู้ดูแลโครงการมีได้ 1 คน: บทบาท admin ต้องตรงกับ projectAdmin ของโครงการหลัง batch · ส่งมอบสิทธิ์ได้ (paHandover)
+      // ผู้ถูกเชิญ: ตอบได้ครั้งเดียวขณะ pending แก้ได้เฉพาะ status + respondedAt
+      // ทุกการเปลี่ยนต้องให้ access ของอีเมลนั้นตรงกับสถานะใหม่หลัง batch (ยอมรับ = เขียน member + access พร้อมกัน)
+      // Admin ย้ายสมาชิกจากระบบเดิมเป็น accepted ได้เฉพาะเมื่อ migratedFrom ชี้คำเชิญเดิมที่ accepted (บทบาทใหม่เลือกได้)
+      match /members/{email} {
+        allow read: if isPA(cid, pid) || (verified() && myEmail() == email);
+        allow create: if (isPA(cid, pid) && validPMember(cid, pid, email)
+                           && request.resource.data.status == 'pending' && !('migratedFrom' in request.resource.data)
+                           && (isAdmin() || paRole(request.resource.data.role))
+                           && paConsistentAfter(cid, pid, email, request.resource.data.role)
+                           && memberAccessOk(cid, pid, email, request.resource.data))
+                      || (isAdmin() && validPMember(cid, pid, email)
+                           && request.resource.data.status == 'accepted' && migratedOk(email)
+                           && paConsistentAfter(cid, pid, email, request.resource.data.role)
+                           && memberAccessOk(cid, pid, email, request.resource.data));
+        allow update: if (isPA(cid, pid) && validPMember(cid, pid, email)
+                           && (request.resource.data.status == resource.data.status || request.resource.data.status == 'pending')
+                           && request.resource.data.get('migratedFrom', null) == resource.data.get('migratedFrom', null)
+                           && (isAdmin() || (paRole(resource.data.role) && paRole(request.resource.data.role))
+                               || paHandover(cid, pid, email))
+                           && paConsistentAfter(cid, pid, email, request.resource.data.role)
+                           && memberAccessOk(cid, pid, email, request.resource.data))
+                      || (verified() && myEmail() == email && resource.data.status == 'pending'
+                           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+                           && request.resource.data.status in ['accepted', 'declined']
+                           && memberAccessOk(cid, pid, email, request.resource.data));
+        allow delete: if isPA(cid, pid) && (isAdmin() || paRole(resource.data.role)) && accessLacksAfter(cid, pid, email)
+          && (!existsAfter(projPath(cid, pid)) || paOf(getAfter(projPath(cid, pid)).data) != email);
+      }
+
+      // ----- ค่าตั้งของโครงการ -----
+      // rules = กฎที่โครงการเลือก: editor เพิ่มได้ นำออกไม่ได้ · ผู้ดูแลโครงการทำได้ทั้งหมด
+      // doc / cr: editor ขึ้นไป · ชื่อเอกสารอื่นใต้ config ไม่อนุญาต
+      // state (ระยะ 1 ชั่วคราว): ข้อมูลทั้งโครงการเป็นก้อนเดียว {kind, name, updatedAt, dataJSON} · อ่าน = สมาชิก · เขียน = editor ขึ้นไป
+      match /config/{name} {
+        allow read: if name in ['rules', 'doc', 'cr', 'state'] && canRead(cid, pid);
+        allow create: if name in ['rules', 'doc', 'cr', 'state'] && canEdit(cid, pid);
+        allow update: if name in ['rules', 'doc', 'cr', 'state']
+          && (isPA(cid, pid)
+              || (canEdit(cid, pid)
+                  && (name != 'rules'
+                      || request.resource.data.get('ids', {}).keys().hasAll(resource.data.get('ids', {}).keys()))));
+        allow delete: if name in ['rules', 'doc', 'cr', 'state'] && isPA(cid, pid);
+      }
+
+      // ----- Flow ที่เผยแพร่แล้ว -----
+      // อ่าน: สมาชิก · สร้าง / แก้ / ลบ: ผู้ดูแลโครงการ (editor ใช้ร่าง) · id เปลี่ยนไม่ได้ · rev เพิ่มทีละ 1
+      // แก้ได้ทันทีโดยไม่ต้องเขียน history (ข้อตัดสินใจ 2026-12-17) · หน้าเว็บเก็บ history เองได้เมื่อต้องการ
+      match /flows/{flowId} {
+        allow read: if canRead(cid, pid);
+        allow create: if isPA(cid, pid) && request.resource.data.id == flowId && request.resource.data.rev == 1
+          && existsAfter(/databases/$(database)/documents/customers/$(cid)/projects/$(pid)/flowKeys/$(flowId));
+        allow update: if isPA(cid, pid)
+          && request.resource.data.id == flowId && resource.data.id == flowId
+          && request.resource.data.rev == resource.data.rev + 1;
+        allow delete: if isPA(cid, pid);
+
+        match /history/{rev} {
+          allow read: if canRead(cid, pid);
+          allow create: if isPA(cid, pid)
+            && exists(/databases/$(database)/documents/customers/$(cid)/projects/$(pid)/flows/$(flowId))
+            && request.resource.data == get(/databases/$(database)/documents/customers/$(cid)/projects/$(pid)/flows/$(flowId)).data
+            && string(request.resource.data.rev) == rev;
+        }
+      }
+
+      // จอง Flow ID: editor ขึ้นไป · ลบได้เฉพาะผู้ดูแลโครงการเมื่อยังไม่มี Flow
+      match /flowKeys/{flowId} {
+        allow read: if canRead(cid, pid);
+        allow create: if canEdit(cid, pid) && request.resource.data.keys().hasOnly(['by', 'at', 'draftId'])
+          && request.resource.data.by == myEmail();
+        allow delete: if isPA(cid, pid)
+          && !exists(/databases/$(database)/documents/customers/$(cid)/projects/$(pid)/flows/$(flowId));
+      }
+
+      // ร่าง Flow: ผู้เขียนอ่าน / แก้ของตนเอง · ผู้ดูแลโครงการอ่านและลบได้ทุกฉบับ · ผู้อื่นไม่เห็น
+      match /drafts/{id} {
+        allow read: if isPA(cid, pid) || (canRead(cid, pid) && resource.data.author == request.auth.uid);
+        allow create: if canEdit(cid, pid) && request.resource.data.author == request.auth.uid
+          && request.resource.data.authorEmail == myEmail();
+        allow update: if canEdit(cid, pid) && resource.data.author == request.auth.uid
+          && request.resource.data.author == request.auth.uid && request.resource.data.authorEmail == myEmail();
+        allow delete: if isPA(cid, pid) || (verified() && resource.data.author == request.auth.uid);
+      }
+
+      // Scenario: อ่าน = สมาชิก · เขียน = editor ขึ้นไป (แก้ตรงตามแบบเดิม ไม่มีร่าง)
+      match /scenarios/{sid} {
+        allow read: if canRead(cid, pid);
+        allow write: if canEdit(cid, pid);
+      }
+    }
+
+    // ===== หมวด: บันทึกการย้ายข้อมูล =====
+    match /migrations/{runId} {
+      allow read, create, update: if isAdmin();
+      allow delete: if isAppOwner();
+    }
+
+    // =====================================================================
+    // ===== หมวด: กฎเดิม (คงไว้ตามเดิมทุกตัวอักษร จนถึงระยะที่เปลี่ยนเป็นอ่านอย่างเดียว) =====
+    // =====================================================================
+
+    // พื้นที่ส่วนตัว: เห็นเฉพาะเจ้าของบัญชี · เปิดเฉพาะ path ที่แอปใช้ (users/{uid}/rfb/{doc}) เพื่อไม่ให้ใครสร้าง collection อื่น
+    // เช่น "members" ปลอมในพื้นที่ของตัวเองแล้วให้ collection group query ของผู้อื่นค้นเจอ
+    match /users/{uid}/rfb/{doc} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // เอกสารของผู้ดูแล และโปรไฟล์ทีมแบบเดิม: เฉพาะเจ้าของ
+    match /teams/{owner} {
+      allow read, write: if isOwner(owner);
+    }
+    match /teams/{owner}/rfb/{doc} {
+      allow read, write: if isOwner(owner);
+    }
+
+    // ลูกค้า: เฉพาะเจ้าของ (สมาชิกได้ชื่อลูกค้าจากเอกสารคำเชิญของตัวเอง)
+    match /teams/{owner}/clients/{cid} {
+      allow read, delete: if isOwner(owner);
+      allow create, update: if isOwner(owner) && validClient(owner);
+    }
+
+    // คำเชิญ / สิทธิ์รายอีเมล
+    match /teams/{owner}/clients/{cid}/members/{email} {
+      allow read: if isOwner(owner) || (verified() && myEmail() == email);
+      // owner: เชิญใหม่ (pending) · เปลี่ยนสิทธิ์โดยคงสถานะเดิม · เชิญอีกครั้ง (กลับเป็น pending) · ปลอมสถานะ "ยอมรับแล้ว" ไม่ได้
+      allow create: if isOwner(owner) && validMember(owner, email) && request.resource.data.status == 'pending';
+      allow update: if (isOwner(owner) && validMember(owner, email)
+                         && (request.resource.data.status == resource.data.status || request.resource.data.status == 'pending'))
+                    // ผู้ถูกเชิญตอบได้ครั้งเดียวขณะ pending (ปฏิเสธแล้วเป็นที่สิ้นสุด จนกว่าผู้ดูแลจะเชิญอีกครั้ง)
+                    || (verified() && myEmail() == email && resource.data.status == 'pending'
+                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+                         && request.resource.data.status in ['accepted', 'declined']);
+      // ยกเลิกคำเชิญ / นำออก = ลบเอกสาร → ถอนสิทธิ์ทันที
+      allow delete: if isOwner(owner);
+    }
+
+    // ค้นหาคำเชิญของตัวเอง (collection group query: where email == <อีเมลของฉัน>)
+    // ใช้ได้ทั้ง path เดิม teams/{owner}/clients/{cid}/members/{email} และ path ใหม่ customers/{cid}/projects/{pid}/members/{email}
+    // collection ชื่อ members สร้างได้เฉพาะ 2 path นี้ เพราะ path อื่นไม่มี rule ให้เขียน
+    // หน้าเว็บยังตรวจ path ของทุกผลลัพธ์ซ้ำ (ต้องเป็นหนึ่งใน 2 path ข้างต้น และอีเมลท้าย path เป็นของฉัน)
+    // query ที่ไม่ได้กรองด้วยอีเมลของตัวเองถูกปฏิเสธทั้งหมด จึงอ่านคำเชิญ / อีเมลของคนอื่นไม่ได้
+    match /{path=**}/members/{email} {
+      allow read: if verified() && resource.data.email == myEmail();
+    }
+
+    // ข้อมูล (โปรไฟล์) ของลูกค้า: ต้องยอมรับคำเชิญแล้ว และตรวจสิทธิ์ของผู้เรียกเอง
+    match /teams/{owner}/clients/{cid}/rfb/{doc} {
+      allow read: if isOwner(owner) || accepted(owner, cid);
+      allow write: if isOwner(owner) || (accepted(owner, cid) && memberOf(owner, cid).role == 'editor');
+    }
+  }
+}
