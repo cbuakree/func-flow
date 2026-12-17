@@ -618,14 +618,43 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
 @media (max-width:640px){.scpick{grid-template-columns:1fr}.scfilters select{max-width:none;flex:1 1 140px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ===== หมวด: ลูกค้า → โครงการ (ระยะ 1): หน้าเข้าสู่ระบบ, แถบบน ลูกค้า / โครงการ / ป้ายบทบาท, หน้าการจัดการ ===== */
-/* หน้าเข้าสู่ระบบ: body.gate = ยังไม่เข้าสู่ระบบ ⇒ ซ่อนแอปทั้งหมด แสดงเฉพาะการ์ดเข้าสู่ระบบ */
+/* หน้าเข้าสู่ระบบ: body.gate = ยังไม่เข้าสู่ระบบ ⇒ ซ่อนแอปทั้งหมด แสดงเฉพาะหน้าเข้าสู่ระบบ
+   รูปแบบ (Ver 2026-12-17): พื้นเต็มจอ แสงเรืองสีหลักจากกึ่งกลางด้านบน วงแหวนจางรอบโลโก้ คอลัมน์กลางกว้างไม่เกิน 400 px
+   ปุ่ม Google แบบแคปซูลเต็มความกว้าง; ธีมสว่างใช้โครงเดียวกันบนพื้นสว่าง */
 body.gate>.wrap{display:none}
-.login{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+.login{display:none;position:relative;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px 56px;overflow:hidden;
+  background:radial-gradient(ellipse 60% 42% at 50% 0%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 72%),radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 60%),var(--bg)}
+:root[data-theme="light"] .login{background:radial-gradient(ellipse 60% 42% at 50% 0%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 72%),var(--bg)}
 body.gate>.login{display:flex}
-.lgcard{max-width:440px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 28px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.18)}
-.lgcard h1{margin:0;font-size:22px}
+/* จุดตารางจาง ๆ เป็นพื้นหลังตกแต่ง (ไม่รับการคลิก) */
+.lgbg{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:radial-gradient(ellipse 55% 50% at 50% 30%,#000,transparent 75%);mask-image:radial-gradient(ellipse 55% 50% at 50% 30%,#000,transparent 75%)}
+.lgcard{position:relative;z-index:1;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .lgcard p{margin:0}
-.lgcard #lgIn{font-size:15px;padding:10px 22px}
+/* โลโก้: ไอคอน Flow ในกรอบมุมมน + วงแหวนซ้อนจาง ๆ ด้านหลัง */
+.lgmark{position:relative;width:76px;height:76px;margin:28px 0 22px;display:grid;place-items:center}
+.lgrings{position:absolute;left:50%;top:50%;width:260px;height:260px;transform:translate(-50%,-50%);pointer-events:none;color:var(--accent);opacity:.55}
+.lgicon{position:relative;width:76px;height:76px;border-radius:22px;display:grid;place-items:center;color:var(--accent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 26%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 8%,transparent),0 12px 32px color-mix(in srgb,var(--accent) 22%,transparent)}
+.lgbrand{font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--accent)}
+.lgcard h1{margin:10px 0 0;font-size:32px;line-height:1.25;font-weight:700;color:var(--ink)}
+.lgdesc{margin-top:10px!important;font-size:14.5px;line-height:1.65;color:var(--muted);max-width:340px;text-wrap:balance}
+/* ปุ่มเข้าสู่ระบบด้วย Google: แคปซูลเต็มความกว้าง สูง 52 px โลโก้ G สีมาตรฐานในวงกลมขาว */
+.lgcard .lgbtn{margin-top:30px;width:100%;min-height:52px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+  display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 22px 8px 8px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;
+  box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 30%,transparent);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+.lgcard .lgbtn[hidden]{display:none}
+.lgcard .lgbtn{position:relative;padding:8px 56px}
+.lgbtn .g{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.lgcard .lgbtn:hover{filter:brightness(1.08);box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 42%,transparent);transform:translateY(-1px)}
+.lgcard .lgbtn:active{transform:translateY(0);filter:brightness(.96)}
+.lgcard .lgbtn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,var(--ink));outline-offset:3px}
+.lgnote{margin-top:16px!important;font-size:12.5px;line-height:1.6;color:var(--muted)}
+/* ข้อความหมายเหตุขึ้นบรรทัดใหม่ที่ "·" เท่านั้นเมื่อจอแคบ */
+.lgnote>span{display:inline-block}
+.lgmsg{margin-top:6px!important;font-size:12px;color:var(--muted);opacity:.85;min-height:1.5em}
+.lgver{position:absolute;left:0;right:0;bottom:16px;margin:0;text-align:center;font-size:11px;color:var(--muted);opacity:.7;font-family:var(--mono)}
+@media (max-width:480px){.lgcard h1{font-size:28px}.lgrings{width:220px;height:220px}.login{padding:32px 22px 52px}}
+@media (prefers-reduced-motion:reduce){.lgcard .lgbtn:hover{transform:none}}
 /* โหมดโครงการ (body.pjmode): ซ่อนส่วนของโปรไฟล์ / พื้นที่เดิม; โหมดข้อมูลเดิม: ซ่อนส่วนของโครงการ */
 body.pjmode .pfonly{display:none!important}
 body:not(.pjmode) .pjonly{display:none!important}
@@ -657,13 +686,24 @@ body:not(.pjmode) .pjonly{display:none!important}
      (body.gate ตั้งไว้ตั้งแต่ต้นเพื่อไม่ให้เห็นแอประหว่างโหลด; ลิงก์ Claude artifact เดิมเอา gate ออกตอนเริ่มทำงาน) ===== -->
 <body class="gate">
 <div class="login" id="loginPage" aria-label="เข้าสู่ระบบ">
+  <!-- พื้นหลังตกแต่ง (จุดตารางจาง ๆ) -->
+  <div class="lgbg" aria-hidden="true"></div>
   <section class="lgcard">
-    <h1>Rules &amp; Flow Builder</h1>
-    <p class="help">เครื่องมือเขียนกฎทางธุรกิจ Flow และ Scenario ของลูกค้าแต่ละโครงการ</p>
-    <p>กรุณาเข้าสู่ระบบด้วยบัญชี Google ที่ได้รับเชิญ เพื่อเปิดข้อมูลของลูกค้าและโครงการที่คุณได้รับสิทธิ์</p>
-    <button id="lgIn" class="primary" hidden>🔑 เข้าสู่ระบบด้วย Google</button>
-    <p class="help" id="lgMsg" role="status">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
+    <!-- โลโก้: วงแหวนซ้อนจาง ๆ + ไอคอน Flow (กล่องเริ่ม → Decision → 2 ทาง) วาดด้วย SVG -->
+    <div class="lgmark" aria-hidden="true">
+      <svg class="lgrings" viewBox="0 0 260 260" fill="none" stroke="currentColor"><circle cx="130" cy="130" r="62" stroke-opacity=".35"/><circle cx="130" cy="130" r="88" stroke-opacity=".22" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="130" cy="130" r="114" stroke-opacity=".12"/><circle cx="130" cy="42" r="2.5" fill="currentColor" stroke="none" fill-opacity=".5"/><circle cx="218" cy="130" r="2" fill="currentColor" stroke="none" fill-opacity=".35"/><circle cx="68" cy="192" r="2" fill="currentColor" stroke="none" fill-opacity=".3"/></svg>
+      <span class="lgicon"><svg width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="3" width="14" height="8" rx="3"/><path d="M20 11v4"/><path d="M20 15l6 5-6 5-6-5z"/><path d="M14 20H8v7M26 20h6v7"/><circle cx="8" cy="31.5" r="4"/><rect x="27.5" y="27.5" width="9" height="8" rx="2"/></svg></span>
+    </div>
+    <p class="lgbrand">Rules &amp; Flow Builder</p>
+    <h1>เข้าสู่ระบบ</h1>
+    <p class="lgdesc">เข้าถึงกฎทางธุรกิจ Flow และ Scenario ของลูกค้าและโครงการที่คุณได้รับสิทธิ์</p>
+    <!-- ปุ่มเข้าสู่ระบบด้วย Google (ใช้ฟังก์ชันเดียวกับปุ่ม 🔑 บนแถบบน) + โลโก้ G สีมาตรฐาน -->
+    <button id="lgIn" class="lgbtn" type="button" hidden><span class="g" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="t">เข้าสู่ระบบด้วย Google</span></button>
+    <p class="lgnote"><span>ใช้บัญชี Google ที่ได้รับคำเชิญ ·</span> <span>ผู้ที่ยังไม่มีสิทธิ์โปรดติดต่อผู้ดูแลระบบ</span></p>
+    <p class="lgmsg" id="lgMsg" role="status">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
   </section>
+  <!-- Ver ของหน้า (คัดลอกจาก Ver stamp บนแถบบนตอนเริ่มทำงาน) -->
+  <p class="lgver" id="lgVer"></p>
 </div>
 
 <!-- ===== หมวด: โครงหน้า HTML (แถบบนสุด, แถบเมนูด้านซ้ายตามขั้นงาน, พื้นที่เนื้อหา: ข้อมูลโครงการ / กฎ / Flow / Scenario / เอกสาร / นำเข้า / การจัดการ) ===== -->
@@ -672,7 +712,7 @@ body:not(.pjmode) .pjonly{display:none!important}
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 16:54</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 17:38</span></h1>
     </div>
     <!-- โหมดโครงการ (ระยะ 1): ลูกค้า ▾ (ลูกค้าที่มีสิทธิ์ · Admin เห็นทั้งหมด) · โครงการ ▾ (เฉพาะโครงการที่เป็นสมาชิก · Admin เห็นทั้งหมด) · ป้ายบทบาท -->
     <span id="pjBox" class="ctxgrp pjonly"><label class="pflabel" for="pjCust">ลูกค้า</label><select id="pjCust" class="field wssel" aria-label="ลูกค้า" title="ลูกค้าที่คุณมีสิทธิ์ · ระบบจำลูกค้าที่เลือกล่าสุดในเครื่องนี้"></select><label class="pflabel" for="pjProj">โครงการ</label><select id="pjProj" class="field wssel" aria-label="โครงการ" title="เห็นเฉพาะโครงการที่คุณได้รับมอบหมาย"></select><span id="roleBadge" class="rbadge" title="บทบาทของคุณในโครงการนี้"></span></span>
@@ -6191,6 +6231,8 @@ async function fbInit(){
 }
 // pfInit: เริ่มที่เก็บโปรไฟล์: GitHub Pages → Firebase; ลิงก์ Claude → ที่เก็บของ Claude; แล้วโหลดรายการโปรไฟล์
 async function pfInit(){
+  // หน้าเข้าสู่ระบบแสดง Ver เดียวกับแถบบน
+  { const v=document.querySelector(".brand .ver"); if (v && $("#lgVer")) $("#lgVer").textContent=v.textContent; }
   try{
     if (!window.claude?.use && FB_CONFIG) await fbInit();
     else if (window.claude?.use){
