@@ -625,7 +625,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 11:16</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 11:21</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
@@ -3361,15 +3361,17 @@ $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลั
   const meta = [state.info.client, state.info.project, state.info.ver&&("Version "+state.info.ver), new Date().toISOString().slice(0,10)].filter(Boolean).join("  ·  ");
   for (let n=0; n<tiles.length; n++){ const t=tiles[n], multi=tiles.length>1;
     const png = await svgToPng(L.svg, multi ? {crop:t, extra:laneStrip(L,t)} : {}); const im = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=png.dataUrl; });
-    const k = im.naturalWidth/png.w, head=Math.round(HEADY*k), pad=Math.round(PADX*k);
-    const c=document.createElement("canvas"); c.width=im.naturalWidth+pad*2; c.height=im.naturalHeight+head+Math.round(PADB*k); const g=c.getContext("2d");
+    const k = im.naturalWidth/png.w, head=Math.round(HEADY*k), pad=Math.round(PADX*k), s=pg.s/k;
+    // หน้าเดียว (พิมพ์ 1 หน้าแล้วอ่านได้): เว้นที่ว่างระหว่างหัวกระดาษกับภาพ ให้ภาพอยู่กึ่งกลางแนวตั้งของพื้นที่ใต้หัวกระดาษ (ผู้ใช้กำหนด 2026-12-17)
+    const baseH=im.naturalHeight+head+Math.round(PADB*k), extra = multi ? 0 : Math.max(0, Math.floor((pg.PH-2*M)/s - baseH));
+    const c=document.createElement("canvas"); c.width=im.naturalWidth+pad*2; c.height=baseH+extra; const g=c.getContext("2d");
     g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height);
     g.fillStyle="#18242f"; g.font=`bold ${Math.round(18*k)}px ${FONT_FAMILY}`; g.fillText(`${fl.id}  ${fl.name}`, pad, Math.round(30*k));
     g.fillStyle="#333333"; g.font=`${Math.round(12*k)}px ${FONT_FAMILY}`;
     g.fillText([meta, multi && `หน้า ${n+1}/${tiles.length} · แถว ${t.r}/${t.rows} คอลัมน์ ${t.c}/${t.cols}`].filter(Boolean).join("  ·  "), pad, Math.round(50*k));
-    g.drawImage(im, pad, head);
+    g.drawImage(im, pad, head+Math.floor(extra/2));
     if (n) pdf.addPage(pg.f, pg.o);
-    const s = pg.s/k; pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG", multi ? M : (pg.PW-c.width*s)/2, M, c.width*s, c.height*s);
+    pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG", multi ? M : (pg.PW-c.width*s)/2, M, c.width*s, c.height*s);
   }
   await saveFile(flowPdfName(fl), pdf.output("blob"));
 }));
@@ -3402,7 +3404,8 @@ async function flowPdfFit(L, fl){
   const {jsPDF}=window.jspdf, pdf=new jsPDF({orientation:pg.o, unit:"mm", format:"a3"});
   pdf.addImage(hc.toDataURL("image/jpeg",0.9), "JPEG", M, M, pg.CW, hh);
   const w=L.W*pg.s, h=L.H*pg.s;
-  pdf.addImage(im.dataUrl, "JPEG", M+(pg.CW-w)/2, M+hh, w, h);
+  // ภาพ Flow อยู่กึ่งกลางพื้นที่ว่างใต้หัวกระดาษ ทั้งแนวนอนและแนวตั้ง (ผู้ใช้กำหนด 2026-12-17) หัวกระดาษคงอยู่ด้านบน
+  pdf.addImage(im.dataUrl, "JPEG", M+(pg.CW-w)/2, M+hh+Math.max(0, (pg.CH0-hh-h)/2), w, h);
   await saveFile(flowPdfName(fl), pdf.output("blob"));
 }
 // renderLegend: วาดคำอธิบายสัญลักษณ์ใต้แผนภาพ (กลุ่มละคอลัมน์)
