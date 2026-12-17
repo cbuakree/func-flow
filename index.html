@@ -625,7 +625,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-16 15:10</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 10:50</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
@@ -964,6 +964,9 @@ const ctRich = t => ctParse(t).some(b=>!["p","gap"].includes(b.t));
 /* one-line summary for narrow table cells: the title line (or first line) */
 // ctBrief(t): คืนข้อความสรุปหนึ่งบรรทัด (บรรทัดหัวเรื่องหรือบรรทัดแรก / แถวแรกของตาราง) สำหรับช่องตารางที่แคบ
 const ctBrief = t => { const b=ctParse(t).find(x=>x.t!=="gap"); return b ? (b.text || (b.rows||[[]])[0].join(" | ")) : ""; };
+// ctMore(t): คืน true เมื่อข้อความมีโครงสร้างและมีเนื้อหามากกว่าบรรทัดสรุป (ctBrief) ที่ช่องตารางแสดงอยู่แล้ว
+// ใช้ตัดสินว่าต้องมีแถวรายละเอียดในเอกสารหรือไม่ (QA-28: ข้อความบรรทัดเดียว "เงื่อนไข…" ไม่ต้องมีแถวซ้ำ)
+const ctMore = t => { if (!ctRich(t)) return false; const B=ctParse(t).filter(x=>x.t!=="gap"); return B.length>1 || (B[0]?.t==="table" && B[0].rows.length>1); };
 // ctHTML: แปลงข้อความเงื่อนไขเป็น HTML สำหรับแสดงบนจอ/กล่อง Note/PDF (หัวข้อตัวหนา bullet ตาราง และกรอบตัวอย่าง)
 function ctHTML(t){
   const B=ctParse(t); let h="", inEx=false, ul=false;
@@ -3871,12 +3874,12 @@ function scTplModal(){
 /* Export: every scenario (both types) in the import layout, so the file can be edited and imported back */
 // scStepNames: ชื่อขั้นตอนของแถว ("F01-03 ชื่อขั้น" บรรทัดละขั้น) สำหรับคอลัมน์อ่านอย่างเดียว
 const scStepNames = r => scArr(r.steps).map(t=>{ const s=stepById(t); return s ? `${t} ${s.name||""}`.trim() : t; }).join("\n");
-// scExportData: แปลง Scenario เป็นแถวตามรูปแบบไฟล์นำเข้า {e2e, e2eHead, tc, sign} (Flow เขียนเฉพาะแถวที่เปลี่ยน Flow)
+// scExportData: แปลง Scenario เป็นแถวตามรูปแบบไฟล์นำเข้า {e2e, e2eHead, tc, sign} (E2E: Flow เขียนเฉพาะแถวที่เปลี่ยน Flow; System: แถวแรก = Flow ของ Test Case, แถวอื่น = Flow ของแถวเอง เพื่อให้นำเข้ากลับได้ครบ QA-29)
 function scExportData(list){
   const e2e=[], e2eHead=[], tc=[];
   list.forEach(sc=>{ if (sc.type==="E2E"){ e2eHead.push({scen:sc.name, objective:sc.objective, mains:sc.mains, site:sc.site, env:sc.env, round:sc.round, priority:sc.priority, precondition:sc.precondition, initialDocs:sc.initialDocs, plannedDate:sc.plannedDate, owner:sc.owner, status:sc.status, signoffBy:sc.signoffBy, signoffDate:sc.signoffDate, remark:sc.remark, sid:sc.id});
       let last=""; (sc.rows||[]).forEach((r,i)=>{ const f=r.flow&&r.flow!==last ? r.flow : ""; if (r.flow) last=r.flow; e2e.push({...r, scen:sc.name, flow:f, stepRef:scTxt(r.steps), rule:scTxt(r.rules), sid:i?"":sc.id, _names:scStepNames(r)}); }); }
-    else (sc.rows||[]).forEach((r,i)=>tc.push({...r, tc:sc.name, stepRef:scTxt(r.steps), rule:scTxt(r.rules), flow:i?"":sc.flow, ...(i?{}:{main:sc.main, caseType:sc.caseType, priority:sc.priority, ruleTarget:scTxt(sc.ruleTarget), precondition:sc.precondition, sid:sc.id, status:sc.status}), _names:scStepNames(r)})); });
+    else (sc.rows||[]).forEach((r,i)=>tc.push({...r, tc:sc.name, stepRef:scTxt(r.steps), rule:scTxt(r.rules), flow:i?(r.flow||""):sc.flow, ...(i?{}:{main:sc.main, caseType:sc.caseType, priority:sc.priority, ruleTarget:scTxt(sc.ruleTarget), precondition:sc.precondition, sid:sc.id, status:sc.status}), _names:scStepNames(r)})); });
   return {e2e, e2eHead, tc, sign:(state.signoff||[]).map(x=>({...x}))};
 }
 // scXlsx: ส่งออก Scenario ทั้งหมด (หรือ list) เป็น Excel Test Scenarios หลังเลือกภาษา
@@ -3911,7 +3914,7 @@ function scParseBook(wbk){
       SC_TC.filter(c=>c.lvl).forEach(c=>{ const vals=rows.map(r=>String(r[c.k]||"").trim()); lv[c.k]=vals.find(Boolean)||"";
         const k2=vals.findIndex((v,i)=>v && v!==lv[c.k] && i>vals.findIndex(Boolean)); if (k2>=0) pre.push({sev:"W", code:"A06", row:k2, msg:`${c.th} ต่างจากแถวแรก ("${vals[k2]}" ≠ "${lv[c.k]}") ใช้ค่าจากแถวแรก`}); });
       const sc={id:lv.sid, type:"SYS", name:rows[0].tc.trim(), main:lv.main, flow:lv.flow, caseType:lv.caseType, priority:lv.priority, ruleTarget:tokSplit(lv.ruleTarget), precondition:lv.precondition, status:lv.status, source:"import",
-        rows:rows.map((o,i)=>{ const r=rowOf(o); r.flow = i && o.flow && o.flow.trim()!==lv.flow ? o.flow : ""; return r; })};
+        rows:rows.map(o=>{ const r=rowOf(o); r.flow = String(o.flow||"").trim(); return r; })};
       list.push({sc, xrows:rows.map(xr), sheet:TC.sheet, pre}); }); }
   const sign=(SG?.rows||[]).filter(r=>r.role||r.name).map(r=>{ const x=Object.fromEntries(SC_SIGN.map(c=>[c.k, r[c.k]||""])); x.role=scListFix(x.role, SC_L.SignRole); if (!SC_L.SignRole.includes(x.role)) file.push({sev:"W", msg:`ชีท "${SG.sheet}" แถว ${xr(r)}: บทบาท "${x.role}" ไม่อยู่ในรายการ (${SC_L.SignRole.join(", ")})`}); return x; });
   return {list, file, sign, US, found:!!(ST||TC||SG), sheets:wbk.SheetNames};
@@ -4220,7 +4223,8 @@ function scDocGroups(){
     .sort((a,b)=>a.type===b.type ? a.title.localeCompare(b.title) : a.type==="SYS" ? -1 : 1);
 }
 // scOverall: ผลรวมของ Scenario (มี Fail → Fail, มี Blocked → Blocked, ทุกแถว Pass/N/A → Pass, ไม่เช่นนั้น Not Run)
-const scOverall = sc => { const R=(sc.rows||[]).map(r=>r.result||"Not Run"); return R.includes("Fail") ? "Fail" : R.includes("Blocked") ? "Blocked" : R.some(x=>x==="Not Run") ? "Not Run" : R.length ? "Pass" : "Not Run"; };
+// ผ่าน (Pass) เฉพาะเมื่อทุกแถวเป็น Pass หรือ N/A และมี Pass อย่างน้อย 1 แถว (OBS-6, ผู้ใช้ 2026-12-17); ทุกแถว N/A = "N/A"
+const scOverall = sc => { const R=(sc.rows||[]).map(r=>r.result||"Not Run"); return R.includes("Fail") ? "Fail" : R.includes("Blocked") ? "Blocked" : R.some(x=>x==="Not Run") ? "Not Run" : R.includes("Pass") ? "Pass" : R.length ? "N/A" : "Not Run"; };
 // scSigners: ผู้ลงนามของเอกสารกลุ่ม g (ของฟังก์ชันนั้น + ที่ใช้กับทุกเอกสาร) ครบทุกบทบาท (ไม่มีชื่อ = แถวว่างให้เซ็น)
 function scSigners(g){ const mine=(state.signoff||[]).filter(x=>!String(x.main||"").trim() || (g.main && nmEq(mainKey(x.main), g.main)) || (g.key==="E2E|*" && /^e2e/i.test(String(x.main||""))));
   const out=[]; SC_L.SignRole.forEach(role=>{ const L=mine.filter(x=>x.role===role); (L.length?L:[{role}]).forEach(x=>out.push(x)); }); return out; }
@@ -4918,7 +4922,7 @@ const ruleCell = (r,k) => k==="impl" ? [r.impl, ctCell(r.implDetail)].filter(Boo
 // CT_RULE_F = ช่องของกฎที่อาจเป็นข้อความเงื่อนไขยาว (พิมพ์เต็มในแถวรายละเอียดใต้แถวของกฎ)
 const CT_RULE_F = [["cond","Condition (IF)"],["action","Action (THEN)"],["exception","Exception"],["implDetail","Implementation Detail"]], CT_STEP_F = [["desc","รายละเอียด"],["note","Flow Note"]];
 // ctItems: รายการช่องข้อความแบบมีโครงสร้างของกฎ/ขั้นตอน [{r, k, l = ชื่อช่อง, v = ข้อความ}]
-const ctItems = (list, F) => list.flatMap(r=>F.filter(([k])=>ctRich(r[k])).map(([k,l])=>({r, k, l, v:r[k]})));
+const ctItems = (list, F) => list.flatMap(r=>F.filter(([k])=>ctMore(r[k])).map(([k,l])=>({r, k, l, v:r[k]})));
 // ctRowHTML: แถวรายละเอียดเต็มความกว้าง (colspan n คอลัมน์) ใต้แถวของกฎ/ขั้นตอน x สำหรับ PDF; ป้าย "รายละเอียดเงื่อนไข · <ID>" + หัวข้อตัวหนาต่อช่อง + ข้อความเงื่อนไข
 // F = ช่องที่ตรวจ (CT_RULE_F / CT_STEP_F); ไม่มีข้อความมีโครงสร้าง = คืนค่าว่าง (ไม่มีแถว)
 const ctRowHTML = (x, F, n) => { const L=ctItems([x], F); return L.length ? `<tr class="ctrow"><td colspan="${n}"><div class="ctrow-l">รายละเอียดเงื่อนไข · ${esc(x.id)}</div><div class="fm-rd">${L.map(c=>`<div class="fm-rdi"><div class="fm-rdh">${esc(c.l)}</div>${ctHTML(c.v)}</div>`).join("")}</div></td></tr>` : ""; };
@@ -5018,9 +5022,11 @@ function reportHTML(flows, legendImg){ RPT_SOLO = [];
   const i=state.info;
   const infoRows = INFO_FIELDS.filter(f=>f.k!=="title").map(f=>`<tr><td class="k">${esc(f.th)} (${esc(f.en)})</td><td>${esc(i[f.k])}</td></tr>`).join("");
   const SR=specRules(), G=ruleGroups(SR);
-  const rules = SR.length ? `<div class="blk"><h3>สรุปฟังก์ชัน (Function Summary)</h3><table><thead><tr><th>Main Function (กฎหลัก)</th><th>Sub Function (กฎย่อย)</th><th>Rule ID</th></tr></thead><tbody>${G.map((g,n)=>(g.subs.length?g.subs:[{sub:"-",n:g.rules.length,ids:g.rules.map(r=>r.id).join(", ")}]).map((x,k)=>`<tr><td>${k?"":`<b>1.${n+1} ${esc(g.main)}</b>`}</td><td>${esc(x.sub)}</td><td style="white-space:nowrap">${esc(x.ids)}</td></tr>`).join("")).join("")}</tbody></table></div>` + G.map((g,n)=>`<div class="blk"><h3>1.${n+1} ${esc(g.main)}</h3></div><table><thead><tr>${RPT_RULE.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${g.rules.map(r=>`<tr>${RPT_RULE.map(([k])=>`<td${k==="id"?' style="white-space:nowrap"':""}>${esc(ruleCell(r,k))}</td>`).join("")}</tr>`+ctRowHTML(r, CT_RULE_F, RPT_RULE.length)).join("")}</tbody></table>`).join("") : `<p>ไม่มีข้อมูล</p>`;
-  const fl = flows.map((f,n)=>`${f.gHead?`<div class="blk"><h3>${f.gNo} ${esc(f.gHead)} <span style="font-weight:400;color:#5b6b78">(${f.gN} Flow)</span></h3></div>`:""}${f.pics.some(p=>p.solo)?"":`<div class="blk"><h4>${f.sec} ${esc(f.id)} ${esc(f.name)}</h4></div>`}${f.pics.map(p=>p.solo ? `<div class="blk solo" data-solo="${RPT_SOLO.push({...p, title:`${f.sec} ${f.id} ${f.name}`, cap:`ภาพ Flow ${f.id} ${f.name} (ทั้ง Flow ย่อให้พอดี 1 หน้า)`})-1}" style="height:4px"></div>`
-      : `<div class="blk fig"><img src="${p.dataUrl}" alt="" style="width:${Math.round(p.dw)}px;height:auto"><div class="cap">ภาพ Flow ${esc(f.id)} ${esc(f.name)}</div></div>`).join("")}<table><thead><tr>${RPT_STEP.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${f.steps.map(s=>`<tr>${RPT_STEP.map(([k])=>`<td>${esc(k==="desc"?ctCell(s[k]):s[k])}</td>`).join("")}</tr>`+ctRowHTML(s, CT_STEP_F, RPT_STEP.length)).join("")}</tbody></table>`).join("");
+  const rules = SR.length ? `<div class="blk"><h3>สรุปฟังก์ชัน (Function Summary)</h3><table><thead><tr><th>Main Function (กฎหลัก)</th><th>Sub Function (กฎย่อย)</th><th>Rule ID</th></tr></thead><tbody>${G.map((g,n)=>(g.subs.length?g.subs:[{sub:"-",n:g.rules.length,ids:g.rules.map(r=>r.id).join(", ")}]).map((x,k)=>`<tr><td>${k?"":`<b>1.${n+1} ${esc(g.main)}</b>`}</td><td>${esc(x.sub)}</td><td>${String(x.ids||"").split(/,\s*/).filter(Boolean).map(id=>`<span style="white-space:nowrap">${esc(id)}</span>`).join(", ")}</td></tr>`).join("")).join("")}</tbody></table></div>` + G.map((g,n)=>`<div class="blk"><h3>1.${n+1} ${esc(g.main)}</h3></div><table><thead><tr>${RPT_RULE.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${g.rules.map(r=>`<tr>${RPT_RULE.map(([k])=>`<td${k==="id"?' style="white-space:nowrap"':""}>${esc(ruleCell(r,k))}</td>`).join("")}</tr>`+ctRowHTML(r, CT_RULE_F, RPT_RULE.length)).join("")}</tbody></table>`).join("") : `<p>ไม่มีข้อมูล</p>`;
+  // ภาพหน้าเดี่ยว: หัวข้อกลุ่ม 2.g ย้ายไปพิมพ์บนหน้าภาพ (pre) ไม่ค้างท้ายหน้าก่อนหน้า (QA-25)
+  const fl = flows.map((f,n)=>{ const solo=f.pics.some(p=>p.solo), gh=f.gHead?`${f.gNo} ${f.gHead} (${f.gN} Flow)`:"";
+    return `${f.gHead && !solo?`<div class="blk"><h3>${f.gNo} ${esc(f.gHead)} <span style="font-weight:400;color:#5b6b78">(${f.gN} Flow)</span></h3></div>`:""}${solo?"":`<div class="blk"><h4>${f.sec} ${esc(f.id)} ${esc(f.name)}</h4></div>`}${f.pics.map(p=>p.solo ? `<div class="blk solo" data-solo="${RPT_SOLO.push({...p, pre:gh?[gh]:[], title:`${f.sec} ${f.id} ${f.name}`, cap:`ภาพ Flow ${f.id} ${f.name} (ทั้ง Flow ย่อให้พอดี 1 หน้า)`})-1}" style="height:4px"></div>`
+      : `<div class="blk fig"><img src="${p.dataUrl}" alt="" style="width:${Math.round(p.dw)}px;height:auto"><div class="cap">ภาพ Flow ${esc(f.id)} ${esc(f.name)}</div></div>`).join("")}<table><thead><tr>${RPT_STEP.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${f.steps.map(s=>`<tr>${RPT_STEP.map(([k])=>`<td>${esc(k==="desc"?ctCell(s[k]):s[k])}</td>`).join("")}</tr>`+ctRowHTML(s, CT_STEP_F, RPT_STEP.length)).join("")}</tbody></table>`; }).join("");
   return `<div class="blk"><h1>${esc(i.title||"Business Rules & Process Flow")}</h1><div class="meta">${esc([i.client,i.project,i.ver&&("Version "+i.ver),i.date].filter(Boolean).join(" · "))}</div><table><tbody>${infoRows}</tbody></table></div>
   <div class="blk"><h2>1. กฎทางธุรกิจ (Business Rules)</h2></div>${rules}
   <div class="blk"><h2>2. ขั้นตอนงานและ Flow (Process Flows)</h2>${legendImg?`<div class="fig"><img src="${legendImg.dataUrl}" alt="" style="width:${Math.round(legendImg.w*0.8)}px"></div>`:""}</div>${fl || "<p>ไม่มีข้อมูล</p>"}`;
@@ -5063,7 +5069,9 @@ async function reportPdf(html, name, o={}){
   rep.querySelectorAll(".blk").forEach(el=>{ if (!el.hasAttribute("data-nobr") && !el.parentElement.closest("td")) breaks.push(rr(el).t); });
   TB.forEach(T=>{ if (!T.hd && !T.el.hasAttribute("data-nobr") && !T.box.hasAttribute("data-nobr")) breaks.push(T.tt);
     T.rows.forEach((tr,i)=>{ const nx=T.rows[i+1]; if (!nx || !nx.classList.contains("ctrow")) breaks.push(rr(tr).b); }); });
-  breaks = breaks.filter(y=>y>0 && !TB.some(T=>T.fit && y>T.t+1 && y<T.b-1)).sort((a,b)=>a-b);
+  // HG = หัวข้อนอกตาราง: ตัดหน้าระหว่างหัวข้อกับเนื้อหาแรกที่ตามมาไม่ได้ (ไม่มีหัวข้อค้างท้ายหน้า QA-25) จุดตัดจึงย้ายไปเหนือหัวข้อ
+  const HG = [...rep.querySelectorAll("h1,h2,h3,h4,h5")].filter(h=>!h.closest("td")).map(rr);
+  breaks = breaks.filter(y=>y>0 && !TB.some(T=>T.fit && y>T.t+1 && y<T.b-1) && !HG.some(h=>y>h.t+1 && y<=h.b+40)).sort((a,b)=>a-b);
   // fine = จุดตัดสำรองเมื่อแถวเดียวสูงเกิน 1 หน้า: ระหว่างบรรทัดของข้อความในช่อง (แถวตารางย่อย, หัวข้อ, bullet, ย่อหน้า)
   const fine = [...rep.querySelectorAll("td tr, td .ct > *, td .ct-ex > *, td .fm-rdh, td .fm-rdref, td .ct-ul > li, td .fm-li")].map(el=>el.tagName==="TR" ? rr(el).b : rr(el).t).filter(y=>y>0).sort((a,b)=>a-b);
   const solos=[...rep.querySelectorAll(".solo")].map(el=>{ const b=el.getBoundingClientRect(); return {a:b.top-top0, b:b.bottom-top0, S:RPT_SOLO[+el.dataset.solo]}; });
@@ -5078,15 +5086,21 @@ async function reportPdf(html, name, o={}){
   const txtImg = (text, wMm, hMm, pt, o={}) => { const k=8, c=document.createElement("canvas"); c.width=Math.round(wMm*k); c.height=Math.round(hMm*k); const g=c.getContext("2d");
     g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.fillStyle=o.color||"#1a1a1a"; g.font=`${o.bold?"bold ":""}${Math.round(pt*0.3528*k)}px ${FONT_FAMILY}`; g.textBaseline="middle"; g.textAlign=o.center?"center":"left";
     let t=text; while (t.length>4 && g.measureText(t).width>c.width) t=t.slice(0,-2); if (t!==text) t=t.slice(0,-1)+"…"; g.fillText(t, o.center?c.width/2:0, c.height/2); return c.toDataURL("image/png"); };
+  // jpgOf: ภาพ Flow หน้าเดี่ยวเป็น JPEG พื้นขาว ความละเอียดไม่เกิน ~200 DPI ตามขนาดที่พิมพ์ (wMm × hMm) แทน PNG เต็มขนาด (QA-24: ไฟล์ PDF เล็กลงมาก)
+  const jpgOf = async (url, wMm, hMm) => { const im=new Image(); im.src=url; await (im.decode?.() ?? new Promise(r=>{ im.onload=r; }));
+    const k=Math.min(1, (wMm/25.4*200)/im.naturalWidth, (hMm/25.4*200)/im.naturalHeight), c=document.createElement("canvas"); c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.imageSmoothingQuality="high"; g.drawImage(im,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.9); };
   let n=0;
   for (const pg of pages){
-    if (pg.solo){ const S=pg.solo, TH=9; let CAP=7; const fit=o=>{ const PW=o==="p"?210:297, PH=o==="p"?297:210, cw=PW-2*M, ch=PH-2*M-6-TH-CAP; return {o, PW, PH, cw, ch, s:Math.min(cw/S.dw, ch/S.dh)}; };
+    // S.pre = หัวข้อที่อยู่ติดก่อนภาพหน้าเดี่ยว (เช่น "2.1 <Main> (1 Flow)", "2.2 Process Flow") พิมพ์บนหน้าภาพ เหนือชื่อ Flow (QA-25)
+    if (pg.solo){ const S=pg.solo, PRE=(S.pre||[]).length*9, TH=9+PRE; let CAP=7; const fit=o=>{ const PW=o==="p"?210:297, PH=o==="p"?297:210, cw=PW-2*M, ch=PH-2*M-6-TH-CAP; return {o, PW, PH, cw, ch, s:Math.min(cw/S.dw, ch/S.dh)}; };
       let F=[fit("l"), fit("p")].sort((a,b)=>b.s-a.s)[0];
       const small = F.s < SPEC_READ_MM; if (small){ CAP=12; F=[fit("l"), fit("p")].sort((a,b)=>b.s-a.s)[0]; }   // OBS-1: text below ~8 pt ⇒ say where the readable picture is
       const iw=S.dw*F.s, ih=S.dh*F.s;
       if (n) pdf.addPage("a4", F.o==="p"?"portrait":"landscape"); else if (F.o!==(P?"p":"l")){ pdf.addPage("a4", F.o==="p"?"portrait":"landscape"); pdf.deletePage(1); }
-      pdf.addImage(txtImg(S.title, F.cw, TH, 13, {bold:1, color:"#13263a"}), "PNG", M, M, F.cw, TH);
-      pdf.addImage(S.dataUrl, "PNG", M+(F.cw-iw)/2, M+TH, iw, ih);
+      (S.pre||[]).forEach((t,j)=>pdf.addImage(txtImg(t, F.cw, 9, 14, {bold:1, color:"#13263a"}), "PNG", M, M+j*9, F.cw, 9));
+      pdf.addImage(txtImg(S.title, F.cw, 9, 13, {bold:1, color:"#13263a"}), "PNG", M, M+PRE, F.cw, 9);
+      pdf.addImage(await jpgOf(S.dataUrl, iw, ih), "JPEG", M+(F.cw-iw)/2, M+TH, iw, ih);
       pdf.addImage(txtImg(S.cap, F.cw, 7, 9, {center:1, color:"#333333"}), "PNG", M, M+TH+ih+1, F.cw, 7);
       if (small) pdf.addImage(txtImg(SPEC_READ_NOTE, F.cw, 5, 8, {center:1, color:"#555555"}), "PNG", M, M+TH+ih+7, F.cw, 5);
     } else { const [a,b]=[pg.a,pg.b];
@@ -5130,9 +5144,11 @@ function wLines(v, w){
 // wRows: รวมแถวตาราง Word (array ของ XML แถว); o.h = ความสูงโดยประมาณของแต่ละแถว (twip), o.tw = ความกว้างตาราง, o.pair = แถวที่ต้องอยู่กับแถวถัดไป
 // ตารางที่พอดี 1 หน้า (ประมาณ) ⇒ ทุกแถวยกเว้นแถวสุดท้ายได้ keepNext (Word ยกทั้งตารางไปหน้าถัดไป); ตารางยาวเกิน 1 หน้า ⇒ keepNext เฉพาะแถวหัว
 // และแถวที่ต้องอยู่กับแถวถัดไป (แถวกฎ/ขั้นตอน + แถวรายละเอียด) ให้ Word ตัดระหว่างแถวตามปกติ
+// แถวที่ประมาณว่าสูงเกิน ~80% ของหน้า (แถวรายละเอียดเงื่อนไข / Rule details ยาว) ไม่ใส่ cantSplit ให้ Word ตัดแถวนั้นข้ามหน้าได้
+// (Word ตัดเนื้อหาส่วนเกินทิ้งเมื่อแถว cantSplit สูงกว่า 1 หน้า: QA-23) แถวอื่นยังไม่แยกข้ามหน้าเหมือนเดิม
 function wRows(R, o={}){
   const usable = (o.tw||0) > 10500 ? 9900 : 14800, H = (o.h||[]).reduce((a,x)=>a+x, 0), fits = H <= usable-800;
-  return R.map((x,i)=>i<R.length-1 && (fits || (o.pair||[])[i] || (o.hdr||[])[i]) ? wKeep(x) : x).join("");
+  return R.map((x,i)=>{ const y = (o.h||[])[i] > usable*0.8 ? x.replace("<w:cantSplit/>","") : x; return i<R.length-1 && (fits || (o.pair||[])[i] || (o.hdr||[])[i]) ? wKeep(y) : y; }).join("");
 }
 // dTable: ตาราง Word (หัวตารางพื้นน้ำเงินเข้มตัวขาว ซ้ำทุกหน้า แถวไม่แยกหน้า ตารางไม่แบ่งข้ามหน้าหากพอดี 1 หน้า) widths เป็น twip
 // แถวที่เป็น {ct:[{l, v}], id} (จาก ctRowDocx) = แถวรายละเอียดเต็มความกว้าง (gridSpan ทุกคอลัมน์ พื้นสีอ่อน อยู่หน้าเดียวกับแถวของกฎ/ขั้นตอนด้านบน)
@@ -5162,13 +5178,14 @@ const sectBreak = o => `<w:p><w:pPr><w:spacing w:after="0"/>${sectXML(o)}</w:pPr
 // dSoloFlow: ภาพ Flow ที่ใหญ่เกินเนื้อหา → section ใหม่ของตัวเอง (แนวนอนหรือตั้งตามที่ภาพใหญ่กว่า) ย่อให้พอดีหน้า
 // พร้อมหัวข้อ คำบรรยาย และหมายเหตุภาพเล็กเกินอ่าน (OBS-1); คืนค่า XML ของ Word
 // base = แนวของหน้าข้อความรอบภาพ ("l" เอกสาร Spec, "p" เอกสารตามแบบฟอร์ม)
-function dSoloFlow(rid, n, p, title, cap, base="l"){
+// pre = XML หัวข้อที่อยู่ติดก่อนภาพ (เช่น 2.g / 2.2 Process Flow) วางต่อจากตัวแบ่ง section บนหน้าเดียวกับภาพ (QA-25)
+function dSoloFlow(rid, n, p, title, cap, base="l", pre=""){
   // room: พื้นที่ภาพบนหน้า A4 (นิ้ว) ตามแนว o และสัดส่วนย่อ s
-  const IN=914400, room=o=>{ const PW=o==="p"?8.27:11.69, PH=o==="p"?11.69:8.27, cw=PW-1.5, ch=PH-1.39-1.25; return {o, cw, ch, s:Math.min(cw*IN/(p.dw*9525), ch*IN/(p.dh*9525))}; };
+  const nPre=(pre.match(/<w:p>/g)||[]).length, IN=914400, room=o=>{ const PW=o==="p"?8.27:11.69, PH=o==="p"?11.69:8.27, cw=PW-1.5, ch=PH-1.39-1.25-nPre*0.45; return {o, cw, ch, s:Math.min(cw*IN/(p.dw*9525), ch*IN/(p.dh*9525))}; };
   const F=[room("l"), room("p")].sort((a,b)=>b.s-a.s)[0];
   const small = F.s*25.4/96 < SPEC_READ_MM, ch = small ? F.ch-0.25 : F.ch;   // mm per drawing px at this scale (1 px = 1/96 in)
   const k = Math.min(F.cw*IN/(p.dw*9525), ch*IN/(p.dh*9525));
-  return sectBreak(base) + para(title,{style:"Heading3"}) + dImage(rid, n, p.dw, p.dh, F.cw, ch, true) + para(cap,{color:"333333",sz:16,jc:"center",after:0})
+  return sectBreak(base) + pre + para(title,{style:"Heading3"}) + dImage(rid, n, p.dw, p.dh, F.cw, ch, true) + para(cap,{color:"333333",sz:16,jc:"center",after:0})
     + (k*25.4/96 < SPEC_READ_MM ? para(SPEC_READ_NOTE,{color:"555555",sz:15,jc:"center",after:0}) : "") + sectBreak(F.o);
 }
 // dImage: XML รูปภาพในบรรทัดของ Word (ย่อให้ไม่เกิน mwIn × mhIn นิ้ว; up=true ขยายได้)
@@ -5184,17 +5201,18 @@ $("#btnDocx").addEventListener("click", e => busy(e.currentTarget, "กำลั
   body += para([i.client,i.project,i.ver&&("Version "+i.ver),i.date].filter(Boolean).join(" · "),{color:"333333",after:200});
   body += dTable(null, INFO_FIELDS.filter(f=>f.k!=="title").map(f=>[`${f.th} (${f.en})`, i[f.k]||""]), [3400,10600]);
   body += para("1. กฎทางธุรกิจ (Business Rules)",{style:"Heading1"});
-  const SR=specRules(); if (SR.length){ const G=ruleGroups(SR), W=[850,1350,1450,1050,2050,2250,1150,1350,1650,850];
+  const SR=specRules(); if (SR.length){ const G=ruleGroups(SR), W=[850,1350,1450,1050,1950,2100,1150,1350,1600,1150];
     body += para("สรุปฟังก์ชัน (Function Summary)",{style:"Heading2"}) + dTable(["Main Function (กฎหลัก)","Sub Function (กฎย่อย)","Rule ID"], G.flatMap((g,n)=>(g.subs.length?g.subs:[{sub:"-",ids:g.rules.map(r=>r.id).join(", ")}]).map((x,k)=>[k?"":`1.${n+1} ${g.main}`, x.sub, x.ids])), [3600,7400,3000]);
     G.forEach((g,n)=>{ body += para(`1.${n+1} ${g.main}`,{style:"Heading2"}) + dTable(RPT_RULE.map(c=>c[1]), g.rules.flatMap(r=>[RPT_RULE.map(([k])=>ruleCell(r,k)), ctRowDocx(r, CT_RULE_F)].filter(Boolean)), W); }); }
   else body += para("ไม่มีข้อมูล");
   body += para("2. ขั้นตอนงานและ Flow (Process Flows)",{style:"Heading1"});
   { const lg = await svgToPng(legendSVG()); zip.file("word/media/legend.png", lg.dataUrl.split(",")[1], {base64:true}); rels.push(`<Relationship Id="rIdLegend" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/legend.png"/>`); body += dImage("rIdLegend", 900, lg.w*0.8, lg.h*0.8); }
   flows.forEach((f,n)=>{
-    if (f.gHead) body += para(`${f.gNo} ${f.gHead} (${f.gN} Flow)`,{style:"Heading2"});
-    if (!f.pics.some(p=>p.solo)) body += para(`${f.sec} ${f.id} ${f.name}`,{style:"Heading3"});
+    // ภาพหน้าเดี่ยว: หัวข้อกลุ่ม 2.g ย้ายไปอยู่ใน section ของภาพ (หลังตัวแบ่ง section) ไม่ค้างท้ายหน้าก่อนหน้า (QA-25)
+    const solo=f.pics.some(p=>p.solo), gh = f.gHead ? para(`${f.gNo} ${f.gHead} (${f.gN} Flow)`,{style:"Heading2"}) : "";
+    if (!solo) body += gh + para(`${f.sec} ${f.id} ${f.name}`,{style:"Heading3"});
     f.pics.forEach((p,j)=>{ const id=`${n+1}_${j+1}`, rid="rIdImg"+id; zip.file(`word/media/flow${id}.png`, p.dataUrl.split(",")[1], {base64:true}); rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/flow${id}.png"/>`);
-      body += p.solo ? dSoloFlow(rid, 1000+(n+1)*100+j, p, `${f.sec} ${f.id} ${f.name}`, `ภาพ Flow ${f.id} ${f.name} (ทั้ง Flow ย่อให้พอดี 1 หน้า)`)
+      body += p.solo ? dSoloFlow(rid, 1000+(n+1)*100+j, p, `${f.sec} ${f.id} ${f.name}`, `ภาพ Flow ${f.id} ${f.name} (ทั้ง Flow ย่อให้พอดี 1 หน้า)`, "l", j ? "" : gh)
         : dImage(rid, 1000+(n+1)*100+j, p.dw, p.dh) + para(`ภาพ Flow ${f.id} ${f.name}`,{color:"333333",sz:16,jc:"center",after:160}); });
     body += dTable(RPT_STEP.map(c=>c[1]), f.steps.flatMap(s=>[RPT_STEP.map(([k])=>k==="desc"?ctCell(s[k]):(s[k]||"")), ctRowDocx(s, CT_STEP_F)].filter(Boolean)), [950,600,2900,1100,1300,1100,1900,1150,3000]);
   });
@@ -5299,7 +5317,7 @@ function fmFRs(flows, pad){ let n=0; return flows.flatMap(f=>fmGroups(f).frs.map
 // พิมพ์เต็มใน FR แรกที่พบ {head, t}; FR ถัดไปได้บรรทัดอ้างอิง {ref} "<Rule ID> · <ช่อง>: ดูรายละเอียดที่ FR-xx"; seen = Map "rule|ช่อง" → รหัส FR
 // ข้อความธรรมดาไม่ใส่ (สรุปอยู่ในแถว Business rules แล้ว); คืนค่า {cts:[...]} หรือ null เมื่อไม่มีอะไรแสดง
 function fmRuleDetail(fr, seen){
-  const L = fr.rules.flatMap(r=>CT_RULE_F.filter(([k])=>ctRich(r[k])).map(([k,l])=>{ const key=r.id+"|"+k, at=seen.get(key);
+  const L = fr.rules.flatMap(r=>CT_RULE_F.filter(([k])=>ctMore(r[k])).map(([k,l])=>{ const key=r.id+"|"+k, at=seen.get(key);
     if (at && at!==fr.id) return {ref:`${r.id} · ${l}: ดูรายละเอียดที่ ${at}`};
     seen.set(key, fr.id); return {head:`${r.id} ${fmOne(r.name)} · ${l}`, t:r[k]}; }));
   return L.length ? {cts:L} : null;
@@ -5332,15 +5350,14 @@ async function frdModel(){
   const FR=fmFRs(flows, 2), pics=await fmPics(flows), title=S.main || i.title || "Functional Requirements", systems=fmUniq(flows.flatMap(f=>state.steps.filter(s=>flowOf(s)===f.id).map(s=>s.system)));
   const B=[], seen=new Map(), multi=flows.length>1;
   B.push({k:"band", kick:"FUNCTIONAL REQUIREMENT DOCUMENT (FRD)", title, sub:flows.map(f=>f.name||f.id).join(" / "), foot:[[cl||FM_BL, systems.join(" ↔ ")].filter(Boolean).join("  |  "), ""]});
-  B.push({k:"kv", title:"Document Information", w:[28,72], rows:[["Document No.",""],["Project",i.project||""],["Version",i.ver||""],["Date",i.date||""],["Prepared by",i.by||""],["Reviewed by",""],["Systems",systems.join(", ")]]});
-  B.push({k:"h", t:"Revision History"}, {k:"t", head:["Version","Date","Author","Description of change"], w:[12,16,22,50], rows:[[i.ver||"", i.date||"", "", "จัดทำจาก Rules & Flow Builder"],["","","",""]]});
+  // Project / Version / 1.2 Scope / 2.1 Process Summary เว้นว่างให้ผู้ใช้กรอกเองใน Word (ผู้ใช้ 2026-12-17)
+  B.push({k:"kv", title:"Document Information", w:[28,72], rows:[["Document No.",""],["Project",""],["Version",""],["Date",i.date||""],["Prepared by",i.by||""],["Reviewed by",""],["Systems",systems.join(", ")]]});
+  B.push({k:"h", t:"Revision History"}, {k:"t", head:["Version","Date","Author","Description of change"], w:[12,16,22,50], rows:[["", i.date||"", "", "จัดทำจาก Rules & Flow Builder"],["","","",""]]});
   B.push({k:"h", t:"Approval"}, {k:"t", tall:true, head:["Role","Name","Signature","Date"], w:[34,28,22,16], rows:["Business Owner (ลูกค้า)","Key User (ลูกค้า)","Functional Consultant","Project Manager"].map(r=>[r,"","",""])});
   B.push({k:"h", t:"1. Introduction"}, {k:"h2", t:"1.1 Purpose"}, {k:"blank", n:3});
-  B.push({k:"h2", t:"1.2 Scope"}, {k:"ul", items:FR.map(x=>`${x.id} ${x.title}`)});
+  B.push({k:"h2", t:"1.2 Scope"}, {k:"blank", n:3});
   B.push({k:"h2", t:"1.3 Definitions and Abbreviations"}, {k:"t", head:["Term","Definition"], w:[24,76], rows:[["",""],["",""],["",""],["",""]]});
-  B.push({k:"h", t:"2. Business Process Overview"}, {k:"h2", t:"2.1 Process Summary"});
-  flows.forEach(f=>{ const L=fmGroups(f); const names=(L.frs.length>1 || L.frs[0]?.head ? L.frs.map(g=>g.title) : L.steps.map(s=>fmOne(s.name)));
-    B.push({k:"p", t:(multi?`${f.id} ${f.name||""}: `:"")+names.join(" → ")}); });
+  B.push({k:"h", t:"2. Business Process Overview"}, {k:"h2", t:"2.1 Process Summary"}, {k:"blank", n:3});
   B.push({k:"h2", t:"2.2 Process Flow"}); flows.forEach((f,n)=>{ const p=pics.get(f.id); B.push(p ? {k:"fig", pic:p, title:`${f.id} ${f.name||""}`, cap:`Figure ${n+1}: ${f.name||f.id}`} : {k:"shot", t:`ภาพ Flow ${f.id} ${f.name||""}`}); });
   B.push({k:"h2", t:"2.3 Process Step Description"}); flows.forEach(f=>{ if (multi) B.push({k:"h3", t:`${f.id} ${f.name||""}`}); B.push(fmStepTable(f, "frd")); });
   B.push({k:"h", t:"3. Functional Requirements"}, {k:"h2", t:"3.1 Requirement Summary"}, {k:"t", head:["ID","Requirement","Priority","Source"], w:[12,52,14,22], rows:FR.map(x=>[x.id, x.title, "", x.src])});
@@ -5353,7 +5370,7 @@ async function frdModel(){
       ["Alternative flow",alt.length?{ol:alt, pre:"A"}:""],["Exception flow",exc.length?{ol:exc, pre:"E"}:""],["Post-condition",""],["Interface",x.iface.join(", ")],["Business rules",x.ruleLines.length?{ol:x.ruleLines, bul:1}:""], ...(rd?[["Rule details",rd]]:[])]}); });
   B.push({k:"h", t:"4. Interface Requirements"}, {k:"t", head:["Transaction","Trigger","Target Document","Direction","Note"], w:[28,14,22,14,22], rows:[["","","","",""],["","","","",""],["","","","",""],["","","","",""]]});
   B.push({k:"h", t:"5. User Interface"}); FR.forEach((x,n)=>B.push({k:"h3", t:`${n+1}. หน้าจอ ${x.title}`}, {k:"shot", t:"แทรกภาพหน้าจอ"}));
-  return {blocks:B, footer:`Document No.: ${FM_BL} | ${title} (Version ${i.ver||FM_BL})`, name:`FRD_${fmSafe(cl||"Client")}_${fmSafe(S.main||"All")}`};
+  return {blocks:B, footer:`Document No.: ${FM_BL} | ${title} (Version ${FM_BL})`, name:`FRD_${fmSafe(cl||"Client")}_${fmSafe(S.main||"All")}`};
 }
 
 /* ---------- SRS ---------- */
@@ -5462,7 +5479,7 @@ async function crModel(){
   B.push({k:"h", t:"5. ผลการพิจารณา (Decision)"}, {k:"kv", w:[22,78], rows:[["ผลการพิจารณา","☐ Approved   ☐ Approved with Conditions   ☐ Rejected   ☐ Deferred"],["เงื่อนไข / หมายเหตุ","\n"]]});
   B.push({k:"h", t:"6. การลงนาม (Approval)"}, {k:"p", t:"เมื่อได้รับการอนุมัติ การเปลี่ยนแปลงนี้ถือเป็นส่วนหนึ่งของข้อกำหนดโครงการ และส่งผลต่อขอบเขต ระยะเวลา และค่าใช้จ่ายตามที่ระบุในเอกสารฉบับนี้"},
     fmSign(`${cl||"ลูกค้า"} – Customer`, [["ผู้ขอเปลี่ยนแปลง (Requester)",""],["ผู้อนุมัติ (Approver)",""]]),
-    fmSign("ผู้ส่งมอบ – Vendor", [["ผู้ประเมิน (Function Consultant)",""],["ผู้บริหารโครงการ (Project Manager)",""]]));
+    fmSign("ผู้ส่งมอบ – Vendor", [["ผู้ประเมิน (Functional Consultant)",""],["ผู้บริหารโครงการ (Project Manager)",""]]));
   return {blocks:B, footer:`CR No.: ${FM_BL} | ${i.project||i.title||FM_BL} | Version ${FM_BL}`, name:`CR_${fmSafe(cl||"Client")}${i.project?"_"+fmSafe(i.project):""}`};
 }
 
@@ -5485,8 +5502,14 @@ function fmHTML(M){ RPT_SOLO=[];
     + (b.title?`<tr><td class="${/fr/.test(cls||"")?"fm-fr":"fm-tt"}" colspan="${n}">${esc(b.title)}</td></tr>`:"") + (b.head?`<tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>`:"") + `</thead><tbody>`
     + b.rows.map(r=>r.band!=null ? `<tr class="fm-gb"><td colspan="${n}">${esc(r.band)}</td></tr>` : `<tr>${r.map((v,j)=>`<td${KV&&j%2===0?' class="k"':""}${j===r.length-1&&r.length<n?` colspan="${n-r.length+1}"`:""}>${fmCellH(v)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`; };
   /* a heading stays with the start of the next block: that block's first page-break point is switched off (data-nobr) */
+  // หัวข้อที่อยู่ติดก่อนภาพ Flow หน้าเดี่ยว (solo) ไม่พิมพ์ในเนื้อหา แต่ย้ายไปพิมพ์บนหน้าภาพ (b.pre) เพื่อไม่ให้ค้างท้ายหน้า (QA-25)
+  const BL=[]; let pend=[];
+  M.blocks.forEach(b=>{ if (["h","h2","h3"].includes(b.k)){ pend.push(b); return; }
+    if (b.k==="fig" && b.pic.solo && pend.length){ BL.push({...b, pre:pend.map(x=>x.t)}); pend=[]; return; }
+    BL.push(...pend, b); pend=[]; });
+  BL.push(...pend);
   let keep=false;
-  return `<div class="fmd">` + M.blocks.map(b=>{ const h=fmBlockH(b), k=keep; keep=["h","h2","h3"].includes(b.k); return k ? h.replace('<div class="blk','<div data-nobr class="blk').replace("<table","<table data-nobr") : h; }).join("") + `</div>`;
+  return `<div class="fmd">` + BL.map(b=>{ const h=fmBlockH(b), k=keep; keep=["h","h2","h3"].includes(b.k); return k ? h.replace('<div class="blk','<div data-nobr class="blk').replace("<table","<table data-nobr") : h; }).join("") + `</div>`;
   // fmBlockH: HTML ของบล็อกหนึ่งบล็อก
   function fmBlockH(b){
     if (b.k==="band") return `<div class="blk fm-band${b.slim?" slim":""}"><div class="fm-bm"><div>${b.kick?`<div class="fm-kick">${esc(b.kick)}</div>`:""}<div class="fm-title">${esc(b.title)}</div>${b.sub?`<div class="fm-sub">${esc(b.sub)}</div>`:""}</div>${b.side?`<div class="fm-side">${b.side.map(esc).join("<br>")}</div>`:""}</div>${b.foot?`<div class="fm-bf"><span>${esc(b.foot[0])}</span><span>${esc(b.foot[1])}</span></div>`:""}</div>`;
@@ -5498,7 +5521,7 @@ function fmHTML(M){ RPT_SOLO=[];
     if (b.k==="blank") return Array.from({length:b.n||2},()=>`<div class="blk"><p class="fm-p fm-bl">${FM_LINE}</p></div>`).join("");
     if (b.k==="ul") return b.items.map(t=>`<div class="blk"><div class="fm-li"><span>•</span>${esc(t)}</div></div>`).join("");
     if (b.k==="shot") return `<div class="blk"><div class="fm-shot">${esc(b.t)}</div></div>`;
-    if (b.k==="fig"){ const p=b.pic; return p.solo ? `<div class="blk solo" data-solo="${RPT_SOLO.push({...p, title:b.title, cap:b.cap+" (ทั้ง Flow ย่อให้พอดี 1 หน้า)"})-1}" style="height:4px"></div>`
+    if (b.k==="fig"){ const p=b.pic; return p.solo ? `<div class="blk solo" data-solo="${RPT_SOLO.push({...p, pre:b.pre||[], title:b.title, cap:b.cap+" (ทั้ง Flow ย่อให้พอดี 1 หน้า)"})-1}" style="height:4px"></div>`
       : `<div class="blk fig"><img src="${p.dataUrl}" alt="" style="width:${Math.round(p.dw)}px;height:auto"><div class="cap">${esc(b.cap)}</div></div>`; }
     if (b.k==="kv") return `<div class="blk">${tbl(b,"kv")}</div>`;
     if (b.k==="fr") return `<div class="blk">${tbl({w:[22,78], title:b.title, rows:b.rows},"kv fr")}</div>`;
@@ -5540,27 +5563,28 @@ function fmTblX(b, kind){
 }
 // fmDocx: แปลงโครงเอกสาร M เป็น XML เนื้อหา Word (ภาพ Flow ใส่ลง zip + rels); ภาพใหญ่ใช้ dSoloFlow แบบหน้าแนวตั้งรอบภาพ
 function fmDocx(M, zip, rels){
-  let body="", pic=0;
+  // pend = XML หัวข้อที่ยังไม่วาง: หากบล็อกถัดไปเป็นภาพ Flow หน้าเดี่ยว หัวข้อย้ายไปอยู่ใน section ของภาพ (dSoloFlow pre) ไม่ค้างท้ายหน้า (QA-25)
+  let body="", pic=0, pend="";
   M.blocks.forEach(b=>{
+    const H = b.k==="h" ? "Heading1" : b.k==="h2" ? "Heading2" : b.k==="h3" ? "Heading3" : "";
+    if (H){ pend+=para(b.t,{style:H}); return; }
+    const solo = b.k==="fig" && b.pic.solo, pre = solo ? pend : ""; if (!solo) body+=pend; pend="";
     if (b.k==="band"){ const W=b.side?[Math.round(FM_TW*0.6), FM_TW-Math.round(FM_TW*0.6)]:[FM_TW], T=(t,o)=>`<w:p><w:pPr><w:spacing w:after="${o.after??20}"/>${o.jc?`<w:jc w:val="${o.jc}"/>`:""}</w:pPr>${run(t,{color:o.color||"FFFFFF", b:o.b, sz:o.sz})}</w:p>`;
       const left=(b.kick?T(b.kick,{sz:16, b:1, color:"9CC3E6"}):"")+T(b.title,{sz:b.slim?32:36, b:1, after:40})+(b.sub?T(b.sub,{sz:19, color:"D6E2EE"}):"")+(b.foot?`<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="5D7A99"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="${FM_TW-200}"/></w:tabs><w:spacing w:before="120" w:after="0"/></w:pPr>${run(b.foot[0],{color:"FFFFFF", b:1, sz:18})}<w:r><w:tab/></w:r>${run(b.foot[1],{color:"FFFFFF", sz:18})}</w:p>`:"");
       const cell=(inner,w)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${FM_NAVY}"/><w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
       body+=`<w:tbl><w:tblPr><w:tblW w:w="${FM_TW}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="160" w:type="dxa"/><w:left w:w="200" w:type="dxa"/><w:bottom w:w="160" w:type="dxa"/><w:right w:w="200" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid><w:tr>${cell(left,W[0])}${b.side?cell(b.side.map(t=>T(t,{sz:17, jc:"right", b:1})).join(""),W[1]):""}</w:tr></w:tbl>`+para("",{after:160}); }
-    else if (b.k==="h") body+=para(b.t,{style:"Heading1"});
-    else if (b.k==="h2") body+=para(b.t,{style:"Heading2"});
-    else if (b.k==="h3") body+=para(b.t,{style:"Heading3"});
     else if (b.k==="p") body+=para(b.t,{after:120});
     else if (b.k==="note") body+=`<w:p><w:pPr><w:shd w:val="clear" w:color="auto" w:fill="EEF3F7"/><w:spacing w:after="160"/></w:pPr>${b.r.map(x=>run(x.t,{b:x.b, sz:18})).join("")}</w:p>`;
     else if (b.k==="blank") for (let k=0;k<(b.n||2);k++) body+=para(FM_LINE,{color:"777777", after:60});
     else if (b.k==="ul") b.items.forEach(t=>{ body+=`<w:p><w:pPr><w:spacing w:after="40"/><w:ind w:left="360" w:hanging="220"/></w:pPr>${run("• "+t)}</w:p>`; });
     else if (b.k==="shot") body+=fmTblX({w:[100], rows:[[{r:[{t:`[ ${b.t} ]`}]}]], tall:true}, "t").replace('<w:trHeight w:val="700"/>','<w:trHeight w:val="2200"/>').replace(/<w:tblBorders>[\s\S]*?<\/w:tblBorders>/, `<w:tblBorders>${["top","left","bottom","right"].map(k=>`<w:${k} w:val="dashed" w:sz="6" w:color="9AA8B4"/>`).join("")}</w:tblBorders>`);
     else if (b.k==="fig"){ const p=b.pic, id=++pic, rid="rIdFm"+id; zip.file(`word/media/fm${id}.png`, p.dataUrl.split(",")[1], {base64:true}); rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/fm${id}.png"/>`);
-      body += p.solo ? dSoloFlow(rid, 2000+id, p, b.title, b.cap+" (ทั้ง Flow ย่อให้พอดี 1 หน้า)", "p") : dImage(rid, 2000+id, p.dw, p.dh, 6.7, 8.6) + para(b.cap,{color:"333333", sz:16, jc:"center", after:160}); }
+      body += p.solo ? dSoloFlow(rid, 2000+id, p, b.title, b.cap+" (ทั้ง Flow ย่อให้พอดี 1 หน้า)", "p", pre) : dImage(rid, 2000+id, p.dw, p.dh, 6.7, 8.6) + para(b.cap,{color:"333333", sz:16, jc:"center", after:160}); }
     else if (b.k==="kv") body+=fmTblX(b,"kv");
     else if (b.k==="fr") body+=fmTblX({w:[22,78], title:b.title, rows:b.rows},"fr");
     else body+=fmTblX(b,"t");
   });
-  return body;
+  return body+pend;
 }
 // FM_DOCS = เอกสารตามแบบฟอร์มทั้ง 4 ชนิด {ชื่อ, คำอธิบาย, ตัวสร้างโครงเอกสาร}
 const FM_DOCS = {
