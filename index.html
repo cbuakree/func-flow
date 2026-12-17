@@ -625,7 +625,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 11:09</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 11:16</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
@@ -795,9 +795,9 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
         <div class="exgo"><button id="scXlsx" class="primary" title="ส่งออกทุก Scenario พร้อมผลทดสอบ แก้แล้วนำเข้ากลับได้">⤓ Excel</button></div></section>
       <section class="excard" id="exBkCard" data-ro><span class="exg">ข้อมูล</span><b class="ext">สำรองข้อมูลทั้งหมด</b><span class="exd">ทุกโปรไฟล์ของพื้นที่นี้ + ข้อมูลที่เปิดอยู่ เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง</span>
         <div class="exgo"><button id="pfBackup" class="primary" data-ro title="ดาวน์โหลดข้อมูลทั้งหมด (ทุกโปรไฟล์ + ข้อมูลที่เปิดอยู่) เป็นไฟล์ .json เพื่อย้ายไปเครื่องอื่นหรือเก็บสำรอง">⤓ .json</button></div></section>
-      <section class="excard" id="exFlowCard"><span class="exg">Flow</span><b class="ext">ภาพ Flow</b><span class="exd">Flow chart ทีละ Flow · PDF ขนาดอ่านได้ (Flow ยาวแบ่งหลายหน้า A3) หรือไฟล์ draw.io แก้ไขต่อได้ · ใช้ทิศทางและ Lane ตามที่ตั้งไว้ในหน้า Flow</span>
-        <div class="exscope"><label class="help exflow">Flow <select class="field" id="exFlow" aria-label="Flow ที่จะส่งออก"></select></label></div>
-        <div class="exgo"><button id="flowPdf" class="primary" title="ส่งออก Flow chart ที่เลือกเป็น PDF (ใช้เส้นที่จัดไว้ · Flow ยาวแบ่งหลายหน้า A3)">⤓ PDF</button><button id="flowDrawio" title="ส่งออก Flow ที่เลือกเป็นไฟล์ draw.io (.drawio) แก้ไขต่อใน draw.io / diagrams.net ได้">⤓ draw.io</button></div></section>
+      <section class="excard" id="exFlowCard"><span class="exg">Flow</span><b class="ext">ภาพ Flow</b><span class="exd">Flow chart ทีละ Flow · PDF ทั้ง Flow ใน 1 หน้า หรือแบบอ่านง่าย (Flow ยาวแบ่งหลายหน้า A3) หรือไฟล์ draw.io แก้ไขต่อได้ · ใช้ทิศทางและ Lane ตามที่ตั้งไว้ในหน้า Flow</span>
+        <div class="exscope"><label class="help exflow">Flow <select class="field" id="exFlow" aria-label="Flow ที่จะส่งออก"></select></label><label class="help exflow" title="พอดี 1 หน้า = ทั้ง Flow อยู่ในหน้าเดียว (A4 หรือ A3) ย่อให้พอดี ขยายดูใน PDF ได้ · อ่านง่าย = ขนาดตัวอักษรพิมพ์อ่านได้ Flow ยาวแบ่งหลายหน้า A3">รูปแบบ PDF <select class="field" id="exFlowMode" aria-label="รูปแบบ PDF ของภาพ Flow"><option value="fit">พอดี 1 หน้า</option><option value="read">อ่านง่าย (แบ่งหลายหน้า A3)</option></select></label></div>
+        <div class="exgo"><button id="flowPdf" class="primary" title="ส่งออก Flow chart ที่เลือกเป็น PDF ตามรูปแบบ PDF ที่เลือก (ใช้เส้นที่จัดไว้)">⤓ PDF</button><button id="flowDrawio" title="ส่งออก Flow ที่เลือกเป็นไฟล์ draw.io (.drawio) แก้ไขต่อใน draw.io / diagrams.net ได้">⤓ draw.io</button></div></section>
       <section class="excard docout" id="docOut"><span class="exg">เอกสาร</span><b class="ext">เอกสาร Spec</b><span class="exd">Functional Spec: สรุปฟังก์ชัน กฎทางธุรกิจ และ Flow · จะส่งออก <b id="docCount"></b></span>
         <div class="exscope"><details class="exmore" id="docScope"><summary>เลือกขอบเขต / ตรวจโครงเอกสาร ▾</summary><div id="docOutline"></div></details></div>
         <div class="exgo" id="docAct"><button id="btnPdf" class="primary">⤓ PDF</button><button id="btnDocx" class="primary">⤓ Word</button></div></section>
@@ -3349,6 +3349,8 @@ $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลั
   const area = (f,o) => { const [a,b]=SZ[f], PW=o==="landscape"?a:b, PH=o==="landscape"?b:a; return {f, o, PW, PH, CW:PW-2*M, CH:PH-2*M}; };
   const opts = [["a4","landscape"],["a4","portrait"],["a3","landscape"],["a3","portrait"]].map(([f,o])=>{ const A=area(f,o); return {...A, s:Math.min(A.CW/(L.W+2*PADX), A.CH/(L.H+HEADY+PADB))}; });
   let pg = opts.find(x=>x.s>=FLOW_MIN_MM), tiles;
+  // รูปแบบ "พอดี 1 หน้า" และพิมพ์ 1 หน้าแล้วอ่านไม่ได้ = ย่อทั้ง Flow ลง A3 หน้าเดียว (flowPdfFit); อ่านได้ = 1 หน้าแบบเดิม
+  if (!pg && flowPdfMode()==="fit") return flowPdfFit(L, fl);
   if (pg){ pg.s=Math.min(pg.s, 0.6); tiles=[{x:0, y:0, w:L.W, h:L.H}]; }
   // เลือกแนว A3 ที่ตัดกล่องน้อยที่สุด → ไม่มีหน้าแถบแคบ (< 15%) → จำนวนหน้าน้อยที่สุด (QA-21)
   else { const c = ["landscape","portrait"].map(o=>{ const A=area("a3",o); return {...A, s:FLOW_MIN_MM, T:flowTiles(L, Math.floor(A.CW/FLOW_MIN_MM)-2*PADX, Math.floor(A.CH/FLOW_MIN_MM)-HEADY-PADB)}; });
@@ -3369,8 +3371,40 @@ $("#flowPdf").addEventListener("click", e => busy(e.currentTarget, "กำลั
     if (n) pdf.addPage(pg.f, pg.o);
     const s = pg.s/k; pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG", multi ? M : (pg.PW-c.width*s)/2, M, c.width*s, c.height*s);
   }
-  await saveFile(`${fileBase()}_${fl.id.replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"_")}_Flow.pdf`, pdf.output("blob"));
+  await saveFile(flowPdfName(fl), pdf.output("blob"));
 }));
+// flowPdfName: ชื่อไฟล์ PDF ของภาพ Flow fl (<ฐานชื่อ>_<Flow ID>_Flow.pdf)
+const flowPdfName = fl => `${fileBase()}_${fl.id.replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"_")}_Flow.pdf`;
+// flowPdfMode: รูปแบบ PDF ที่เลือกในการ์ดภาพ Flow ("fit" = พอดี 1 หน้า ค่าเริ่มต้น, "read" = อ่านง่าย แบ่งหลายหน้า A3)
+function flowPdfMode(){ return $("#exFlowMode")?.value==="read" ? "read" : "fit"; }
+// เปิดหน้า: ตั้งรูปแบบ PDF ตามที่จำไว้ ("rfb-flowpdf"); เปลี่ยนรูปแบบ = จำค่าใหม่
+(()=>{ const s=$("#exFlowMode"); if (!s) return; let v="fit"; try{ v=localStorage.getItem("rfb-flowpdf")==="read" ? "read" : "fit"; }catch(e){} s.value=v;
+  s.addEventListener("change", ()=>{ try{ localStorage.setItem("rfb-flowpdf", flowPdfMode()); }catch(e){} }); })();
+// flowPdfFit: PDF "พอดี 1 หน้า" สำหรับ Flow ที่พิมพ์ 1 หน้าแล้วอ่านไม่ได้: ทั้ง Flow ในหน้า A3 เดียว (แนวนอน/แนวตั้งที่ภาพใหญ่กว่า) ไม่ตัดภาพ เว้นขอบ
+// หัวกระดาษ (ชื่อ Flow, ข้อมูลเอกสาร, บรรทัดแจ้งตัวอักษรเล็กเมื่อ < FLOW_MIN_MM) วาดแยกเป็นขนาดคงที่ ไม่ย่อตามภาพ
+// ภาพ Flow แปลงเป็น JPEG พื้นขาว 2.5 พิกเซลต่อ px ของภาพ (ขยายดูใน PDF ได้คมชัด; svgToPng จำกัดขนาดสูงสุด) แล้วบันทึกไฟล์
+async function flowPdfFit(L, fl){
+  const M=10, PPM=12, SZ={landscape:[420,297], portrait:[297,420]};
+  const meta = [state.info.client, state.info.project, state.info.ver&&("Version "+state.info.ver), new Date().toISOString().slice(0,10)].filter(Boolean).join("  ·  ");
+  // headH: ความสูงหัวกระดาษ (มม.) ตามจำนวนบรรทัด; small = มีบรรทัดแจ้งตัวอักษรเล็ก
+  const headH = small => small ? 22 : 16;
+  // fitOf: ขนาดพื้นที่และอัตราย่อ (มม./px) ของหน้า A3 แนว o
+  const fitOf = o => { const [PW,PH]=SZ[o], CW=PW-2*M, CH0=PH-2*M; let s=Math.min(CW/L.W, (CH0-headH(false))/L.H);
+    if (s<FLOW_MIN_MM) s=Math.min(CW/L.W, (CH0-headH(true))/L.H); return {o, PW, PH, CW, CH0, s}; };
+  const c2=["landscape","portrait"].map(fitOf), pg = c2[1].s>c2[0].s ? c2[1] : c2[0], small = pg.s<FLOW_MIN_MM, hh=headH(small);
+  // หัวกระดาษ: canvas ขนาดพื้นที่พิมพ์ x ความสูงหัวกระดาษ ที่ PPM พิกเซล/มม.
+  const hc=document.createElement("canvas"); hc.width=Math.round(pg.CW*PPM); hc.height=Math.round(hh*PPM); const g=hc.getContext("2d");
+  g.fillStyle="#fff"; g.fillRect(0,0,hc.width,hc.height);
+  g.fillStyle="#18242f"; g.font=`bold ${Math.round(5*PPM)}px ${FONT_FAMILY}`; g.fillText(`${fl.id}  ${fl.name}`, 0, Math.round(6*PPM));
+  g.fillStyle="#333333"; g.font=`${Math.round(3.4*PPM)}px ${FONT_FAMILY}`; g.fillText([meta, "ทั้ง Flow ย่อให้พอดี 1 หน้า"].filter(Boolean).join("  ·  "), 0, Math.round(11.5*PPM));
+  if (small) g.fillText("ตัวอักษรในภาพมีขนาดเล็ก โปรดขยายภาพในโปรแกรมอ่าน PDF เพื่ออ่านรายละเอียด หรือเลือกรูปแบบ PDF “อ่านง่าย (แบ่งหลายหน้า A3)” หากต้องการพิมพ์", 0, Math.round(17*PPM));
+  const im = await svgToPng(L.svg, {scale:2.5, jpg:0.85});
+  const {jsPDF}=window.jspdf, pdf=new jsPDF({orientation:pg.o, unit:"mm", format:"a3"});
+  pdf.addImage(hc.toDataURL("image/jpeg",0.9), "JPEG", M, M, pg.CW, hh);
+  const w=L.W*pg.s, h=L.H*pg.s;
+  pdf.addImage(im.dataUrl, "JPEG", M+(pg.CW-w)/2, M+hh, w, h);
+  await saveFile(flowPdfName(fl), pdf.output("blob"));
+}
 // renderLegend: วาดคำอธิบายสัญลักษณ์ใต้แผนภาพ (กลุ่มละคอลัมน์)
 function renderLegend(){
   $("#legend").innerHTML = LEGEND_GROUPS.map(([th,en,types])=>`<section class="lg-group"><h4>${esc(th)} <span>${esc(en)}</span></h4>${types.map(t=>{
@@ -4974,7 +5008,8 @@ const ctRowHTML = (x, F, n) => { const L=ctItems([x], F); return L.length ? `<tr
 // ctRowDocx: ค่าแถวรายละเอียดสำหรับ dTable ของ Word ({ct:[{l, v}], id}; รวมทุกคอลัมน์) หรือ null เมื่อไม่มีข้อความมีโครงสร้าง
 const ctRowDocx = (x, F) => { const L=ctItems([x], F); return L.length ? {ct:L, id:x.id} : null; };
 // svgToPng: แปลงข้อความ SVG เป็นภาพ PNG (ตัดเฉพาะส่วน o.crop + แถบชื่อ Lane o.extra ได้) สีป้ายเข้มขึ้นสำหรับพิมพ์
-// คืนค่า {dataUrl, w, h}
+// o.scale = จำนวนพิกเซลต่อ px ของภาพ (ค่าเริ่มต้น 2), o.jpg = คุณภาพ JPEG (มี = คืน JPEG พื้นขาว แทน PNG)
+// คืนค่า {dataUrl, w, h (ขนาดภาพวาด px), pw, ph (ขนาดภาพที่แปลงแล้ว)}
 async function svgToPng(svgText, o={}){
   const doc = new DOMParser().parseFromString(svgText,"image/svg+xml"); const el=doc.documentElement;
   const vb = (el.getAttribute("viewBox")||"0 0 800 600").split(/[\s,]+/).map(Number);
@@ -4986,7 +5021,7 @@ async function svgToPng(svgText, o={}){
   // raster size: up to 2x, at most 12000 px on a side and 60 Mpx (browser canvas limits)
   const sc = Math.min(o.scale||2, 12000/Math.max(w,h), Math.sqrt(6e7/(w*h))); const c=document.createElement("canvas"); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
   const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
-  return {dataUrl:c.toDataURL("image/png"), w, h};
+  return {dataUrl:o.jpg ? c.toDataURL("image/jpeg", o.jpg) : c.toDataURL("image/png"), w, h, pw:c.width, ph:c.height};
 }
 /* ---------- Flow pages: long flows are split into pieces that print at a readable size ---------- */
 const FLOW_MIN_MM = 0.217;   // mm per drawing px: 13 px step text prints at about 8 pt
