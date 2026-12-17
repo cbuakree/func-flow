@@ -625,7 +625,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 10:50</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 11:09</span></h1>
     </div>
     <span id="wsBox" class="fbbox ctxgrp" hidden><label class="pflabel" for="wsSel">ลูกค้า</label><select id="wsSel" class="field wssel" aria-label="ลูกค้า / พื้นที่ทำงาน" title="เลือกลูกค้าที่คุณมีสิทธิ์ (หรือพื้นที่ส่วนตัว) · เห็นเฉพาะลูกค้าที่ได้รับสิทธิ์"></select></span>
     <span class="ctxgrp"><label class="pflabel" for="pfSelect">โปรไฟล์</label>
@@ -742,7 +742,7 @@ ul.scis{margin:4px 0;padding-left:18px;font-size:13px}ul.scis li{margin:2px 0}ul
           <div class="right"><span class="colbtns"><button data-bulkdel="steps" hidden title="ลบทุกแถวที่เลือก">🗑 ลบที่เลือก</button><details class="menu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมอง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="steps" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="steps" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="steps" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="steps" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details></span></div>
         </div>
         <div class="tablebox stepbox"><table class="grid" id="stepsTable"></table></div>
-        <details class="tip"><summary>ⓘ วิธีใส่ Next Step / Rule / Level</summary><p class="help"><b>Step ID</b> สร้างให้อัตโนมัติและไม่ซ้ำกัน · ช่อง <b>Next Step</b> ใส่ <code>F01-02</code>, เฉพาะเลข <code>02</code> หรือ<b>ชื่อขั้นตอน</b> (ชื่อจะถูกแปลงเป็นรหัสเมื่อออกจากช่อง) · Decision ใส่ <code>ใช่:04; ไม่ใช่:07</code> · เว้นว่างสำหรับ End · ช่อง Next Step และ Rule มีรายการให้เลือก (พิมพ์เพื่อค้นหา ↑↓ Enter) · <b>Level</b> = ระดับหัวข้อ 1 / 2 / 3 แสดงต่อท้ายรหัสบนกล่องในแผนภาพ (เช่น F01-03 · L2) และในตารางขั้นตอนของเอกสาร Spec</p></details>
+        <details class="tip"><summary>ⓘ วิธีใส่ Next Step / Rule / Level</summary><p class="help"><b>Step ID</b> สร้างให้อัตโนมัติและไม่ซ้ำกัน · ช่อง <b>Next Step</b> ใส่ <code>F01-02</code>, <b>ชื่อขั้นตอน</b> หรือตัวเลขล้วน เช่น <code>2</code> = <b>แถวที่ 2</b> (เลขในคอลัมน์ # ของตารางนี้) ระบบแปลงเป็น Step ID ของแถวนั้นทันทีเมื่อออกจากช่อง การเรียงแถวใหม่ภายหลังจึงไม่เปลี่ยนเส้น · Decision ใส่ <code>ใช่:4; ไม่ใช่:7</code> · เว้นว่างสำหรับ End · ช่อง Next Step และ Rule มีรายการให้เลือก (พิมพ์เพื่อค้นหา ↑↓ Enter) · <b>Level</b> = ระดับหัวข้อ 1 / 2 / 3 แสดงต่อท้ายรหัสบนกล่องในแผนภาพ (เช่น F01-03 · L2) และในตารางขั้นตอนของเอกสาร Spec</p></details>
       </div>
       <div class="panel diag">
         <div class="dtools" role="toolbar" aria-label="เครื่องมือ Flow chart">
@@ -1187,7 +1187,7 @@ function headHTML(cols, t){
   const cg = `<colgroup><col style="width:60px">${cols.map(c=>`<col data-k="${c.k}" style="width:${colW(t,c)}px">`).join("")}<col style="width:${t==="steps"?72:44}px"></colgroup>`;
   const cf = CF[t];
   const fr = cf.on ? `<tr class="cfrow"><th class="idx"><button class="cfx" data-cfclear="${t}" title="ล้างตัวกรองคอลัมน์" aria-label="ล้างตัวกรองคอลัมน์">✕</button></th>${cols.map(c=>`<th><input data-cf="${t}" data-cfk="${c.k}" value="${esc(cf.v[c.k]||"")}" class="${cf.v[c.k]?"on":""}" placeholder="Like %…%" aria-label="กรองคอลัมน์ ${esc(c.en)}"></th>`).join("")}<th></th></tr>` : "";
-  return cg+`<thead><tr><th class="idx"><label title="เลือกทั้งหมด (เฉพาะแถวที่แสดงอยู่)"><input type="checkbox" data-selall="${t}" aria-label="เลือกทั้งหมด"><span>#</span></label></th>${cols.map(c=>`<th data-k="${c.k}" title="${esc(c.en)} · ${esc(c.th)} (ลากขอบขวาเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อคืนค่าเดิม)"><span class="hd">${esc(c.en)}<small>${esc(c.th)}</small></span><span class="rz" data-rz="${c.k}" aria-hidden="true"></span></th>`).join("")}<th></th></tr>${fr}</thead>`;
+  return cg+`<thead><tr><th class="idx"><label title="เลือกทั้งหมด (เฉพาะแถวที่แสดงอยู่)"><input type="checkbox" data-selall="${t}" aria-label="เลือกทั้งหมด"><span>#</span></label></th>${cols.map(c=>`<th data-k="${c.k}" title="${esc(c.en)} · ${esc(c.th)}${t==="steps" && c.k==="next" ? " · ตัวเลขล้วน = เลขแถว (#) ในตารางนี้ แปลงเป็น Step ID ทันทีเมื่อออกจากช่อง" : ""} (ลากขอบขวาเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อคืนค่าเดิม)"><span class="hd">${esc(c.en)}<small>${esc(c.th)}</small></span><span class="rz" data-rz="${c.k}" aria-hidden="true"></span></th>`).join("")}<th></th></tr>${fr}</thead>`;
 }
 // tableWidth: ตั้งความกว้างตาราง = ผลรวมความกว้างคอลัมน์
 function tableWidth(tbl){ let w=0; tbl.querySelectorAll("colgroup col").forEach(c=>w+=parseFloat(c.style.width)||0); tbl.style.width=w+"px"; tbl.style.minWidth="100%"; }
@@ -1382,7 +1382,7 @@ function renderRules(){
   } else $("#rulesTable").innerHTML = "";
   if (det) renderRuleDetail(); else if (!tbl) renderRuleList(rows);
   renderFilterStat(); updSel("rules");
-  const byStatus = {}; state.rules.forEach(r => { const s=r.status||"ไม่ระบุ"; byStatus[s]=(byStatus[s]||0)+1; });
+  const byStatus = {}; state.rules.forEach(r => { const s=r.status||"Draft"; byStatus[s]=(byStatus[s]||0)+1; });
   $("#ruleStat").textContent = (fs && !rows.length ? "ไม่มีกฎที่ตรงกับตัวกรอง · " : "") + Object.entries(byStatus).map(([k,v])=>`${k} ${v}`).join(" · ");
 }
 // stCls: คลาสสีของชิป Status (ว่าง = Draft)
@@ -1531,7 +1531,7 @@ RULE_EDIT.forEach(s=>$(s).addEventListener("focusout", e => { const {k,i}=e.targ
   let n=0; state.steps.forEach(s=>{ if (!s.rule) return; const t=tokSplit(s.rule), u=t.map(x=>nmEq(x, old) ? r.id : x); if (u.some((x,j)=>x!==t[j])){ s.rule=[...new Set(u)].join("; "); n++; } });
   if (n){ save(); renderSteps(); scheduleDiagram(); toast(`เปลี่ยนชื่อกฎแล้ว · ${n} ขั้นตอนที่อ้างชื่อเดิม "${old}" ถูกเปลี่ยนเป็นรหัส ${r.id}`, 5000); } }));
 // renderRuleStatOnly: อัปเดตเฉพาะข้อความสรุปจำนวนกฎตาม Status (ไม่วาดตารางใหม่)
-function renderRuleStatOnly(){ const byStatus={}; state.rules.forEach(r=>{const s=r.status||"ไม่ระบุ";byStatus[s]=(byStatus[s]||0)+1;}); $("#ruleStat").textContent=Object.entries(byStatus).map(([k,v])=>`${k} ${v}`).join(" · "); }
+function renderRuleStatOnly(){ const byStatus={}; state.rules.forEach(r=>{const s=r.status||"Draft";byStatus[s]=(byStatus[s]||0)+1;}); $("#ruleStat").textContent=Object.entries(byStatus).map(([k,v])=>`${k} ${v}`).join(" · "); }
 // ruleDelAsk: ลบกฎแถวที่ i; ถ้ามี Flow ใช้กฎนั้นอยู่ ต้องยืนยันก่อน; ลบแล้ว pruneRefs ล้างการอ้างอิงที่ค้าง
 // (ลบจากหน้ารายละเอียด → กลับไปรายการกฎ)
 function ruleDelAsk(i){ const r=state.rules[i]; if (!r) return;
@@ -2074,12 +2074,23 @@ function hlStep(id, scroll){ const box=$("#diagram"); box.querySelectorAll("g[da
   if (scroll){ const b=g.getBoundingClientRect(), r=box.getBoundingClientRect(); if (b.top<r.top || b.bottom>r.bottom || b.left<r.left || b.right>r.right) box.scrollBy({left:b.left-r.left-r.width/2+b.width/2, top:b.top-r.top-r.height/2+b.height/2, behavior:"smooth"}); } }
 // focus แถวขั้นตอน → จำเป็น STEP_SEL และไฮไลต์กล่องในแผนภาพ
 $("#stepsTable").addEventListener("focusin", e=>{ const tr=e.target.closest("tr[data-row]"); if (!tr) return; const s=state.steps[+tr.dataset.row]; if (!s || s.id===STEP_SEL) return; STEP_SEL=s.id; updStepHint(); hlStep(s.id, true); });
-// ออกจากช่อง Next Step → แปลงเลขลำดับ / ชื่อขั้นตอนเป็น Step ID จริง
+// ออกจากช่อง Next Step → แปลงเป็น Step ID จริงทันที: ตัวเลขล้วน = เลขแถว (#) ในตาราง Flow นี้ (CORE-01, ผู้ใช้ 2026-12-17; เหมือนการนำเข้าไฟล์)
+// ชื่อขั้นตอน / รหัส = refTo; เลขแถวที่ไม่มีในตารางคงค่าเดิม (แผนภาพจะเตือน) — เมื่อเป็น Step ID แล้ว การเรียงแถวใหม่ไม่ทำให้เส้นเปลี่ยน
 $("#stepsTable").addEventListener("focusout", e => { const t=e.target; if (t.dataset?.k!=="next") return; const st=state.steps[+t.dataset.i]; if (!st) return;
-  const f=flowOf(st), ids=state.steps.map(x=>x.id), v=parseNext(st.next).map(o=>{ const to=refTo(f,o.to,ids); return (o.label?o.label+":":"")+(ids.includes(to)?to:o.to); }).join("; ");
+  const f=flowOf(st), ids=state.steps.map(x=>x.id), rowIds=state.steps.filter(x=>flowOf(x)===f).map(x=>x.id);
+  // to: Step ID ของคำหนึ่งคำใน Next Step (ตัวเลขล้วน = แถวที่ n ของ Flow)
+  const to=x=>{ x=String(x||"").trim(); if (/^\d+$/.test(x) && !ids.includes(x)) return rowIds[+x-1] || x; return refTo(f,x,ids); };
+  const v=parseNext(st.next).map(o=>{ const r=to(o.to); return (o.label?o.label+":":"")+(ids.includes(r)?r:o.to); }).join("; ");
   if (st.next && v!==st.next){ st.next=v; t.value=v; save(); scheduleDiagram(); } });
+// ออกจากช่อง Level → "1.1" = 2, "1.1.1" = 3 (สูงสุด 3) เหมือนการนำเข้าไฟล์ (CORE-06); ค่าอื่นที่ไม่ใช่ 1 / 2 / 3 คงไว้และแผนภาพแสดงคำเตือน
+$("#stepsTable").addEventListener("focusout", e => { const t=e.target; if (t.dataset?.k!=="level") return; const st=state.steps[+t.dataset.i]; if (!st) return;
+  const v=String(st.level||"").trim(); if (!/^\d+(\.\d+)+$/.test(v)) return; const d=String(Math.min(3, v.split(".").length));
+  st.level=d; t.value=d; save(); scheduleDiagram(); toast(`Level "${v}" ปรับเป็น ${d} (Level = ระดับหัวข้อ 1 / 2 / 3)`); });
 // พิมพ์ในตารางขั้นตอน → แก้ state.steps แล้วบันทึกและวาดแผนภาพใหม่ (หน่วงเวลา)
-$("#stepsTable").addEventListener("input", e => { const {k,i}=e.target.dataset; if(k==null) return; state.steps[+i][k]=e.target.value; save(); scheduleDiagram(); });
+$("#stepsTable").addEventListener("input", e => { const {k,i}=e.target.dataset; if(k==null) return; state.steps[+i][k]=e.target.value; save(); scheduleDiagram(); if (k==="rule") updFlowMainHint(); });
+// updFlowMainHint: ปรับข้อความแนะนำของช่อง Main Function (#fh-main) ทันทีหลังแก้ Rule ของขั้นตอน (ค่าอนุมานจากกฎ; CORE-07) โดยไม่วาดหัว Flow ใหม่
+function updFlowMainHint(){ const el=$("#fh-main"), cur=flowList().find(f=>f.id===curFlow); if (!el || !cur) return;
+  el.placeholder = cur.auto && cur.main ? cur.main+" (อัตโนมัติจากกฎ)" : "เลือกหรือพิมพ์ชื่อกฎหลัก"; }
 // ปุ่มลบขั้นตอน และปุ่ม ↑ / ↓ สลับแถวกับแถวข้างเคียงใน Flow เดียวกัน
 $("#stepsTable").addEventListener("click", e => {
   const d=e.target.closest("[data-del]"), u=e.target.closest("[data-up],[data-down]");
@@ -2273,6 +2284,8 @@ function buildGraph(steps){
   const edges=[]; const incoming=new Set();
   nodes.forEach(s=>{
     const outs=parseNext(s.next).map(o=>({...o, to: refTo(flowOf(s), o.to, [...seen], nodes)}));
+    // Level ที่ไม่ใช่ 1 / 2 / 3 (หรือว่าง) เตือนเหมือนตอนนำเข้า (CORE-06)
+    { const lv=String(s.level||"").trim(); if (lv && !/^[1-3]$/.test(lv)) warns.push(`${s.id}: Level "${lv}" ไม่ถูกต้อง · ใช้ 1 = ขั้นหลัก, 2 = ขั้นย่อย, 3 = รายละเอียด`); }
     if (s.type==="End" && outs.length) warns.push(`${s.id}: ขั้น End ไม่ควรมี Next Step (มี "${s.next}") · ถ้ายังมีขั้นต่อไป ให้เปลี่ยน Type`);
     if (s.type!=="Decision" && outs.length>1 && outs.some(o=>!o.label)) warns.push(`${s.id}: มี ${outs.length} ทางออกแต่บางทางไม่มีป้าย · ใส่ป้าย เช่น ใช่:… ; ไม่ใช่:… หรือเปลี่ยน Type เป็น Decision`);
     if (s.type==="Decision" && outs.length<2) warns.push(`${s.id}: Decision ควรมีทางแยกอย่างน้อย 2 ทาง (เช่น ใช่:S04; ไม่ใช่:S05)`);
@@ -2384,6 +2397,19 @@ function backEdgeSet(g){
 /* ---- placement of "↩ ไปที่" pills and branch labels (UX-05 / UX-06): each one tries several spots near its source and takes
    the one that covers no box, note, label or pill and crosses the fewest lines ---- */
 // rHit: สี่เหลี่ยมสองอันทับกันหรือไม่ (เผื่อ pad); segHit: ช่วงเส้น p→q ผ่านสี่เหลี่ยม r หรือไม่
+// idLabelAt: ตำแหน่ง (x ซ้าย, y baseline) ของป้าย "Step ID · Level" กว้าง w เหนือกล่อง p ที่ไม่ถูกเส้น / หัวลูกศร / ป้ายอื่นทับ (CORE-04)
+// ลองตามลำดับ: ชิดขวาเหนือกล่อง (เดิม) → ชิดซ้ายเหนือกล่อง → ข้างขวา / ซ้ายของเส้นที่เข้ากลางกล่อง → ต่อจากมุมขวาบนออกนอกกล่อง → ต่อจากมุมซ้ายบน → ใต้กล่องชิดขวา; ไม่มีที่ว่าง = จุดที่ทับน้อยที่สุด
+// W = ความกว้างภาพ (ป้ายต้องไม่ล้นขอบ); ป้ายที่วางแล้วเก็บใน O.items เพื่อไม่ให้ป้ายถัดไปทับ
+function idLabelAt(p, w, O, W){
+  const cx=p.x+p.w/2, C=[[p.x+p.w-2-w, p.y-3], [p.x+2, p.y-3], [cx+5, p.y-3], [cx-5-w, p.y-3], [p.x+p.w+3, p.y-3], [p.x-3-w, p.y-3], [p.x+p.w-2-w, p.y+p.h+11]];
+  let best=null;
+  C.forEach(([x,y],i)=>{ const r={x:x-1, y:y-10, w:w+2, h:12}; let n=0;
+    O.segs.forEach(g=>{ if (segHit(g.a,g.b,r,1)) n+=10; }); O.items.forEach(b=>{ if (rHit(r,b,1)) n+=10; }); O.notes.forEach(b=>{ if (rHit(r,b,1)) n+=10; });
+    O.boxes.forEach(b=>{ if (b!==p && rHit(r,b,1)) n+=10; });
+    if (x<2 || x+w>W-2) n+=100;
+    const sc=n+i; if (!best || sc<best.sc) best={x:Math.round(x), y:Math.round(y), sc}; });
+  O.items.push({x:best.x-1, y:best.y-10, w:w+2, h:12}); return best;
+}
 const rHit = (a, b, pad=0) => a.x < b.x+b.w+pad && b.x < a.x+a.w+pad && a.y < b.y+b.h+pad && b.y < a.y+a.h+pad;
 const segHit = (p, q, r, pad=1) => { const x1=Math.min(p.x,q.x), x2=Math.max(p.x,q.x), y1=Math.min(p.y,q.y), y2=Math.max(p.y,q.y);
   return x1 < r.x+r.w+pad && x2 > r.x-pad && y1 < r.y+r.h+pad && y2 > r.y-pad; };
@@ -2490,6 +2516,9 @@ function laneCore(g, boxes, back, notes, HEAD, GY=64){ const NG=24;
   const chanUse={}, gutUse={}; const ch=(key,base,step)=>{ const k=chanUse[key]=(chanUse[key]??-1)+1; return base+(k%3)*step; };
   const routes=new Map();
   // เส้นแต่ละเส้น: แถวติดกันหรือแนวตรงว่าง → ลงตรงแล้วเลี้ยว; ไม่ว่าง → อ้อมทางร่องของ Lane ปลายทาง
+  // รอบแรกเก็บช่วงต้นของเส้น (RT) แล้วจึงเลือกระดับแนวนอนเหนือแถวปลายทาง (lvlY) เพื่อให้เส้นที่รวมเข้ากล่องเดียวกัน /
+  // แยกจาก Decision เดียวกันไม่ตัดกัน (CORE-02 / CORE-03)
+  const RT=[];
   fwd.forEach(e=>{
     const ps=pos.get(e.from), pt=pos.get(e.to); if(!ps||!pt) return;
     const rs=rank.get(e.from), rt=rank.get(e.to), pp=port[e.k]||null;
@@ -2498,15 +2527,30 @@ function laneCore(g, boxes, back, notes, HEAD, GY=64){ const NG=24;
     else if (pp?.[0]==="B") pts=[portPt(ps, pp, TYPE_STYLE[nodeOf.get(e.from).type]?.shape==="diam", false)];
     else pts=[{x:ps.x+ps.w/2, y:ps.y+ps.h}];
     const xs0=pts[pts.length-1].x;
-    const cyT = ch("t"+rt, rowTop[rt]-GY+18, 10);
     // free: แนวตั้ง x ระหว่างแถว a ถึง b ไม่ผ่านกล่องหรือ Note ใด
     const free = (x, a, b) => [...pos].every(([id,q])=>{ const r=rank.get(id); return !(r>a && r<b) || x<q.x-8 || x>q.x+q.w+8; }) && [...npos].every(([id,q])=>{ const r=rank.get(id); return !(r>a && r<b) || x<q.x-8 || x>q.x+q.w+8; });
-    if (rt===rs+1 || free(xs0, rs, rt)) pts.push({x:xs0,y:cyT},{x:tx,y:cyT},{x:tx,y:ty});
-    else { const c=colOf(e.to); const k=gutUse[c.name]=(gutUse[c.name]??-1)+1; const gx=c.x+c.w-12-(k%3)*8;
+    let ax=xs0;
+    if (!(rt===rs+1 || free(xs0, rs, rt))){ const c=colOf(e.to); const k=gutUse[c.name]=(gutUse[c.name]??-1)+1; const gx=c.x+c.w-12-(k%3)*8;
       const cy1 = ch("b"+rs, rowTop[rs]+rowH[rs]+18, 10);
-      pts.push({x:xs0,y:cy1},{x:gx,y:cy1},{x:gx,y:cyT},{x:tx,y:cyT},{x:tx,y:ty}); }
-    routes.set(e.k, simplify(pts.map(p=>({x:+(+p.x).toFixed(1), y:+(+p.y).toFixed(1)}))));
-  });
+      pts.push({x:xs0,y:cy1},{x:gx,y:cy1}); ax=gx; }
+    RT.push({e, pts, ax, tx, ty, rt}); });
+  /* horizontal level above the target row: per row gap, rightward lines by target x (far right first) then start x (right
+     first), leftward lines mirrored; a line takes the first level below every earlier line whose span overlaps it, so lines
+     merging into one box or fanning out of one decision do not cross (nested spans may still cross once, by geometry) */
+  // lvlY: Map เส้น → ระดับ y ของช่วงแนวนอน
+  const lvlY=new Map();
+  [...new Set(RT.map(o=>o.rt))].forEach(rt=>{
+    const L=RT.filter(o=>o.rt===rt), base=rowTop[rt]-GY+18;
+    const R=L.filter(o=>o.tx>o.ax+0.5).sort((a,b)=>b.tx-a.tx || b.ax-a.ax), Lf=L.filter(o=>o.tx<o.ax-0.5).sort((a,b)=>a.tx-b.tx || a.ax-b.ax);
+    const done=[]; let top=0;
+    [...R, ...Lf].forEach(o=>{ const lo=Math.min(o.ax,o.tx), hi=Math.max(o.ax,o.tx);
+      const lv=done.filter(d=>Math.min(hi,d.hi)-Math.max(lo,d.lo)>2).reduce((m,d)=>Math.max(m,d.lv+1),0);
+      done.push({lo, hi, lv}); top=Math.max(top,lv); o.lv=lv; });
+    const step = top ? Math.min(10, (GY-30)/top) : 10;
+    L.forEach(o=>lvlY.set(o, base+(o.lv||0)*step)); });
+  RT.forEach(o=>{ const cyT=lvlY.get(o), pts=o.pts, last=pts[pts.length-1];
+    pts.push({x:last.x,y:cyT},{x:o.tx,y:cyT},{x:o.tx,y:o.ty});
+    routes.set(o.e.k, simplify(pts.map(p=>({x:+(+p.x).toFixed(1), y:+(+p.y).toFixed(1)})))); });
   return {pos, routes, W, H, npos, cols, HEAD, port, bport};
 }
 // laneLayout: วาด Swimlane ทั้งแบบ TD (Lane เป็นคอลัมน์) และ LR (หมุน 90°: Lane เป็นแถว ชื่ออยู่ซ้าย)
@@ -2763,7 +2807,7 @@ async function layoutFlow(steps, opt){
     const pref = portK[k] || (lr ? "S" : "E"), sides=[pref, ...(lr ? ["S","N","E","W"] : ["E","W","S","N"]).filter(x=>x!==pref)];
     pills.push({e, r:placePill(e, p, sides, O)}); });
   [...O.items, ...npos.values()].forEach(r=>{ W=Math.max(W, Math.ceil(r.x+r.w+8)); H=Math.max(H, Math.ceil(r.y+r.h+8)); });
-  // ลำดับการวาด: แถบ Lane → เส้น → ป้าย ↩ → Note → กล่อง (ข้อความ, ⟨Rule⟩, "Step ID · Level" มุมขวาบน)
+  // ลำดับการวาด: แถบ Lane → เส้น → ป้าย ↩ → Note → กล่อง (ข้อความ, ⟨Rule⟩, ป้าย "Step ID · Level" เหนือกล่องตำแหน่งที่ไม่มีเส้นผ่าน)
   let body = SW ? SW.bands : DW ? DW.bands : "";
   edgeOut.forEach(eo=>{ body += edgeSVG({key:eo.key, pts:eo.pts, label:eo.label}, opt.interactive); });
   pills.forEach(({e,r})=>{ body += pillSVG(e, r); });
@@ -2775,7 +2819,8 @@ async function layoutFlow(steps, opt){
     const total = b.lines.length*17 + (b.rule?15:0); let y = p.y + p.h/2 - total/2 + 13 + shift; const cx=p.x+p.w/2;
     b.lines.forEach(l=>{ body += `<text x="${cx}" y="${y}" text-anchor="middle" font-size="13" fill="#1a1a1a">${esc(l)}</text>`; y+=17; });
     if (b.rule) body += `<text x="${cx}" y="${y-1}" text-anchor="middle" font-size="11" fill="#5a6b7a">${esc(b.rule)}</text>`;
-    body += `<text x="${p.x+p.w-2}" y="${p.y-3}" text-anchor="end" font-size="10" fill="#7a8a98">${esc(s.id)}${String(s.level||"").trim()?` · L${esc(String(s.level).trim())}`:""}</text></g>`;
+    { const t=`${s.id}${String(s.level||"").trim()?` · L${String(s.level).trim()}`:""}`, L=idLabelAt(p, measure(t,10), O, W);
+      body += `<text x="${L.x}" y="${L.y}" text-anchor="start" font-size="10" fill="#7a8a98">${esc(t)}</text></g>`; }
   });
   const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family='${FONT_FAMILY}'><defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#33414e"/></marker></defs><rect width="${W}" height="${H}" fill="#ffffff"/>${body}</svg>`;
   const laneRects = SW ? SW.lanes : DW ? dioHz(DW.lanes||[]) : [];
