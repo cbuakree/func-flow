@@ -712,7 +712,7 @@ body:not(.pjmode) .pjonly{display:none!important}
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-17 17:38</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-21 14:36</span></h1>
     </div>
     <!-- โหมดโครงการ (ระยะ 1): ลูกค้า ▾ (ลูกค้าที่มีสิทธิ์ · Admin เห็นทั้งหมด) · โครงการ ▾ (เฉพาะโครงการที่เป็นสมาชิก · Admin เห็นทั้งหมด) · ป้ายบทบาท -->
     <span id="pjBox" class="ctxgrp pjonly"><label class="pflabel" for="pjCust">ลูกค้า</label><select id="pjCust" class="field wssel" aria-label="ลูกค้า" title="ลูกค้าที่คุณมีสิทธิ์ · ระบบจำลูกค้าที่เลือกล่าสุดในเครื่องนี้"></select><label class="pflabel" for="pjProj">โครงการ</label><select id="pjProj" class="field wssel" aria-label="โครงการ" title="เห็นเฉพาะโครงการที่คุณได้รับมอบหมาย"></select><span id="roleBadge" class="rbadge" title="บทบาทของคุณในโครงการนี้"></span></span>
@@ -791,7 +791,7 @@ body:not(.pjmode) .pjonly{display:none!important}
   <!-- ช่องค้นหาและตัวกรอง ผู้ใช้ / Site (ใช้ร่วมกันหน้ากฎและหน้า Flow แสดงเฉพาะสองหน้านี้) -->
   <div class="gfbar" id="gfBar">
     <div class="gfilter">
-      <input class="field" id="gSearch" type="search" placeholder="🔍 ค้นหากฎ / Flow / ขั้นตอน…" aria-label="ตัวกรองที่ใช้ร่วมกันทั้งหน้ากฎและหน้า Flow" title="ตัวกรองใช้ร่วมกันทั้งหน้ากฎและหน้า Flow: ชื่อกฎ, Rule ID, ชื่อ Flow, Flow ID, ชื่อขั้นตอน, ฟังก์ชันหลัก">
+      <input class="field" id="gSearch" type="search" autocomplete="off" placeholder="🔍 ค้นหากฎ / Flow / ขั้นตอน…" aria-label="ตัวกรองที่ใช้ร่วมกันทั้งหน้ากฎและหน้า Flow" title="ตัวกรองใช้ร่วมกันทั้งหน้ากฎและหน้า Flow: ชื่อกฎ, Rule ID, ชื่อ Flow, Flow ID, ชื่อขั้นตอน, ฟังก์ชันหลัก">
       <select class="field" id="gUser" aria-label="ผู้ใช้งาน (เห็นเฉพาะ Site ที่ทำงานได้)" title="ผู้ใช้งาน: แสดงเฉพาะกฎและ Flow ของ Site ที่ผู้ใช้นี้ทำงานได้"></select>
       <select class="field" id="gSite" aria-label="Site" title="Site by ลูกค้า: แสดงเฉพาะกฎและ Flow ของ Site นี้ (รายการที่ไม่ระบุ Site ใช้กับทุก Site)"></select>
       <span class="help" id="gStat"></span>
@@ -1476,6 +1476,13 @@ function openSites(){
 }
 // setFilter: ใส่คำค้นในช่องค้นหาหลักแล้ววาดใหม่ (เช่นปุ่ม "ดูกฎ" ของ Flow)
 function setFilter(v){ $("#gSearch").value=v; renderRules(); renderFlowAll(); }
+// filtReveal: Flow (fids) หรือกฎ (rids) ที่ต้องเห็นในรายการถูกตัวกรอง (คำค้น / Site / ผู้ใช้) ซ่อนอยู่ → ล้างตัวกรองทั้งหมด วาดใหม่ และแจ้ง
+// ใช้หลังนำเข้า และตอนกลับจากหน้ารายละเอียด เพื่อไม่ให้รายการที่เพิ่งนำเข้า / เพิ่งดูหายไปจากรายการ; คืนค่า true ถ้าล้างตัวกรอง
+// quiet = ไม่แสดงข้อความเอง (ผู้เรียกต่อท้ายในข้อความของตัวเอง เช่นข้อความสรุปการนำเข้า)
+function filtReveal(fids, rids, what, quiet){ const f=filterSets(); if (!f) return false;
+  const hid=[...(fids||[]).filter(id=>id && !f.flows.has(id)), ...(rids||[]).filter(id=>id && !f.rules.has(id))]; if (!hid.length) return false;
+  $("#gSearch").value=""; SITEF={user:"", site:""}; renderSiteSel(); renderRules(); renderFlowAll(); if (!quiet)
+  toast(`ล้างตัวกรองแล้ว เพื่อแสดง${what||"รายการ"} ${hid.slice(0,3).join(", ")}${hid.length>3?` และอีก ${hid.length-3} รายการ`:""} ซึ่งตัวกรองซ่อนอยู่`, 6000); return true; }
 // renderRules: วาดหน้ากฎตามมุมมองปัจจุบัน: หน้ารายละเอียด (RV.open) / รายการจัดกลุ่ม (list) / ตารางเต็ม (table)
 // พร้อมสรุปจำนวนกฎตาม Status (ว่าง = ไม่ระบุ) และจำนวนบนเมนูซ้าย; วาดเฉพาะมุมมองที่แสดงอยู่ (ตารางที่ซ่อนจะถูกล้าง)
 function renderRules(){
@@ -1540,8 +1547,8 @@ function openRule(id, focusName){ if (!state.rules.some(r=>r.id===id)) return to
   RV.open=id; if ($("#pane-rules").hidden) showTab("rules"); renderRules();
   const c=$("#content"); if (c && c.getBoundingClientRect().top<0) c.scrollIntoView({block:"start"});
   if (focusName && !isRO()) $("#rd-name")?.focus(); }
-// closeRule: กลับจากหน้ารายละเอียดไปมุมมองรายการ/ตาราง และเลื่อนไปที่แถวของกฎที่เพิ่งดู
-function closeRule(){ const id=RV.open; RV.open=null; renderRules();
+// closeRule: กลับจากหน้ารายละเอียดไปมุมมองรายการ/ตาราง และเลื่อนไปที่แถวของกฎที่เพิ่งดู (กฎถูกตัวกรองซ่อน → ล้างตัวกรองก่อน)
+function closeRule(){ const id=RV.open; RV.open=null; if (!filtReveal([], [id], "กฎ")) renderRules();
   const row = id && (document.querySelector(`#rulesList .rrow[data-rid="${CSS.escape(id)}"]`) || $(`#rulesTable tr[data-row="${state.rules.findIndex(r=>r.id===id)}"]`));
   if (row){ row.scrollIntoView({block:"center"}); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); } }
 // RD_GROUPS = กลุ่มช่องในหน้ารายละเอียดกฎ [หัวข้อ, คีย์ช่อง] (คีย์เดียวกับคอลัมน์ตารางกฎ ไม่มีข้อมูลใหม่)
@@ -1622,7 +1629,8 @@ function openFlow(id, sid){
     if (tr){ tr.scrollIntoView({block:"center"}); tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash"); STEP_SEL=sid; updStepHint(); } }
   return true; }
 // closeFlow: กลับจากหน้ารายละเอียดไปรายการ Flow แล้วเลื่อนไปและกระพริบแถวของ Flow ที่เพิ่งดู
-function closeFlow(){ const id=curFlow; FV.open=false; renderFlowChips();
+// Flow ที่เพิ่งดูถูกตัวกรองซ่อน (เช่น คำค้นจากปุ่ม "ดูกฎของ Flow นี้" หรือ Site) → ล้างตัวกรองก่อน เพื่อไม่ให้ Flow หายจากรายการ
+function closeFlow(){ const id=curFlow; FV.open=false; if (!filtReveal([id], [], "Flow")) renderFlowChips();
   const row = id && document.querySelector(`#flowListBox .frow[data-fid="${CSS.escape(id)}"]`);
   if (row){ row.closest("details").open=true; row.scrollIntoView({block:"center"}); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); } }
 // RULE_EDIT = กล่องที่มีช่องกรอกของกฎ: ตารางและหน้ารายละเอียด (ใช้ตัวจัดการเดียวกัน)
@@ -3430,7 +3438,7 @@ async function dioImport(file){
     added.sort((a,b)=>a.box.y-b.box.y || a.box.x-b.box.x).forEach(n=>{ state.steps.splice(at++, 0, {...blankRow(STEP_COLS), flow:fl.id, flowName, id:n.id, name:n.name, type:n.type, lane:n.lane, system:n.system, rule:n.rule, desc:n.desc, next:n.next, note:n.note}); });
     state.dlayout ||= {}; if (keepLayout) state.dlayout[fl.id]=DL; else delete state.dlayout[fl.id];
     if (state.routes) Object.keys(state.routes).forEach(k=>{ if (k.startsWith(fl.id+"|") && k.endsWith("|dio")) delete state.routes[k]; });
-    pruneRefs(); impCommit(); openFlow(fl.id);
+    pruneRefs(); impCommit(); filtReveal([fl.id], [], "Flow", true); openFlow(fl.id);
     toast(`นำเข้าจาก draw.io เข้า ${fl.id} แล้ว · แก้ไข ${changed.length} · เพิ่ม ${added.length} · ลบ ${gone.length} ขั้นตอน${keepLayout?" · ใช้ตำแหน่งตาม draw.io":""} (กด ↶ ย้อนกลับได้)`, 6000);
   }}]});
   md.addEventListener("change", e=>{
@@ -5017,7 +5025,9 @@ async function xlImportFile(f){
       {label:"ยกเลิก", cls:"ghost", onClick:()=>closeModal()},
       {label: createOnly ? "✓ ยอมรับและยืนยันนำเข้า" : "✓ ยืนยันนำเข้า", cls:"primary", onClick:()=>{ const nmIn=$("#impPfName")?.value.trim(); closeModal(); if (fresh){ pfApply(null); pushUndo(); } else pushUndo(); if (nmIn && !PF.cur) $("#pfName").value=nmIn; impLayoutPlan(P, impSimulate(P, infoArg(), SI, US));
         applyImport(P, infoArg()); mergeSites(SI, US); renderSiteSel(); curFlow = P.flows[0]?.id ?? curFlow; impCommit(); renderAll();
-        const rc=P.rules.filter(x=>x.op==="create"), ru=P.rules.filter(x=>x.op==="update"); toast(`นำเข้าแล้ว: กฎสร้างใหม่ ${rc.length} อัปเดต ${ru.length} · Flow สร้างใหม่ ${P.flows.filter(f=>f.op==="create").length} อัปเดต ${P.flows.filter(f=>f.op==="update").length}`, 5000); }}
+        // กฎ / Flow ที่นำเข้าถูกตัวกรองซ่อน → ล้างตัวกรอง (ไม่เช่นนั้นดูเหมือนนำเข้าไม่สำเร็จ)
+        const rv=filtReveal(P.flows.map(f=>f.id), P.rules.map(x=>x.id), "", true);
+        const rc=P.rules.filter(x=>x.op==="create"), ru=P.rules.filter(x=>x.op==="update"); toast(`นำเข้าแล้ว: กฎสร้างใหม่ ${rc.length} อัปเดต ${ru.length} · Flow สร้างใหม่ ${P.flows.filter(f=>f.op==="create").length} อัปเดต ${P.flows.filter(f=>f.op==="update").length}${rv?" · ล้างตัวกรองแล้วเพื่อแสดงรายการที่นำเข้า":""}`, 6000); }}
     ]});
     md.addEventListener("input", ev=>{ if (ev.target.id==="impPfName"){ PFNAME=ev.target.value; const t=md.querySelector(".imptgt"); if (t) t.outerHTML=impTarget(PFNAME); } });
     md.addEventListener("change", ev=>{ if (ev.target.id==="impInfo"){ infoOver=ev.target.checked; md.querySelector(".mdbody").innerHTML=drawB(); return; }
