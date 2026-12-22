@@ -652,6 +652,15 @@ body.gate>.login{display:flex}
 /* ข้อความหมายเหตุขึ้นบรรทัดใหม่ที่ "·" เท่านั้นเมื่อจอแคบ */
 .lgnote>span{display:inline-block}
 .lgmsg{margin-top:6px!important;font-size:12px;color:var(--muted);opacity:.85;min-height:1.5em}
+/* ข้อความแจ้งปัญหาการเข้าสู่ระบบที่ค้างไว้ (#lgMsg.err) และกล่องแจ้งเบราว์เซอร์ภายในแอป (#lgInApp) */
+.lgmsg.err{opacity:1;color:var(--ink);text-align:left;background:var(--danger-soft);border:1px solid var(--danger);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6}
+.lgmsg.err b{color:var(--danger)}
+.lgmsg.err ul{margin:4px 0 0;padding-left:18px}
+.lgmsg.err button,.lginapp button{margin-top:8px}
+.lginapp{margin-top:16px;text-align:left;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.6;background:var(--danger-soft);border:1px solid var(--danger);border-radius:12px;padding:10px 12px}
+.lginapp[hidden]{display:none}
+.lginapp b{color:var(--danger)}
+.lginapp button{align-self:flex-start}
 .lgver{position:absolute;left:0;right:0;bottom:16px;margin:0;text-align:center;font-size:11px;color:var(--muted);opacity:.7;font-family:var(--mono)}
 @media (max-width:480px){.lgcard h1{font-size:28px}.lgrings{width:220px;height:220px}.login{padding:32px 22px 52px}}
 @media (prefers-reduced-motion:reduce){.lgcard .lgbtn:hover{transform:none}}
@@ -700,6 +709,8 @@ body:not(.pjmode) .pjonly{display:none!important}
     <!-- ปุ่มเข้าสู่ระบบด้วย Google (ใช้ฟังก์ชันเดียวกับปุ่ม 🔑 บนแถบบน) + โลโก้ G สีมาตรฐาน -->
     <button id="lgIn" class="lgbtn" type="button" hidden><span class="g" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="t">เข้าสู่ระบบด้วย Google</span></button>
     <p class="lgnote"><span>ใช้บัญชี Google ที่ได้รับคำเชิญ ·</span> <span>ผู้ที่ยังไม่มีสิทธิ์โปรดติดต่อผู้ดูแลระบบ</span></p>
+    <!-- แจ้งเตือนเมื่อเปิดลิงก์ในเบราว์เซอร์ภายในแอป (LINE / Facebook / Teams ฯลฯ) ซึ่ง Google ไม่อนุญาตให้เข้าสู่ระบบ -->
+    <div class="lginapp" id="lgInApp" hidden><b>กรุณาเปิดลิงก์นี้ใน Chrome / Safari</b><span>เบราว์เซอร์ภายในแอป (เช่น LINE, Facebook, Teams) ไม่รองรับการเข้าสู่ระบบด้วย Google · คัดลอกลิงก์แล้ววางในเบราว์เซอร์ Chrome / Safari / Edge</span><button type="button" id="lgCopyUrl">⎘ คัดลอกลิงก์</button></div>
     <p class="lgmsg" id="lgMsg" role="status">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
   </section>
   <!-- Ver ของหน้า (คัดลอกจาก Ver stamp บนแถบบนตอนเริ่มทำงาน) -->
@@ -712,7 +723,7 @@ body:not(.pjmode) .pjonly{display:none!important}
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-22 12:15</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-22 12:17</span></h1>
     </div>
     <!-- โหมดโครงการ (ระยะ 1): ลูกค้า ▾ (ลูกค้าที่มีสิทธิ์ · Admin เห็นทั้งหมด) · โครงการ ▾ (เฉพาะโครงการที่เป็นสมาชิก · Admin เห็นทั้งหมด) · ป้ายบทบาท -->
     <span id="pjBox" class="ctxgrp pjonly"><label class="pflabel" for="pjCust">ลูกค้า</label><select id="pjCust" class="field wssel" aria-label="ลูกค้า" title="ลูกค้าที่คุณมีสิทธิ์ · ระบบจำลูกค้าที่เลือกล่าสุดในเครื่องนี้"></select><label class="pflabel" for="pjProj">โครงการ</label><select id="pjProj" class="field wssel" aria-label="โครงการ" title="เห็นเฉพาะโครงการที่คุณได้รับมอบหมาย"></select><span id="roleBadge" class="rbadge" title="บทบาทของคุณในโครงการนี้"></span></span>
@@ -6218,6 +6229,31 @@ $("#pfCopy").addEventListener("click", ()=>{
       try{ await withTimeout(fbCol(FB.fs, path).doc(id).set(body), 15000); closeModal(); toast(`คัดลอก "${name}" ไปยัง ${wi.kind==="client"?"ลูกค้า "+wi.name:"พื้นที่ส่วนตัว"} แล้ว`, 5000); }
       catch(err){ console.error(err); b.disabled=false; toast("คัดลอกไม่สำเร็จ ("+(err?.code||err?.message||err)+")", 6000); } }}]});
 });
+// ----- ข้อความแจ้งปัญหาการเข้าสู่ระบบ (หน้าเข้าสู่ระบบ) -----
+// LG_RD: คีย์ sessionStorage ที่ตั้งก่อนเริ่ม redirect · LG.err: มีข้อความแจ้งปัญหาค้างอยู่ใน #lgMsg
+const LG_RD="rfb-auth-redirect", LG={err:false};
+// lgInApp: เปิดอยู่ในเบราว์เซอร์ภายในแอป (LINE / Facebook / Instagram / WeChat / Teams / Android WebView) หรือไม่
+const lgInApp = () => /Line\/|FBAN|FBAV|Instagram|MicroMessenger|Teams|\bwv\b/i.test(navigator.userAgent||"");
+// lgErr: แสดงข้อความแจ้งปัญหา (HTML) ค้างไว้ใน #lgMsg · "" = ล้างกลับเป็นข้อความสถานะปกติ
+function lgErr(html){ const m=$("#lgMsg"); if (!m) return; LG.err=!!html; m.classList.toggle("err", !!html); if (html) m.innerHTML=html; }
+// lgBlockedHTML: คำอธิบายเมื่อกลับจาก redirect แล้วยังไม่ได้เข้าสู่ระบบ (เบราว์เซอร์บล็อก cookies / storage ข้ามเว็บไซต์) + ปุ่มลองอีกครั้ง
+const lgBlockedHTML = () => `<b>เข้าสู่ระบบไม่สำเร็จ: เบราว์เซอร์บล็อกข้อมูลการเข้าสู่ระบบ</b><br>หลังเลือกบัญชี Google แล้ว เบราว์เซอร์ไม่ส่งข้อมูลการเข้าสู่ระบบกลับมายังหน้านี้ กรุณาดำเนินการอย่างใดอย่างหนึ่ง
+  <ul><li>เปิดลิงก์นี้ด้วย Chrome หรือ Edge บนคอมพิวเตอร์</li><li>อนุญาตหน้าต่างป๊อปอัป (pop-up) และ third-party cookies สำหรับเว็บไซต์นี้</li><li>ปิดการตั้งค่า "Block third-party cookies" (Chrome / Edge) หรือ "Prevent cross-site tracking" (Safari) แล้วลองใหม่</li></ul>
+  <button type="button" id="lgRetry">↻ ลองเข้าสู่ระบบอีกครั้ง (หน้าต่างป๊อปอัป)</button>`;
+// lgErrHTML: แปลงข้อผิดพลาดของ Firebase Auth เป็นข้อความภาษาไทยพร้อมวิธีแก้ (HTML)
+function lgErrHTML(e){ const c=String(e?.code||"").replace(/^auth\//,""), raw=String(e?.message||e||""), host=esc(location.hostname);
+  const retry=`<br><button type="button" id="lgRetry">↻ ลองเข้าสู่ระบบอีกครั้ง</button>`;
+  if (lgInApp() || /disallowed_useragent/i.test(raw)) return `<b>เบราว์เซอร์นี้ไม่รองรับการเข้าสู่ระบบด้วย Google</b><br>กรุณาเปิดลิงก์นี้ใน Chrome / Safari / Edge โดยตรง (ไม่เปิดภายในแอป LINE / Facebook / Teams) ใช้ปุ่ม ⎘ คัดลอกลิงก์ ด้านบน`;
+  const M={
+    "popup-blocked":`<b>เบราว์เซอร์บล็อกหน้าต่างเข้าสู่ระบบ (pop-up)</b><br>กรุณาอนุญาตป๊อปอัปสำหรับเว็บไซต์นี้ (ไอคอนที่ช่องที่อยู่ด้านขวา) แล้วกดเข้าสู่ระบบอีกครั้ง`,
+    "popup-closed-by-user":`<b>หน้าต่างเข้าสู่ระบบถูกปิดก่อนเสร็จ</b><br>กรุณากดเข้าสู่ระบบอีกครั้งและเลือกบัญชีที่ได้รับคำเชิญจนเสร็จ · หากหน้าต่างปิดเองทันที กรุณาอนุญาตป๊อปอัปและ third-party cookies สำหรับเว็บไซต์นี้`,
+    "cancelled-popup-request":`<b>มีการเปิดหน้าต่างเข้าสู่ระบบซ้อนกัน</b><br>กรุณาปิดหน้าต่างเข้าสู่ระบบที่ค้างอยู่ แล้วกดเข้าสู่ระบบอีกครั้งเพียงครั้งเดียว`,
+    "unauthorized-domain":`<b>โดเมน ${host} ยังไม่ได้รับอนุญาตให้เข้าสู่ระบบ</b><br>ผู้ดูแลระบบต้องเพิ่ม <span class="mono">${host}</span> ใน Firebase Console → Authentication → Settings → Authorized domains`,
+    "network-request-failed":`<b>เชื่อมต่อเครือข่ายไม่ได้</b><br>กรุณาตรวจสอบอินเทอร์เน็ต หรือเครือข่ายบริษัท / VPN ที่อาจบล็อก Google แล้วลองอีกครั้ง`,
+    "web-storage-unsupported":`<b>เบราว์เซอร์ปิดการเก็บข้อมูลของเว็บไซต์ (cookies / storage)</b><br>กรุณาเปิดการใช้ cookies สำหรับเว็บไซต์นี้ หรือใช้ Chrome / Edge แบบปกติ (ไม่ใช่โหมดที่บล็อก cookies) แล้วลองอีกครั้ง`,
+    "user-disabled":`<b>บัญชีนี้ถูกปิดใช้งาน</b><br>กรุณาติดต่อผู้ดูแลระบบ`,
+    "operation-not-supported-in-environment":`<b>เบราว์เซอร์นี้ไม่รองรับการเข้าสู่ระบบด้วย Google</b><br>กรุณาเปิดลิงก์นี้ใน Chrome / Safari / Edge โดยตรง`};
+  return (M[c] || `<b>เข้าสู่ระบบไม่สำเร็จ</b> <span class="help">(${esc(c||raw.slice(0,120))})</span><br>กรุณาลองอีกครั้ง หรือเปิดลิงก์ด้วย Chrome / Edge บนคอมพิวเตอร์ และอนุญาตป๊อปอัปและ third-party cookies สำหรับเว็บไซต์นี้`) + (c==="user-disabled"||c==="unauthorized-domain"?"":retry); }
 // fbInit: โหลด Firebase compat SDK (ครั้งแรก) ผูกปุ่มเข้า/ออกจากระบบ Google และติดตามสถานะการเข้าสู่ระบบ
 // เข้าสู่ระบบแล้ว → เอาหน้าเข้าสู่ระบบออก (body.gate), mode cloud, โหลดลูกค้า / โครงการ, เปิดโครงการล่าสุด (หรือของลูกค้าเริ่มต้น), แสดงคำเชิญ
 // ยังไม่เข้าสู่ระบบ / ออกจากระบบ → แสดงเฉพาะหน้าเข้าสู่ระบบ และล้างข้อมูลบนจอ; resolve เมื่อรู้สถานะครั้งแรก
@@ -6226,11 +6262,26 @@ async function fbInit(){
   const app = firebase.apps?.length ? firebase.app() : firebase.initializeApp(FB_CONFIG);
   const auth=firebase.auth(), fs=firebase.firestore();
   $("#fbBox").hidden=false;
-  $("#fbIn").onclick=async ()=>{ const pr=new firebase.auth.GoogleAuthProvider(); try{ await auth.signInWithPopup(pr); }catch(e){ if (/popup/i.test(e?.code||"")) await auth.signInWithRedirect(pr); else toast("เข้าสู่ระบบไม่สำเร็จ: "+(e?.message||e), 6000); } };
+  // เข้าสู่ระบบ: ใช้ popup ก่อน · เปลี่ยนเป็น redirect เฉพาะเมื่อ popup ถูกบล็อก / ใช้ไม่ได้ในสภาพแวดล้อมนี้ (ปิดหน้าต่างเอง = แจ้ง ไม่ redirect)
+  // noRedirect = ปุ่มลองอีกครั้งหลัง redirect ไม่สำเร็จ (ใช้ popup เท่านั้น)
+  const signIn=async noRedirect=>{ const pr=new firebase.auth.GoogleAuthProvider(); lgErr(""); try{ await auth.signInWithPopup(pr); }
+    catch(e){ const c=String(e?.code||"").replace(/^auth\//,"");
+      if (!noRedirect && (c==="popup-blocked" || c==="operation-not-supported-in-environment")){ try{ sessionStorage.setItem(LG_RD, "1"); }catch(x){} $("#lgMsg").textContent="กำลังเปลี่ยนไปหน้าเข้าสู่ระบบของ Google…";
+        try{ await auth.signInWithRedirect(pr); }catch(e2){ try{ sessionStorage.removeItem(LG_RD); }catch(x){} lgErr(lgErrHTML(e2)); } return; }
+      console.warn(e); lgErr(lgErrHTML(e)); } };
+  $("#fbIn").onclick=()=>signIn(false);
   $("#lgIn").onclick=$("#fbIn").onclick;
+  // ปุ่มลองอีกครั้ง (แบบ popup) ในข้อความแจ้งปัญหา
+  $("#lgMsg").onclick=e=>{ if (e.target.closest("#lgRetry")) signIn(true); };
+  // ผลของการเข้าสู่ระบบแบบ redirect (มีข้อผิดพลาด = แจ้งค้างไว้)
+  try{ await auth.getRedirectResult?.(); }catch(e){ console.warn(e); try{ sessionStorage.removeItem(LG_RD); }catch(x){} lgErr(lgErrHTML(e)); }
   $("#fbOut").onclick=async ()=>{ $("#mAcct").open=false; await auth.signOut(); toast("ออกจากระบบแล้ว", 4000); };
   return new Promise(res=>{ let first=true; auth.onAuthStateChanged(async u=>{
-    document.body.classList.toggle("gate", !u); $("#lgIn").hidden=!!u; $("#lgMsg").textContent = u ? "กำลังเปิดข้อมูลของคุณ…" : "ยังไม่ได้เข้าสู่ระบบ";
+    document.body.classList.toggle("gate", !u); $("#lgIn").hidden=!!u;
+    // กลับมาจาก redirect แต่ยังไม่ได้เข้าสู่ระบบ = เบราว์เซอร์บล็อกข้อมูลการเข้าสู่ระบบ (แจ้งค้างไว้ + ปุ่มลองอีกครั้งแบบ popup)
+    let rd=false; try{ rd=sessionStorage.getItem(LG_RD)==="1"; sessionStorage.removeItem(LG_RD); }catch(x){}
+    if (u) lgErr(""); else if (rd && !LG.err) lgErr(lgBlockedHTML());
+    if (!LG.err) $("#lgMsg").textContent = u ? "กำลังเปิดข้อมูลของคุณ…" : "ยังไม่ได้เข้าสู่ระบบ";
     $("#fbIn").hidden=!!u; $("#mAcct").hidden=!u; $("#fbOut").hidden=!u; { const m=u ? (u.email||u.displayName||"") : ""; $("#fbWho").textContent = "👤 "+(m.length>22 ? m.slice(0,20)+"…" : m); $("#fbWhoFull").textContent = m ? `เข้าสู่ระบบเป็น ${m}` : ""; }
     FB.fs=fs; FB.user=u||null;
     if (u){ PF.mode="cloud"; await fbClients(); PJ.legacyOn = PJ.owner && lsGet(pjLs("legacy"))===true; fbUseWs(PJ.legacyOn ? (lsGet("rfb-ws")||"me") : pjPick()); setTimeout(()=>inviteModal(false), 800); }
@@ -6243,6 +6294,9 @@ async function fbInit(){
 async function pfInit(){
   // หน้าเข้าสู่ระบบแสดง Ver เดียวกับแถบบน
   { const v=document.querySelector(".brand .ver"); if (v && $("#lgVer")) $("#lgVer").textContent=v.textContent; }
+  // เปิดในเบราว์เซอร์ภายในแอป: แสดงคำแนะนำให้เปิดใน Chrome / Safari พร้อมปุ่ม ⎘ คัดลอกลิงก์
+  if (lgInApp() && $("#lgInApp")){ $("#lgInApp").hidden=false;
+    $("#lgCopyUrl").onclick=async ()=>{ const ok=await pjCopy(location.origin+location.pathname); toast(ok?"คัดลอกลิงก์แล้ว วางในเบราว์เซอร์ Chrome / Safari ได้ทันที":"คัดลอกไม่สำเร็จ กรุณากดค้างที่ช่องที่อยู่เพื่อคัดลอกลิงก์", 6000); }; }
   try{
     if (!window.claude?.use && FB_CONFIG) await fbInit();
     else if (window.claude?.use){
