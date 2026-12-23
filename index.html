@@ -595,6 +595,43 @@ details[open]>.legend-sum::before{transform:rotate(90deg)}
 .pick{position:absolute;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.3);padding:4px;max-height:260px;overflow:auto;font-size:13px}
 .pick>div{padding:5px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .pick>div[aria-selected="true"],.pick>div:hover{background:var(--accent-soft);color:var(--accent)}
+/* ตารางขั้นตอน: Step ID เล็กใต้เลขแถว (#) และช่อง "ไปที่ขั้นตอนถัดไป" แบบชิป + รายการเลือก (ผู้ใช้ 2026-12-23) */
+/* ข้อความ "ขั้นใหม่จะต่อจาก …" ใช้พื้นที่ที่เหลือเท่านั้น จึงไม่ทำให้แถบเครื่องมือขึ้นบรรทัดใหม่และตารางเลื่อนลงตอนคลิกแถว */
+.stepcol>.bar>.left{flex:1 1 auto;min-width:0}
+#stepHint{flex:1 1 0;width:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stepsTable td.idx .sid{display:block;margin-top:2px;font-size:10px;color:var(--muted);text-align:right;white-space:nowrap;cursor:copy;user-select:all;overflow:hidden;text-overflow:ellipsis}
+#stepsTable td.idx .sid:hover{color:var(--accent)}
+.nx{display:flex;flex-direction:column;gap:3px;padding:4px 6px}
+.nxb{display:flex;align-items:center;gap:3px;min-width:0}
+.nxchip{display:inline-flex;align-items:center;gap:4px;min-width:0;flex:1 1 auto;max-width:100%;min-height:26px;padding:2px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+span.nxchip{cursor:default}
+.nxchip .nxtx{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxchip .car{flex:none;color:var(--muted);font-size:10px}
+button.nxchip:hover,button.nxchip:focus-visible{border-color:var(--accent);background:var(--accent-soft);outline:none}
+.nxchip.empty{border-style:dashed;color:var(--muted);background:transparent}
+.nxchip.bad{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+table.grid input.nxl{flex:0 0 64px;width:64px;min-height:26px;padding:2px 6px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.nxlab{flex:none;font-size:12px;font-weight:600;color:var(--muted);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxb .iconbtn{padding:2px 4px;font-size:12px}
+.nxb .iconbtn:disabled{opacity:.25;cursor:default}
+.nxb .iconbtn:not([data-nxdel]):hover{color:var(--accent)}
+.nxf{display:flex;gap:10px;align-items:center}
+.nxadd{border:0;background:none;padding:1px 2px;min-height:0;font-size:11.5px;color:var(--accent);cursor:pointer}
+.nxadd:hover{text-decoration:underline}
+.nxend{display:block;padding:7px 10px;color:var(--muted)}
+#nxMode[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.nxpick{position:fixed;z-index:70;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.35);padding:6px;font-size:13px}
+.nxpick .nxq{flex:none;width:100%;min-height:32px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.nxpick .nxq:focus{outline:none;border-color:var(--accent)}
+.nxpick .nxlist{flex:1 1 auto;overflow:auto;margin-top:4px;min-height:40px}
+.nxpick [role=option]{display:flex;align-items:baseline;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer}
+.nxpick [role=option][aria-selected="true"],.nxpick [role=option]:hover{background:var(--accent-soft);color:var(--accent)}
+.nxpick [role=option].cur .nxnm::after{content:" ✓";color:var(--accent)}
+.nxpick .nxn{flex:0 0 26px;text-align:right;font-family:var(--mono);font-size:12px}
+.nxpick .nxnm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxpick .nxid{flex:none;font-size:11px;color:var(--muted)}
+.nxpick .nxnone{padding:8px;color:var(--muted)}
+.nxpick .nxhint{flex:none;margin:4px 2px 0;font-size:11px}
 .scenlist,.scensoon{padding:12px 16px}
 .scensoon{border-style:dashed}
 .scensoon h3{margin:0 0 6px;font-size:14px;color:var(--muted)}
@@ -727,7 +764,7 @@ body:not(.pjmode) .pjonly{display:none!important}
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-23 10:23</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-23 11:28</span></h1>
     </div>
     <!-- โหมดโครงการ (ระยะ 1): ลูกค้า ▾ (ลูกค้าที่มีสิทธิ์ · Admin เห็นทั้งหมด) · โครงการ ▾ (เฉพาะโครงการที่เป็นสมาชิก · Admin เห็นทั้งหมด) · ป้ายบทบาท -->
     <span id="pjBox" class="ctxgrp pjonly"><label class="pflabel" for="pjCust">ลูกค้า</label><select id="pjCust" class="field wssel" aria-label="ลูกค้า" title="ลูกค้าที่คุณมีสิทธิ์ · ระบบจำลูกค้าที่เลือกล่าสุดในเครื่องนี้"></select><label class="pflabel" for="pjProj">โครงการ</label><select id="pjProj" class="field wssel" aria-label="โครงการ" title="เห็นเฉพาะโครงการที่คุณได้รับมอบหมาย"></select><span id="roleBadge" class="rbadge" title="บทบาทของคุณในโครงการนี้"></span></span>
@@ -853,11 +890,11 @@ body:not(.pjmode) .pjonly{display:none!important}
     <div class="split" id="flowSplit" data-view="both">
       <div class="stepcol" style="display:flex;flex-direction:column;gap:8px;min-width:0">
         <div class="bar">
-          <div class="left"><button id="addStep" class="primary" data-ro title="เพิ่มขั้นตอนต่อจากแถวที่เลือก แล้วต่อเส้นให้ (ไม่ได้เลือกแถว = แทรกก่อน End)">＋ เพิ่มขั้นตอน</button><button data-undo data-ro id="stUndo" title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)" disabled>↶ ย้อนกลับ</button><button id="renumber" data-ro title="เรียงรหัสใหม่ตามลำดับแถว และปรับช่อง Next Step ให้อัตโนมัติ">↻ เรียงรหัส</button><span class="help" id="stepHint"></span><span class="help" data-cfstat="steps"></span></div>
+          <div class="left"><button id="addStep" class="primary" data-ro title="เพิ่มขั้นตอนต่อจากแถวที่เลือก แล้วต่อเส้นให้ (ไม่ได้เลือกแถว = แทรกก่อน End)">＋ เพิ่มขั้นตอน</button><button data-undo data-ro id="stUndo" title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)" disabled>↶ ย้อนกลับ</button><button id="renumber" data-ro title="เรียงรหัสใหม่ตามลำดับแถว และปรับช่อง Next Step ให้อัตโนมัติ">↻ เรียงรหัส</button><button id="nxMode" data-ro aria-pressed="false" title="สำหรับผู้ที่คุ้นเคย: เปลี่ยนช่อง ไปที่ขั้นตอนถัดไป ทุกแถวเป็นช่องพิมพ์ (เลขแถว #, Step ID หรือชื่อขั้นตอน · Decision ใส่ ใช่:4; ไม่ใช่:7) กดอีกครั้งเพื่อกลับเป็นแบบเลือกจากรายการ">⌨ พิมพ์ Next Step</button><span class="help" id="stepHint"></span><span class="help" data-cfstat="steps"></span></div>
           <div class="right"><span class="colbtns"><button data-bulkdel="steps" hidden title="ลบทุกแถวที่เลือก">🗑 ลบที่เลือก</button><details class="menu"><summary title="ตัวกรองรายคอลัมน์ เลือกคอลัมน์ และขนาดตาราง">👁 มุมมอง <span class="car">▾</span></summary><div class="pop"><button data-cfbtn="steps" aria-pressed="false" title="กรองรายคอลัมน์ แบบค้นหาบางส่วน (Like %ข้อความ%)">⏷ Filter รายคอลัมน์</button><button data-colcfg="steps" title="เลือกคอลัมน์ที่จะแสดง และกำหนดความกว้าง">⚙ เลือกคอลัมน์ / ความกว้าง</button><button data-compact="steps" aria-pressed="false" data-keep title="ย่อแถวที่มีข้อความยาว (คลิกช่องเพื่อดูเต็ม)">↕ ย่อแถว</button><button data-tall="steps" aria-pressed="false" data-keep title="ขยายความสูงของตาราง">⤢ ขยายตาราง</button></div></details></span></div>
         </div>
         <div class="tablebox stepbox"><table class="grid" id="stepsTable"></table></div>
-        <details class="tip"><summary>ⓘ วิธีใส่ Next Step / Rule / Level</summary><p class="help"><b>Step ID</b> สร้างให้อัตโนมัติและไม่ซ้ำกัน · ช่อง <b>Next Step</b> ใส่ <code>F01-02</code>, <b>ชื่อขั้นตอน</b> หรือตัวเลขล้วน เช่น <code>2</code> = <b>แถวที่ 2</b> (เลขในคอลัมน์ # ของตารางนี้) ระบบแปลงเป็น Step ID ของแถวนั้นทันทีเมื่อออกจากช่อง การเรียงแถวใหม่ภายหลังจึงไม่เปลี่ยนเส้น · Decision ใส่ <code>ใช่:4; ไม่ใช่:7</code> · เว้นว่างสำหรับ End · ช่อง Next Step และ Rule มีรายการให้เลือก (พิมพ์เพื่อค้นหา ↑↓ Enter) · <b>Level</b> = ระดับหัวข้อ 1 / 2 / 3 แสดงต่อท้ายรหัสบนกล่องในแผนภาพ (เช่น F01-03 · L2) และในตารางขั้นตอนของเอกสาร Spec</p></details>
+        <details class="tip"><summary>ⓘ วิธีใส่ Next Step / Rule / Level</summary><p class="help"><b>Step ID</b> สร้างให้อัตโนมัติและไม่ซ้ำกัน แสดงตัวเล็กใต้เลขแถว (#) คลิกเพื่อคัดลอก · ช่อง <b>ไปที่ขั้นตอนถัดไป</b> (Next Step): คลิกชิป <code>→ 4 ชื่อขั้นตอน</code> หรือ ▾ แล้วเลือกขั้นตอนจากรายการ (พิมพ์ค้นหาด้วยเลขแถว ชื่อ หรือ Step ID · ↑↓ Enter · Esc ปิด) · <b>Decision</b> หรือขั้นที่มีหลายทาง: 1 บรรทัดต่อ 1 ทาง ใส่ <b>ป้าย</b> (เช่น สำเร็จ / ไม่สำเร็จ) ในช่องหน้าชิป ลำดับทางเปลี่ยนด้วย ↑ ↓ (ลำดับนี้กำหนดลำดับเส้นในแผนภาพ) ลบด้วย ✕ · <b>＋ เพิ่มทาง</b> เพิ่มทางออกอีกทาง (ทางออก 2 ทางขึ้นไปต้องมีป้าย) · End ไม่มีขั้นตอนถัดไป (—) · <b>⌨ พิมพ์</b> (รายแถว) หรือ <b>⌨ พิมพ์ Next Step</b> (ทุกแถว) สำหรับพิมพ์เอง: <code>F01-02</code>, ชื่อขั้นตอน หรือตัวเลขล้วน เช่น <code>2</code> = <b>แถวที่ 2</b> (เลขในคอลัมน์ #) ระบบแปลงเป็น Step ID ของแถวนั้นทันทีเมื่อออกจากช่อง การเรียงแถวใหม่ภายหลังจึงไม่เปลี่ยนเส้น · Decision พิมพ์ <code>ใช่:4; ไม่ใช่:7</code> · ช่อง Rule มีรายการให้เลือก (พิมพ์เพื่อค้นหา ↑↓ Enter) · <b>Level</b> (คอลัมน์ท้ายสุด) = ระดับหัวข้อ 1 / 2 / 3 แสดงต่อท้ายรหัสบนกล่องในแผนภาพ (เช่น F01-03 · L2) และในตารางขั้นตอนของเอกสาร Spec</p></details>
       </div>
       <div class="panel diag">
         <div class="dtools" role="toolbar" aria-label="เครื่องมือ Flow chart">
@@ -1309,10 +1346,10 @@ const colW = (t,c) => colp(t).w[c.k] || c.w;
 const shownCols = (t,cols) => cols.filter(c=>!colp(t).hide.includes(c.k));
 // headHTML: สร้าง <colgroup> + หัวตาราง (+ แถวตัวกรองถ้าเปิด) ของตาราง t; คืนค่า HTML
 function headHTML(cols, t){
-  const cg = `<colgroup><col style="width:60px">${cols.map(c=>`<col data-k="${c.k}" style="width:${colW(t,c)}px">`).join("")}<col style="width:${t==="steps"?72:44}px"></colgroup>`;
+  const cg = `<colgroup><col style="width:${t==="steps"?72:60}px">${cols.map(c=>`<col data-k="${c.k}" style="width:${colW(t,c)}px">`).join("")}<col style="width:${t==="steps"?72:44}px"></colgroup>`;
   const cf = CF[t];
   const fr = cf.on ? `<tr class="cfrow"><th class="idx"><button class="cfx" data-cfclear="${t}" title="ล้างตัวกรองคอลัมน์" aria-label="ล้างตัวกรองคอลัมน์">✕</button></th>${cols.map(c=>`<th><input data-cf="${t}" data-cfk="${c.k}" value="${esc(cf.v[c.k]||"")}" class="${cf.v[c.k]?"on":""}" placeholder="Like %…%" aria-label="กรองคอลัมน์ ${esc(c.en)}"></th>`).join("")}<th></th></tr>` : "";
-  return cg+`<thead><tr><th class="idx"><label title="เลือกทั้งหมด (เฉพาะแถวที่แสดงอยู่)"><input type="checkbox" data-selall="${t}" aria-label="เลือกทั้งหมด"><span>#</span></label></th>${cols.map(c=>`<th data-k="${c.k}" title="${esc(c.en)} · ${esc(c.th)}${t==="steps" && c.k==="next" ? " · ตัวเลขล้วน = เลขแถว (#) ในตารางนี้ แปลงเป็น Step ID ทันทีเมื่อออกจากช่อง" : ""} (ลากขอบขวาเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อคืนค่าเดิม)"><span class="hd">${esc(c.en)}<small>${esc(c.th)}</small></span><span class="rz" data-rz="${c.k}" aria-hidden="true"></span></th>`).join("")}<th></th></tr>${fr}</thead>`;
+  return cg+`<thead><tr><th class="idx"><label title="เลือกทั้งหมด (เฉพาะแถวที่แสดงอยู่)"><input type="checkbox" data-selall="${t}" aria-label="เลือกทั้งหมด"><span>#</span></label></th>${cols.map(c=>`<th data-k="${c.k}" title="${esc(c.en)} · ${esc(c.th)}${t==="steps" && c.k==="next" ? " · คลิกชิปหรือ ▾ เพื่อเลือกขั้นตอนจากรายการ · ⌨ พิมพ์เอง: ตัวเลขล้วน = เลขแถว (#) ในตารางนี้ แปลงเป็น Step ID ทันทีเมื่อออกจากช่อง" : ""} (ลากขอบขวาเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อคืนค่าเดิม)"><span class="hd">${esc(c.en)}<small>${esc(c.th)}</small></span><span class="rz" data-rz="${c.k}" aria-hidden="true"></span></th>`).join("")}<th></th></tr>${fr}</thead>`;
 }
 // tableWidth: ตั้งความกว้างตาราง = ผลรวมความกว้างคอลัมน์
 function tableWidth(tbl){ let w=0; tbl.querySelectorAll("colgroup col").forEach(c=>w+=parseFloat(c.style.width)||0); tbl.style.width=w+"px"; tbl.style.minWidth="100%"; }
@@ -1767,7 +1804,7 @@ $("#fdNav").addEventListener("click", e=>{ if (e.target.closest("#fdBack")) retu
 // ลิงก์ใดๆ ที่มี data-openflow="<Flow ID>" (เช่นในรายการ Scenario) = เปิดหน้ารายละเอียดของ Flow นั้น
 document.addEventListener("click", e=>{ const a=e.target.closest?.("[data-openflow]"); if (!a) return; e.preventDefault(); openFlow(a.dataset.openflow); });
 // Esc ขณะดูหน้ารายละเอียด Flow = กลับไปรายการ (ยกเว้นอยู่ในช่องกรอก, มีหน้าต่าง/เมนู/รายการให้เลือกเปิดอยู่ หรือกำลังแก้ไข/เลือกเส้นในแผนภาพ)
-document.addEventListener("keydown", e=>{ if (e.key!=="Escape" || !FV.open || $("#pane-flow").hidden || $("#mdBack") || $("#fmBack") || PICK.el || DG.edit || DG.sel || DG.node || document.querySelector("details.menu[open]")) return;
+document.addEventListener("keydown", e=>{ if (e.key!=="Escape" || !FV.open || $("#pane-flow").hidden || $("#mdBack") || $("#fmBack") || PICK.el || NXP.el || DG.edit || DG.sel || DG.node || document.querySelector("details.menu[open]")) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")) return; closeFlow(); });
 // ปุ่มเลือก Flow / Flow ก่อนหน้า / ถัดไป (ชุดเดิม ซ่อนไว้ ใช้หน้ารายการและปุ่มในแถบนำทางแทน)
 $("#flowChips").addEventListener("click", e => {
@@ -2185,16 +2222,29 @@ async function aiXlsx(g){
 }
 
 // ===== หมวด: ตารางขั้นตอน (Steps) ของ Flow ที่เลือก =====
-// STEP_VIEW = คอลัมน์ที่แสดงในตารางขั้นตอน (ไม่รวม Flow ID / ชื่อ Flow / Main Function ซึ่งอยู่ในแถบ "Flow นี้")
-const STEP_VIEW = STEP_COLS.filter(c => c.k!=="flow" && c.k!=="flowName" && c.k!=="main");
+// STEP_VIEW = คอลัมน์ที่แสดงในตารางขั้นตอน (ไม่รวม Flow ID / ชื่อ Flow / Main Function ซึ่งอยู่ในแถบ "Flow นี้") เรียงตาม STEP_VIEW_ORDER (ผู้ใช้ 2026-12-23):
+// Step ID ไม่มีคอลัมน์ของตัวเอง (แสดงเล็กใต้เลขแถว #) · Next Step อยู่หลัง Type หัวไทย "ไปที่ขั้นตอนถัดไป" · Level อยู่ท้ายสุด
+// เปลี่ยนเฉพาะตารางบนหน้าจอ: Excel / แม่แบบ / การนำเข้า ใช้ STEP_COLS ลำดับและชื่อหัวเดิม
+const STEP_VIEW_ORDER = ["name","type","next","lane","system","rule","note","desc","remark","site","level"];
+const STEP_VIEW = [...STEP_VIEW_ORDER.map(k=>STEP_COLS.find(c=>c.k===k)).filter(Boolean),
+    ...STEP_COLS.filter(c=>!STEP_VIEW_ORDER.includes(c.k) && !["flow","flowName","main","id"].includes(c.k))]
+  .map(c=>c.k==="next" ? {...c, th:"ไปที่ขั้นตอนถัดไป", w:264} : c.k==="name" ? {...c, w:170} : c.k==="type" ? {...c, w:100} : c);
+// ความกว้างเริ่มต้นบนหน้าจอ: Step Name 170 / Type 100 / Next Step 264 เพื่อให้ช่อง Next Step เห็นได้โดยไม่ต้องเลื่อนตาราง (ความกว้างใน Excel ใช้ค่าเดิม)
+// NXT = โหมดพิมพ์ Next Step เอง: all = ทุกแถวเป็นช่องพิมพ์ (ปุ่ม ⌨ พิมพ์ Next Step, จำในเบราว์เซอร์ "rfb-nxtype"),
+// rows = Step ID ของแถวที่กด ⌨ พิมพ์ (ช่องพิมพ์ชั่วคราว กลับเป็นชิปเมื่อออกจากช่อง)
+const NXT = {all:false, rows:new Set()};
+try{ NXT.all = localStorage.getItem("rfb-nxtype")==="1"; }catch(e){}
+// NXP = รายการเลือกขั้นตอนถัดไปที่เปิดอยู่ {el: กล่องรายการ, btn: ชิปที่เปิด, i: แถวใน state.steps, k: ทางที่แก้ (เลข / "add" = เพิ่มทาง),
+// all: ขั้นตอนที่เลือกได้, items: หลังกรอง, at: รายการที่ไฮไลต์, cur: Step ID ปลายทางเดิม}
+const NXP = {el:null, btn:null, i:-1, k:null, all:[], items:[], at:0, cur:""};
 // curSteps: ขั้นตอนของ Flow ปัจจุบัน [{s: ขั้นตอน, i: ลำดับใน state.steps}]
 function curSteps(){ return state.steps.map((s,i)=>({s,i})).filter(({s})=>(s.flow||"(ไม่ระบุ)")===curFlow); }
 // renderSteps: วาดตารางขั้นตอนของ Flow ปัจจุบัน (ปุ่ม ↑ ↓ ย้ายแถว และปุ่มลบ)
 function renderSteps(){
   updWelcome(); const rows = curSteps();
   const SC = shownCols("steps", STEP_VIEW);
-  $("#stepsTable").innerHTML = headHTML(SC,"steps") + `<tbody>${rows.map(({s,i},n)=>`<tr data-row="${i}"><td class="idx"><label><input type="checkbox" data-sel="steps" aria-label="เลือกแถว ${n+1}"><span>${n+1}</span></label></td>${SC.map(c=>`<td>${cellHTML(c,s[c.k],i)}</td>`).join("")}<td class="act"><button class="iconbtn" data-up="${i}" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น">↑</button><button class="iconbtn" data-down="${i}" title="เลื่อนลง" aria-label="เลื่อนลง">↓</button><button class="iconbtn" data-del="${i}" title="ลบขั้นตอน" aria-label="ลบขั้นตอน">✕</button></td></tr>`).join("")}</tbody>`;
-  applyTableOpts("steps"); updStepHint();
+  $("#stepsTable").innerHTML = headHTML(SC,"steps") + `<tbody>${rows.map(({s,i},n)=>`<tr data-row="${i}"><td class="idx"><label><input type="checkbox" data-sel="steps" aria-label="เลือกแถว ${n+1}"><span>${n+1}</span></label><span class="sid" data-sidcopy="${esc(s.id||"")}" title="Step ID ${esc(s.id||"")} · คลิกเพื่อคัดลอก">${esc(s.id||"")}</span></td>${SC.map(c=>c.k==="next" ? `<td data-nxtd="${i}">${nxCellHTML(s,i)}</td>` : `<td>${cellHTML(c,s[c.k],i)}</td>`).join("")}<td class="act"><button class="iconbtn" data-up="${i}" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น">↑</button><button class="iconbtn" data-down="${i}" title="เลื่อนลง" aria-label="เลื่อนลง">↓</button><button class="iconbtn" data-del="${i}" title="ลบขั้นตอน" aria-label="ลบขั้นตอน">✕</button></td></tr>`).join("")}</tbody>`;
+  applyTableOpts("steps"); updStepHint(); $("#nxMode")?.setAttribute("aria-pressed", NXT.all);
 }
 /* the step the user works on (last focused row): ＋ เพิ่มขั้นตอน inserts after it, the diagram highlights its box (UX-11 / UX-21) */
 // STEP_SEL = Step ID ของแถวที่ทำงานอยู่ล่าสุด
@@ -2224,7 +2274,9 @@ $("#stepsTable").addEventListener("focusout", e => { const t=e.target; if (t.dat
   const v=String(st.level||"").trim(); if (!/^\d+(\.\d+)+$/.test(v)) return; const d=String(Math.min(3, v.split(".").length));
   st.level=d; t.value=d; save(); scheduleDiagram(); toast(`Level "${v}" ปรับเป็น ${d} (Level = ระดับหัวข้อ 1 / 2 / 3)`); });
 // พิมพ์ในตารางขั้นตอน → แก้ state.steps แล้วบันทึกและวาดแผนภาพใหม่ (หน่วงเวลา)
-$("#stepsTable").addEventListener("input", e => { const {k,i}=e.target.dataset; if(k==null) return; state.steps[+i][k]=e.target.value; save(); scheduleDiagram(); if (k==="rule") updFlowMainHint(); });
+// ชื่อขั้นตอนเปลี่ยน = ชิป Next Step ที่ชี้มาแสดงชื่อใหม่ · Type เปลี่ยน (เช่น เป็น Decision / End) = ช่อง Next Step ของแถวนั้นเปลี่ยนรูปแบบ
+$("#stepsTable").addEventListener("input", e => { const {k,i}=e.target.dataset; if(k==null) return; state.steps[+i][k]=e.target.value; save(); scheduleDiagram(); if (k==="rule") updFlowMainHint();
+  if (k==="name") nxRefreshAll(); if (k==="type") nxRefresh(+i); });
 // updFlowMainHint: ปรับข้อความแนะนำของช่อง Main Function (#fh-main) ทันทีหลังแก้ Rule ของขั้นตอน (ค่าอนุมานจากกฎ; CORE-07) โดยไม่วาดหัว Flow ใหม่
 function updFlowMainHint(){ const el=$("#fh-main"), cur=flowList().find(f=>f.id===curFlow); if (!el || !cur) return;
   el.placeholder = cur.auto && cur.main ? cur.main+" (อัตโนมัติจากกฎ)" : "เลือกหรือพิมพ์ชื่อกฎหลัก"; }
@@ -2401,6 +2453,122 @@ $("#stepsTable").addEventListener("keydown", e=>{ if (!PICK.el || e.target!==PIC
   else if (e.key==="Enter"){ e.preventDefault(); pickTake(); } else if (e.key==="Escape"){ e.stopPropagation(); pickClose(); } });
 $("#stepsTable").addEventListener("focusout", e=>{ if (e.target===PICK.ta) setTimeout(()=>{ if (document.activeElement!==PICK.ta) pickClose(); }, 120); });
 window.addEventListener("scroll", ()=>{ if (!PICK.el || !PICK.ta) return; const r=PICK.ta.getBoundingClientRect(); if (r.bottom<0 || r.top>innerHeight) return pickClose(); PICK.el.style.left=Math.round(r.left+scrollX)+"px"; PICK.el.style.top=Math.round(r.bottom+scrollY+2)+"px"; }, true);
+
+// ===== หมวด: ช่อง "ไปที่ขั้นตอนถัดไป" (Next Step) แบบชิป + รายการเลือก (ผู้ใช้ 2026-12-23) =====
+/* the picker is only a UI on top of step.next: every change writes the same text format as typing ("ป้าย:รหัส; รหัส"),
+   so import / export / draw.io / scenarios / remapRefs / repairNextRefs / the diagram are unchanged */
+// nxTok: Step ID ของคำหนึ่งคำใน Next Step ของขั้นตอน st (ตัวเลขล้วน = แถวที่ n ของ Flow, รหัส / ชื่อขั้นตอน = refTo); ไม่พบ → ""
+function nxTok(st, x){ const f=flowOf(st), ids=state.steps.map(s=>s.id); x=String(x||"").trim(); if (!x) return "";
+  const r = /^\d+$/.test(x) && !ids.includes(x) ? state.steps.filter(s=>flowOf(s)===f).map(s=>s.id)[+x-1] : refTo(f, x, ids);
+  return r && ids.includes(r) ? r : ""; }
+// nxList: ทางออกของขั้นตอน st [{label, to: ข้อความเดิม, id: Step ID ที่ชี้ ("" = ไม่พบ)}]
+const nxList = st => parseNext(st.next).map(o=>({label:o.label, to:o.to, id:nxTok(st, o.to)}));
+// nxJoin: รวมทางออกกลับเป็นข้อความ Next Step รูปแบบเดิม "ป้าย:รหัส; รหัส" (เหมือนผลของการพิมพ์แล้วออกจากช่อง)
+const nxJoin = L => L.map(o=>(o.label?o.label+":":"")+o.to).join("; ");
+// nxLab: ตัดอักขระที่ใช้คั่นใน Next Step ออกจากป้ายทางเลือก (: ; , > = และขึ้นบรรทัด) เพื่อไม่ให้ข้อความเสียรูปแบบ
+const nxLab = v => String(v||"").replace(/[:;,>=\r\n]/g, "");
+// NX_COL = นิยามคอลัมน์ Next Step เดิม (ใช้สร้างช่องพิมพ์เอง)
+const NX_COL = STEP_COLS.find(c=>c.k==="next");
+// nxCellHTML: HTML ของช่อง "ไปที่ขั้นตอนถัดไป" ของขั้นตอน s (แถว i ใน state.steps)
+// โหมดพิมพ์ = textarea เดิม · End ที่ไม่มีทางออก = "—" · Decision / หลายทาง / มีป้าย = 1 บรรทัดต่อทาง (ป้าย + ชิป + ↑ ↓ ✕)
+// ทางเดียว = ชิปเดียว · ผู้ดูอย่างเดียวเห็นชิปแบบอ่านอย่างเดียว ไม่มีปุ่ม
+function nxCellHTML(s, i){
+  const ro=isRO(); if (!ro && (NXT.all || NXT.rows.has(s.id))) return `<div class="nxt">${cellHTML(NX_COL, s.next, i)}</div>`;
+  const L=nxList(s), rowIds=state.steps.filter(x=>flowOf(x)===flowOf(s)).map(x=>x.id);
+  if (s.type==="End" && !L.length) return `<span class="nxend" title="End ไม่มีขั้นตอนถัดไป">—</span>`;
+  // chip: ชิปของปลายทาง 1 ทาง (→ เลขแถว + ชื่อขั้นตอน; Step ID ใน tooltip) · o=null = ยังไม่ได้เลือก · k = เลขทาง / "add"
+  const chip=(o,k)=>{ const t=o?.id ? state.steps.find(x=>x.id===o.id) : null, n=t ? rowIds.indexOf(t.id)+1 : 0;
+    const txt = !o ? "เลือกขั้นตอนถัดไป" : t ? `→ ${n||"?"} ${t.name||"(ไม่มีชื่อ)"}` : `⚠ ${o.to}`;
+    const tip = !o ? "เลือกขั้นตอนถัดไปจากรายการ" : t ? `Step ID ${t.id}${n?` · แถวที่ ${n}`:" · อยู่นอก Flow นี้"}${t.name?" · "+t.name:""}` : `ไม่พบขั้นตอน "${o.to}" ใน Flow นี้ กรุณาเลือกใหม่`;
+    const cls = "nxchip"+(!o?" empty":t?"":" bad");
+    return ro ? `<span class="${cls}" title="${esc(tip)}"><span class="nxtx">${esc(txt)}</span></span>`
+      : `<button type="button" class="${cls}" data-nxpick="${k}" data-i="${i}" aria-haspopup="listbox" title="${esc(tip)} · คลิกหรือกด Enter เพื่อเลือกขั้นตอน"><span class="nxtx">${esc(txt)}</span><span class="car">▾</span></button>`; };
+  const multi = s.type==="Decision" || L.length>1 || L.some(o=>o.label);
+  let h;
+  if (!multi || !L.length) h = `<div class="nxb">${chip(L[0]||null, L.length?0:"add")}${!ro && L.length ? `<button type="button" class="iconbtn" data-nxdel="0" data-i="${i}" title="ลบขั้นตอนถัดไปนี้" aria-label="ลบขั้นตอนถัดไป">✕</button>` : ""}</div>`;
+  else h = L.map((o,k)=>`<div class="nxb">${ro ? (o.label?`<span class="nxlab" title="${esc(o.label)}">${esc(o.label)}</span>`:"")
+      : `<input class="nxl" data-nxl="${k}" data-i="${i}" value="${esc(o.label)}" placeholder="ป้าย" autocomplete="off" aria-label="ป้ายของทางที่ ${k+1}" title="ป้ายของทางนี้ เช่น ใช่ / ไม่ใช่ / สำเร็จ / ไม่สำเร็จ">`}${chip(o,k)}${ro ? ""
+      : `<button type="button" class="iconbtn" data-nxup="${k}" data-i="${i}" title="เลื่อนทางนี้ขึ้น (ลำดับทาง = ลำดับเส้นในแผนภาพ)" aria-label="เลื่อนทางที่ ${k+1} ขึ้น"${k?"":" disabled"}>↑</button><button type="button" class="iconbtn" data-nxdn="${k}" data-i="${i}" title="เลื่อนทางนี้ลง" aria-label="เลื่อนทางที่ ${k+1} ลง"${k<L.length-1?"":" disabled"}>↓</button><button type="button" class="iconbtn" data-nxdel="${k}" data-i="${i}" title="ลบทางนี้" aria-label="ลบทางที่ ${k+1}">✕</button>`}</div>`).join("");
+  const foot = ro ? "" : `<div class="nxf">${L.length ? `<button type="button" class="nxadd" data-nxpick="add" data-i="${i}" title="เพิ่มทางออกอีกทาง (ทางออก 2 ทางขึ้นไปต้องมีป้าย)">＋ เพิ่มทาง</button>` : ""}<button type="button" class="nxadd" data-nxtxt="${i}" title="พิมพ์เอง: เลขแถว (#), Step ID หรือชื่อขั้นตอน · Decision ใส่ ใช่:4; ไม่ใช่:7 · ออกจากช่องแล้วกลับเป็นแบบเลือก">⌨ พิมพ์</button></div>`;
+  return `<div class="nx">${h}${foot}</div>`;
+}
+// nxRefresh: วาดช่อง Next Step ของแถว i ใหม่ (ไม่วาดทั้งตาราง โฟกัสช่องอื่นจึงไม่หาย); คืนค่า <td> ของช่องนั้น
+function nxRefresh(i){ const td=$(`#stepsTable td[data-nxtd="${i}"]`), s=state.steps[i]; if (td && s) td.innerHTML=nxCellHTML(s, i); return td; }
+// nxRefreshAll: วาดช่อง Next Step ทุกแถวใหม่ (หลังเปลี่ยนชื่อขั้นตอน ชิปที่ชี้มาจะแสดงชื่อใหม่) ยกเว้นแถวที่กำลังพิมพ์อยู่
+function nxRefreshAll(){ const a=document.activeElement; $("#stepsTable")?.querySelectorAll("td[data-nxtd]").forEach(td=>{ if (!td.contains(a)) nxRefresh(+td.dataset.nxtd); }); }
+// nxEdit: แก้ทางออกของแถว i ด้วยฟังก์ชัน fn(L) (L = [{label, to}] ที่แปลงเป็น Step ID แล้ว) = Undo 1 ขั้น แล้วบันทึก วาดช่องและแผนภาพใหม่
+// focus = ตัวเลือก CSS (หรือ array ลองตามลำดับ) ภายในช่องที่จะโฟกัสหลังวาดใหม่; ไม่พบ = ชิปแรก
+function nxEdit(i, fn, focus){ const st=state.steps[i]; if (!st || isRO()) return; const L=parseNext(nextToIds(st)), before=st.next;
+  fn(L); const v=nxJoin(L); if (v===String(before||"")) { nxRefresh(i); return; }
+  pushUndo(); st.next=v; save(); scheduleDiagram(); const td=nxRefresh(i);
+  ([].concat(focus||[]).map(f=>td?.querySelector(f)).find(Boolean) || td?.querySelector("[data-nxpick]"))?.focus();
+  if (L.length>1 && L.some(o=>!o.label)) toast("ขั้นตอนที่มีทางออก 2 ทางขึ้นไป กรุณาใส่ป้ายของแต่ละทางในช่องหน้าชิป (เช่น ใช่ / ไม่ใช่)", 4500); }
+// nxClose: ปิดรายการเลือกขั้นตอนถัดไป (back=true = โฟกัสกลับไปที่ชิปที่เปิด)
+function nxClose(back){ if (!NXP.el) return; NXP.el.remove(); NXP.el=null; const b=NXP.btn; NXP.btn=null; if (back && b?.isConnected) b.focus(); }
+// nxPlace: วางรายการเลือกใต้ชิป (ที่ว่างด้านล่างไม่พอ = เหนือชิป) และไม่ให้ล้นขอบจอซ้าย / ขวา (แบบ QA-13); ชิปออกนอกจอ = ปิด
+function nxPlace(){ const el=NXP.el, b=NXP.btn; if (!el) return; if (!b?.isConnected) return nxClose();
+  const r=b.getBoundingClientRect(); if (r.bottom<0 || r.top>innerHeight) return nxClose();
+  const w=Math.min(Math.max(320, r.width), innerWidth-16), below=innerHeight-r.bottom-10, above=r.top-10, up=below<220 && above>below;
+  const room=Math.max(140, Math.min(380, up?above:below)); el.style.width=w+"px"; el.style.maxHeight=room+"px";
+  el.style.left=Math.max(8, Math.min(r.left, innerWidth-w-8))+"px"; el.style.top=(up ? Math.max(8, r.top-Math.min(el.offsetHeight, room)-4) : r.bottom+4)+"px"; }
+// nxFilter: กรองรายการตามคำค้น t (เลขแถว ชื่อ Step ID หรือ Type; ตัวเลขล้วนที่ตรงเลขแถวขึ้นก่อน) แล้ววาดรายการใหม่
+function nxFilter(t){ const el=NXP.el; if (!el) return; t=String(t||"").trim().toLowerCase();
+  const L=NXP.all.filter(x=>!t || `${x.n} ${x.name} ${x.id} ${x.type}`.toLowerCase().includes(t));
+  if (/^\d+$/.test(t)) L.sort((a,b)=>(b.n===+t)-(a.n===+t));
+  NXP.items=L; NXP.at=Math.max(0, L.findIndex(x=>x.id===NXP.cur));
+  el.querySelector(".nxlist").innerHTML = L.length ? L.map((x,j)=>`<div role="option" id="nxo-${j}" data-nxv="${esc(x.id)}" aria-selected="${j===NXP.at}"${x.id===NXP.cur?' class="cur"':""} title="${esc(x.id)} · ${esc(x.type||"")}"><b class="nxn">${x.n}</b><span class="nxnm">${esc(x.name||"(ไม่มีชื่อ)")}</span><span class="mono nxid">${esc(x.id)}</span></div>`).join("")
+    : `<div class="nxnone">ไม่พบขั้นตอนที่ตรงกับคำค้น</div>`;
+  nxMark(); }
+// nxMark: ไฮไลต์รายการที่ NXP.at และเลื่อนให้เห็น
+function nxMark(){ const el=NXP.el; if (!el) return; el.querySelectorAll("[role=option]").forEach((o,j)=>o.setAttribute("aria-selected", j===NXP.at));
+  const o=el.querySelector(`#nxo-${NXP.at}`), q=el.querySelector(".nxq"); if (o){ o.scrollIntoView({block:"nearest"}); q.setAttribute("aria-activedescendant", o.id); } else q.removeAttribute("aria-activedescendant"); }
+// nxOpen: เปิดรายการเลือกขั้นตอนถัดไปจากชิป btn (ขั้นตอนอื่นใน Flow เดียวกัน: "# · ชื่อ · Step ID" ไม่รวมตัวเอง) โฟกัสช่องค้นหา
+function nxOpen(btn){ nxClose(); pickClose(); if (isRO()) return; const i=+btn.dataset.i, k=btn.dataset.nxpick, st=state.steps[i]; if (!st) return;
+  const rows=state.steps.filter(x=>flowOf(x)===flowOf(st));
+  const el=document.createElement("div"); el.className="nxpick"; el.setAttribute("role","dialog"); el.setAttribute("aria-label", `เลือกขั้นตอนถัดไปของ ${st.id}`);
+  el.innerHTML=`<input class="nxq" type="text" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="nxpList" aria-label="ค้นหาขั้นตอน" placeholder="ค้นหา: เลขแถว ชื่อขั้นตอน หรือ Step ID"><div class="nxlist" id="nxpList" role="listbox"></div><div class="nxhint help">↑ ↓ เลื่อน · Enter เลือก · Esc ปิด</div>`;
+  document.body.appendChild(el);
+  Object.assign(NXP, {el, btn, i, k, cur: k==="add" ? "" : (nxList(st)[+k]?.id||""), all: rows.map((x,n)=>({id:x.id, n:n+1, name:x.name||"", type:x.type||""})).filter(x=>x.id!==st.id)});
+  const q=el.querySelector(".nxq"); nxFilter(""); nxPlace(); q.focus();
+  q.addEventListener("input", ()=>{ nxFilter(q.value); nxPlace(); });
+  q.addEventListener("keydown", e=>{ const n=NXP.items.length;
+    if ((e.key==="ArrowDown"||e.key==="ArrowUp") && n){ e.preventDefault(); NXP.at=(NXP.at+(e.key==="ArrowDown"?1:-1)+n)%n; nxMark(); }
+    else if (e.key==="Enter"){ e.preventDefault(); const x=NXP.items[NXP.at]; if (x) nxTake(x.id); }
+    else if (e.key==="Escape" || e.key==="Tab"){ e.preventDefault(); e.stopPropagation(); nxClose(true); } });
+  el.addEventListener("mousedown", e=>{ const o=e.target.closest("[data-nxv]"); if (!o) return; e.preventDefault(); nxTake(o.dataset.nxv); });
+}
+// nxTake: ใช้ขั้นตอน id เป็นปลายทางของทาง NXP.k (add = ต่อท้ายเป็นทางใหม่ แล้วโฟกัสช่องป้ายของทางนั้นเมื่อมีหลายทาง)
+function nxTake(id){ const {i, k}=NXP; nxClose(false); const st=state.steps[i]; if (!st) return;
+  const n=parseNext(nextToIds(st)).length, add=k==="add" || +k>=n, at=add ? n : +k;
+  nxEdit(i, L=>{ if (add) L.push({label:"", to:id}); else L[at].to=id; }, add ? [`[data-nxl="${at}"]`, `[data-nxpick="${at}"]`] : `[data-nxpick="${at}"]`); }
+// คลิกในช่อง Next Step: ชิป / ＋ เพิ่มทาง = เปิด/ปิดรายการเลือก · ↑ ↓ = สลับลำดับทาง · ✕ = ลบทาง · ⌨ พิมพ์ = เปลี่ยนแถวนั้นเป็นช่องพิมพ์ · Step ID ใต้ # = คัดลอก
+$("#stepsTable").addEventListener("click", e=>{
+  const pk=e.target.closest("[data-nxpick]"), up=e.target.closest("[data-nxup],[data-nxdn]"), dl=e.target.closest("[data-nxdel]"), tx=e.target.closest("[data-nxtxt]"), sc=e.target.closest("[data-sidcopy]");
+  if (pk){ if (NXP.btn===pk) nxClose(true); else nxOpen(pk); return; }
+  if (up){ const i=+up.dataset.i, isUp=up.dataset.nxup!=null, k=+(isUp?up.dataset.nxup:up.dataset.nxdn), j=isUp?k-1:k+1;
+    nxEdit(i, L=>{ if (j>=0 && j<L.length) [L[k],L[j]]=[L[j],L[k]]; }, [`[data-${isUp?"nxup":"nxdn"}="${j}"]:not([disabled])`, `[data-nxpick="${j}"]`]); return; }
+  if (dl){ const i=+dl.dataset.i, k=+dl.dataset.nxdel; nxEdit(i, L=>{ L.splice(k,1); }, [`[data-nxpick="${Math.max(0,k-1)}"]`, `[data-nxpick="add"]`]); return; }
+  if (tx){ const i=+tx.dataset.nxtxt, st=state.steps[i]; if (!st || isRO()) return; NXT.rows.add(st.id); nxRefresh(i); const ta=document.getElementById(`c-next-${i}`); ta?.focus(); ta?.setSelectionRange(ta.value.length, ta.value.length); return; }
+  if (sc){ const id=sc.dataset.sidcopy; if (!id) return; (navigator.clipboard?.writeText(id) || Promise.reject()).then(()=>toast(`คัดลอก Step ID ${id} แล้ว`), ()=>{ const r=document.createRange(); r.selectNodeContents(sc); const g=getSelection(); g.removeAllRanges(); g.addRange(r); toast("เลือก Step ID ไว้แล้ว กด Ctrl+C เพื่อคัดลอก"); }); }
+});
+// ลูกศรลงบนชิป = เปิดรายการเลือก (Enter / Space เปิดได้เองเพราะเป็นปุ่ม)
+$("#stepsTable").addEventListener("keydown", e=>{ const pk=e.target.closest?.("[data-nxpick]"); if (pk && e.key==="ArrowDown" && !NXP.el){ e.preventDefault(); nxOpen(pk); } });
+// พิมพ์ป้ายของทาง → แก้ป้ายใน step.next ทันที (ตัดอักขระคั่นออก) · Undo 1 ขั้นต่อช่อง (UNDO_BOX) · ไม่วาดช่องใหม่ระหว่างพิมพ์
+$("#stepsTable").addEventListener("input", e=>{ const t=e.target; if (t.dataset?.nxl==null) return; const st=state.steps[+t.dataset.i]; if (!st) return;
+  const v=nxLab(t.value); if (v!==t.value) t.value=v; const L=parseNext(st.next), k=+t.dataset.nxl; if (!L[k]) return;
+  L[k].label=v.trim(); st.next=nxJoin(L); save(); scheduleDiagram(); });
+// Enter ในช่องป้าย = ไปที่ชิปของทางนั้น
+$("#stepsTable").addEventListener("keydown", e=>{ const t=e.target; if (t.dataset?.nxl==null || e.key!=="Enter") return; e.preventDefault(); t.parentElement.querySelector("[data-nxpick]")?.focus(); });
+// ออกจากช่องพิมพ์ชั่วคราว (⌨ พิมพ์ รายแถว) → กลับเป็นชิป (หลังแปลงเลขแถวเป็น Step ID แล้ว); รายการ Rule / Next Step แบบเดิมยังใช้ได้ระหว่างพิมพ์
+$("#stepsTable").addEventListener("focusout", e=>{ const t=e.target; if (t.dataset?.k!=="next" || NXT.all) return; const i=+t.dataset.i, st=state.steps[i]; if (!st || !NXT.rows.has(st.id)) return;
+  setTimeout(()=>{ if (document.activeElement===t && t.isConnected) return; NXT.rows.delete(st.id); if (PICK.ta===t) pickClose(); nxRefresh(i); }, 160); });
+// ปุ่ม ⌨ พิมพ์ Next Step: สลับทุกแถวระหว่างแบบเลือก (ชิป) กับช่องพิมพ์ (จำไว้ในเบราว์เซอร์)
+$("#nxMode").addEventListener("click", ()=>{ NXT.all=!NXT.all; NXT.rows.clear(); try{ localStorage.setItem("rfb-nxtype", NXT.all?"1":"0"); }catch(e){} nxClose(); renderSteps();
+  toast(NXT.all ? "ช่อง ไปที่ขั้นตอนถัดไป เป็นช่องพิมพ์ทุกแถว (เลขแถว #, Step ID หรือชื่อขั้นตอน) · กดปุ่มอีกครั้งเพื่อกลับเป็นแบบเลือก" : "ช่อง ไปที่ขั้นตอนถัดไป กลับเป็นแบบเลือกจากรายการแล้ว"); });
+// คลิกนอกรายการเลือก = ปิด · เลื่อนหน้าจอ = รายการตามชิป · เปลี่ยนขนาดหน้าต่าง = ปิด
+document.addEventListener("mousedown", e=>{ if (NXP.el && !NXP.el.contains(e.target) && !NXP.btn?.contains(e.target)) nxClose(false); }, true);
+window.addEventListener("scroll", e=>{ if (NXP.el && !NXP.el.contains(e.target)) nxPlace(); }, true);
+window.addEventListener("resize", ()=>nxClose(false));
 
 // ===== หมวด: แผนภาพ Flow (กราฟ, ขนาดกล่อง, ELK layout, เส้น, ป้ายทางเลือก, ป้าย ↩ ไปที่, Note) =====
 /* ---------- Flow layout (ELK, orthogonal routing) ---------- */
@@ -2995,7 +3163,7 @@ function flowSigReset(){ FV.sig = FV.open && curFlow!=null ? {flow:curFlow, json
 // 3) บันทึกด้วย pfSave เดียวกับปุ่ม 💾 บันทึก (สิทธิ์ ขนาด 240 KB และข้อความแจ้งเดิม) แล้วแจ้งผล
 async function flowSaveNow(){ if (isRO()) return roToast();
   const a=document.activeElement; if (a?.matches?.("input,textarea,select") && a.closest("#flowDetail")) a.blur();
-  pickClose(); const fx=repairNextRefs(); if (fx) save();
+  pickClose(); nxClose(); const fx=repairNextRefs(); if (fx) save();
   clearTimeout(diagT); renderFlowChips(); renderSteps(); updWelcome(); await renderDiagram();
   return pfSave(false, false, "บันทึกแล้ว และอัปเดตแผนภาพตามตารางแล้ว"+(fx?` · แก้การอ้างอิง Next Step ให้ ${fx} ขั้นตอน`:"")); }
 // diagSeq = ลำดับการวาด (ผลที่มาช้ากว่าการวาดครั้งใหม่จะถูกทิ้ง)
