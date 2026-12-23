@@ -283,6 +283,10 @@ body.ro .rrow{grid-template-columns:minmax(0,1fr)}body.ro .rgo{padding-left:14px
 .rdtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .rdtop .crumb{font-size:12px;color:var(--muted)}.rdtop .crumb b{color:var(--ink);font-family:var(--mono);font-weight:600}
 .rdtop .sp{flex:1}
+/* ปุ่ม 💾 บันทึกและอัปเดตแผนภาพ ในหน้ารายละเอียด Flow: ขอบสีเหลืองอำพันและป้ายเมื่อมีการแก้ไขที่ยังไม่บันทึก */
+.fsave{display:inline-flex;align-items:center;gap:6px}
+#flowSave.dirty{box-shadow:0 0 0 2px var(--amber)}
+.fdirty{font-size:12px;color:var(--amber);background:var(--amber-soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .rdcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .rdtitle{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 .rdtitle .rid{font-family:var(--mono);font-size:18px;color:var(--accent);font-weight:600}
@@ -723,7 +727,7 @@ body:not(.pjmode) .pjonly{display:none!important}
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-23 10:02</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-23 10:18</span></h1>
     </div>
     <!-- โหมดโครงการ (ระยะ 1): ลูกค้า ▾ (ลูกค้าที่มีสิทธิ์ · Admin เห็นทั้งหมด) · โครงการ ▾ (เฉพาะโครงการที่เป็นสมาชิก · Admin เห็นทั้งหมด) · ป้ายบทบาท -->
     <span id="pjBox" class="ctxgrp pjonly"><label class="pflabel" for="pjCust">ลูกค้า</label><select id="pjCust" class="field wssel" aria-label="ลูกค้า" title="ลูกค้าที่คุณมีสิทธิ์ · ระบบจำลูกค้าที่เลือกล่าสุดในเครื่องนี้"></select><label class="pflabel" for="pjProj">โครงการ</label><select id="pjProj" class="field wssel" aria-label="โครงการ" title="เห็นเฉพาะโครงการที่คุณได้รับมอบหมาย"></select><span id="roleBadge" class="rbadge" title="บทบาทของคุณในโครงการนี้"></span></span>
@@ -840,7 +844,7 @@ body:not(.pjmode) .pjonly{display:none!important}
     </div>
     <div class="rlist" id="flowListBox"></div>
     <div id="flowDetail" hidden style="display:flex;flex-direction:column;gap:12px;min-width:0">
-    <div class="rdtop" id="fdTop"><span id="fdNav" style="display:contents"></span><span class="seg" role="group" aria-label="มุมมอง Flow"><button data-fview="table" aria-pressed="false" title="แสดงเฉพาะตารางขั้นตอน">▤ ตาราง</button><button data-fview="both" aria-pressed="true" title="ตารางและแผนภาพคู่กัน (จอกว้างวางซ้าย-ขวา)">▤+◇ ทั้งคู่</button><button data-fview="diagram" aria-pressed="false" title="แสดงเฉพาะแผนภาพ Flow">◇ แผนภาพ</button></span></div>
+    <div class="rdtop" id="fdTop"><span id="fdNav" style="display:contents"></span><span class="fsave" data-ro><button type="button" id="flowSave" class="primary" title="ยืนยันช่องที่กำลังแก้ วาดแผนภาพใหม่ตามตารางขั้นตอน แล้วบันทึกเหมือนปุ่ม 💾 บันทึก (Ctrl+S)">💾 บันทึกและอัปเดตแผนภาพ</button><span class="fdirty" id="flowDirty" hidden>มีการแก้ไขที่ยังไม่บันทึก</span></span><span class="seg" role="group" aria-label="มุมมอง Flow"><button data-fview="table" aria-pressed="false" title="แสดงเฉพาะตารางขั้นตอน">▤ ตาราง</button><button data-fview="both" aria-pressed="true" title="ตารางและแผนภาพคู่กัน (จอกว้างวางซ้าย-ขวา)">▤+◇ ทั้งคู่</button><button data-fview="diagram" aria-pressed="false" title="แสดงเฉพาะแผนภาพ Flow">◇ แผนภาพ</button></span></div>
     <div class="flows" id="flowChips" hidden></div>
     <div class="flowbar panel">
       <div class="flowhead" id="flowHead"></div>
@@ -1170,7 +1174,7 @@ let state, curFlow = null, toastT;
 const RV = {view:"list", open:null, closed:new Set()};
 // FV = สถานะหน้า Flow (ระยะที่ 4): open = true เมื่อแสดงหน้ารายละเอียดของ Flow curFlow (false = รายการ Flow),
 // closed = ฟังก์ชันหลักที่ยุบกลุ่มไว้ในรายการ (จำเฉพาะในหน้าที่เปิดอยู่ ไม่จำข้ามการโหลดหน้า เหมือนหน้ากฎ)
-const FV = {open:false, closed:new Set()};
+const FV = {open:false, closed:new Set(), sig:null};
 // SV = สถานะหน้า Scenario (ระยะที่ 5): open = รหัส Scenario ที่เปิดหน้ารายละเอียด (null = รายการ), closed = กลุ่ม E2E / SYS ที่ยุบไว้,
 // sel = รหัสที่เลือกไว้ลบหลายรายการ, fresh = รหัสที่เพิ่งเพิ่มในหน้านี้ (System เปลี่ยน prefix ตามฟังก์ชันหลักได้) · จำเฉพาะในหน้าที่เปิดอยู่
 const SV = {open:null, closed:new Set(), sel:new Set(), fresh:new Set()};
@@ -1193,7 +1197,7 @@ function sampleState(){ const keep=state; state=fromArrays(SAMPLE); recodeRules(
 let saveT;
 // save: บันทึก state ลง localStorage แบบหน่วงเวลา (debounce) พร้อมเวลาบันทึกและ workspace ของข้อมูล (rfb-state-ws)
 // แล้วสั่ง pfAuto ให้บันทึกขึ้น cloud อัตโนมัติถ้าเปิดโปรไฟล์อยู่
-function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem("rfb-state", JSON.stringify(state)); localStorage.setItem("rfb-state-at", JSON.stringify(Date.now())); localStorage.setItem("rfb-state-ws", JSON.stringify(FB.ws)); }catch(e){} pfStatus(); pfAuto(); }, 300); }
+function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem("rfb-state", JSON.stringify(state)); localStorage.setItem("rfb-state-at", JSON.stringify(Date.now())); localStorage.setItem("rfb-state-ws", JSON.stringify(FB.ws)); }catch(e){} pfStatus(); pfAuto(); updFlowSave(); }, 300); }
 // toast: แสดงข้อความแจ้งสั้นๆ ด้านล่างจอ ms มิลลิวินาที
 function toast(msg, ms=3200){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, ms); }
 
@@ -1753,7 +1757,7 @@ function renderFlowList(){
 function renderFlowNav(){ const f=flowList().find(x=>x.id===curFlow); if (!f) return; const ord=flowOrder(), k=ord.indexOf(f.id);
   $("#fdNav").innerHTML = `<button type="button" id="fdBack" title="กลับไปรายการ Flow (Esc)">← กลับไปรายการ Flow</button><span class="crumb">Flow › ${esc(f.main||"(ไม่ระบุฟังก์ชันหลัก)")} › <b>${esc(f.id)}</b></span><span class="sp"></span><button data-undo data-ro title="ย้อนการแก้ไขล่าสุด (Ctrl+Z)"${DG.undo.length?"":" disabled"}>↶ ย้อนกลับ</button><button type="button" id="fdPrev"${k<=0?" disabled":""} title="Flow ก่อนหน้า">‹ ก่อนหน้า</button><span class="help">${k+1} / ${ord.length}</span><button type="button" id="fdNext"${k<0||k>=ord.length-1?" disabled":""} title="Flow ถัดไป">ถัดไป ›</button>`;
   $("#fdNav").querySelectorAll("[data-undo]").forEach(b=>b.addEventListener("click", undoLink));
-  if (isRO()) roLock(); }
+  updFlowSave(); if (isRO()) roLock(); }
 // คลิกแถวในรายการ Flow = เปิดหน้ารายละเอียด; ยุบ/ขยายกลุ่ม = จำไว้ใน FV.closed
 $("#flowListBox").addEventListener("click", e=>{ const b=e.target.closest("[data-flowopen]"); if (b) openFlow(b.dataset.flowopen); });
 $("#flowListBox").addEventListener("toggle", e=>{ const d=e.target; if (!d.matches?.("[data-fgrp]")) return; d.open ? FV.closed.delete(d.dataset.fgrp) : FV.closed.add(d.dataset.fgrp); }, true);
@@ -1824,7 +1828,7 @@ $("#flowHead").addEventListener("change", e => {
     if (flowList().some(f=>f.id===v)){ toast("Flow ID นี้มีอยู่แล้ว"); e.target.value=curFlow; return; }
     pushUndo(); const map=new Map(); curSteps().forEach(({s})=>{ if (s.id.startsWith(curFlow+"-")) map.set(s.id, v+s.id.slice(curFlow.length)); });
     remapRefs({steps:map, flows:new Map([[curFlow, v]])}); state.steps.forEach(s=>{ if(flowOf(s)===curFlow){ if(map.has(s.id)) s.id=map.get(s.id); s.flow=v; } });
-    normalizeIds(); pruneRefs(); curFlow=v; save(); renderFlowAll(); }
+    normalizeIds(); pruneRefs(); if (FV.sig?.flow===curFlow) FV.sig.flow=v; curFlow=v; save(); renderFlowAll(); }
 });
 // แก้ Main Function / ชื่อ Flow: เขียนลงทุกขั้นตอนของ Flow นี้
 $("#flowHead").addEventListener("input", e => {
@@ -2206,11 +2210,14 @@ function hlStep(id, scroll){ const box=$("#diagram"); box.querySelectorAll("g[da
 $("#stepsTable").addEventListener("focusin", e=>{ const tr=e.target.closest("tr[data-row]"); if (!tr) return; const s=state.steps[+tr.dataset.row]; if (!s || s.id===STEP_SEL) return; STEP_SEL=s.id; updStepHint(); hlStep(s.id, true); });
 // ออกจากช่อง Next Step → แปลงเป็น Step ID จริงทันที: ตัวเลขล้วน = เลขแถว (#) ในตาราง Flow นี้ (CORE-01, ผู้ใช้ 2026-12-17; เหมือนการนำเข้าไฟล์)
 // ชื่อขั้นตอน / รหัส = refTo; เลขแถวที่ไม่มีในตารางคงค่าเดิม (แผนภาพจะเตือน) — เมื่อเป็น Step ID แล้ว การเรียงแถวใหม่ไม่ทำให้เส้นเปลี่ยน
-$("#stepsTable").addEventListener("focusout", e => { const t=e.target; if (t.dataset?.k!=="next") return; const st=state.steps[+t.dataset.i]; if (!st) return;
-  const f=flowOf(st), ids=state.steps.map(x=>x.id), rowIds=state.steps.filter(x=>flowOf(x)===f).map(x=>x.id);
+// nextToIds: ข้อความ Next Step ของขั้นตอน st ที่แปลงแล้ว (ตัวเลขล้วน = Step ID ของแถวที่ n ใน Flow, ชื่อขั้นตอน = Step ID; ไม่พบคงเดิม)
+// ใช้ทั้งตอนออกจากช่อง และตอนวาดแผนภาพระหว่างที่ยังพิมพ์อยู่ในช่อง (แผนภาพตรงกับผลหลังออกจากช่อง); ไม่แก้ state
+function nextToIds(st){ const f=flowOf(st), ids=state.steps.map(x=>x.id), rowIds=state.steps.filter(x=>flowOf(x)===f).map(x=>x.id);
   // to: Step ID ของคำหนึ่งคำใน Next Step (ตัวเลขล้วน = แถวที่ n ของ Flow)
   const to=x=>{ x=String(x||"").trim(); if (/^\d+$/.test(x) && !ids.includes(x)) return rowIds[+x-1] || x; return refTo(f,x,ids); };
-  const v=parseNext(st.next).map(o=>{ const r=to(o.to); return (o.label?o.label+":":"")+(ids.includes(r)?r:o.to); }).join("; ");
+  return parseNext(st.next).map(o=>{ const r=to(o.to); return (o.label?o.label+":":"")+(ids.includes(r)?r:o.to); }).join("; "); }
+$("#stepsTable").addEventListener("focusout", e => { const t=e.target; if (t.dataset?.k!=="next") return; const st=state.steps[+t.dataset.i]; if (!st) return;
+  const v=nextToIds(st);
   if (st.next && v!==st.next){ st.next=v; t.value=v; save(); scheduleDiagram(); } });
 // ออกจากช่อง Level → "1.1" = 2, "1.1.1" = 3 (สูงสุด 3) เหมือนการนำเข้าไฟล์ (CORE-06); ค่าอื่นที่ไม่ใช่ 1 / 2 / 3 คงไว้และแผนภาพแสดงคำเตือน
 $("#stepsTable").addEventListener("focusout", e => { const t=e.target; if (t.dataset?.k!=="level") return; const st=state.steps[+t.dataset.i]; if (!st) return;
@@ -2971,6 +2978,26 @@ async function layoutFlow(steps, opt){
 let diagT;
 // scheduleDiagram: สั่งวาดแผนภาพใหม่แบบหน่วง 350 ms (พิมพ์ต่อเนื่องจะวาดครั้งเดียว)
 function scheduleDiagram(){ clearTimeout(diagT); diagT=setTimeout(renderDiagram, 350); }
+// flowSig: ลายเซ็นข้อมูลของ Flow ที่เปิดอยู่ (ทุกขั้นตอนของ Flow + เส้นที่จัดเองของ Flow นี้) ใช้ตรวจว่ามีการแก้ไขที่ยังไม่บันทึก
+function flowSig(){ const st=state.steps.filter(s=>flowOf(s)===curFlow), rt=Object.entries(state.routes||{}).filter(([k])=>k.split("|")[0]===curFlow);
+  return JSON.stringify([st, rt]); }
+// updFlowSave: แสดง / ซ่อนป้าย "มีการแก้ไขที่ยังไม่บันทึก" และขอบเน้นของปุ่ม 💾 บันทึกและอัปเดตแผนภาพ
+// เปิด Flow ใหม่ (FV.sig เป็นของ Flow อื่น) = เริ่มนับจากข้อมูลตอนนี้
+function updFlowSave(){ const b=$("#flowSave"), m=$("#flowDirty"); if (!b || !m) return;
+  if (!FV.open || curFlow==null){ b.classList.remove("dirty"); m.hidden=true; return; }
+  if (FV.sig?.flow!==curFlow) FV.sig={flow:curFlow, json:flowSig()};
+  const d=flowSig()!==FV.sig.json; b.classList.toggle("dirty", d); m.hidden=!d; }
+// flowSigReset: ถือว่าข้อมูล Flow ที่เปิดอยู่ตอนนี้บันทึกแล้ว (เรียกหลังบันทึกสำเร็จด้วยปุ่ม / Ctrl+S) แล้วล้างป้าย
+function flowSigReset(){ FV.sig = FV.open && curFlow!=null ? {flow:curFlow, json:flowSig()} : null; updFlowSave(); }
+// flowSaveNow: ปุ่ม 💾 บันทึกและอัปเดตแผนภาพ (และ Ctrl+S ในหน้ารายละเอียด Flow):
+// 1) ยืนยันช่องที่กำลังแก้ (blur → Next Step เลขแถวเป็น Step ID, Level 1.1 → 2, Main Function)
+// 2) ซ่อม Next Step ที่อ้างรหัสผิด (repairNextRefs) วาดหัว Flow ตาราง คำเตือน และแผนภาพใหม่ทันทีตามตาราง
+// 3) บันทึกด้วย pfSave เดียวกับปุ่ม 💾 บันทึก (สิทธิ์ ขนาด 240 KB และข้อความแจ้งเดิม) แล้วแจ้งผล
+async function flowSaveNow(){ if (isRO()) return roToast();
+  const a=document.activeElement; if (a?.matches?.("input,textarea,select") && a.closest("#flowDetail")) a.blur();
+  pickClose(); const fx=repairNextRefs(); if (fx) save();
+  clearTimeout(diagT); renderFlowChips(); renderSteps(); updWelcome(); await renderDiagram();
+  return pfSave(false, false, "บันทึกแล้ว และอัปเดตแผนภาพตามตารางแล้ว"+(fx?` · แก้การอ้างอิง Next Step ให้ ${fx} ขั้นตอน`:"")); }
 // diagSeq = ลำดับการวาด (ผลที่มาช้ากว่าการวาดครั้งใหม่จะถูกทิ้ง)
 let diagSeq=0;
 // renderDiagram: วาดแผนภาพของ Flow ปัจจุบันลงใน #diagram แสดงคำเตือน ทำเครื่องหมายแถวที่ Step ID ซ้ำ
@@ -2985,7 +3012,10 @@ async function renderDiagram(){
   $("#optDir").disabled = $("#optLane").disabled = dioOn(curFlow);
   try {
     const opt = {dir:$("#optDir").value, lanes:$("#optLane").checked, flow:curFlow, interactive:true};
-    const L = await layoutFlow(curSteps().map(r=>r.s), opt); const {svg,warns,count}=L;
+    // ช่อง Next Step ที่กำลังพิมพ์อยู่: วาดตามผลที่จะได้เมื่อออกจากช่อง (เลขล้วน = เลขแถว) เพื่อไม่ให้แผนภาพชั่วคราวชี้ผิดกล่อง
+    const ae=document.activeElement, ast=ae?.dataset?.k==="next" && ae.closest?.("#stepsTable") ? state.steps[+ae.dataset.i] : null;
+    const src=curSteps().map(r=>r.s===ast && ast.next ? {...ast, next:nextToIds(ast)} : r.s);
+    const L = await layoutFlow(src, opt); const {svg,warns,count}=L;
     if (seq!==diagSeq) return;
     const cnt={}; curSteps().forEach(({s})=>{ const k=(s.id||"").trim(); cnt[k]=(cnt[k]||0)+1; });
     $("#stepsTable").querySelectorAll("tr[data-row]").forEach(tr=>{ const k=(state.steps[+tr.dataset.row]?.id||"").trim(); tr.classList.toggle("bad", !k || cnt[k]>1); });
@@ -3030,6 +3060,7 @@ function updEditUI(){
 }
 // ปุ่ม ✎ เปิด/ปิดโหมดแก้ไข และ ↺ คืนเส้นอัตโนมัติ (ลบเส้นที่จัดเองของมุมมองนี้)
 $("#edEdit").addEventListener("click", ()=>{ DG.edit=!DG.edit; if(!DG.edit){ selectEdge(null); selectNode(null); } updEditUI(); });
+$("#flowSave").addEventListener("click", ()=>flowSaveNow());
 $("#edReset").addEventListener("click", ()=>{ if(!DG.layout) return; const rk=routeKey(curFlow, DG.layout.opt); if (state.routes) delete state.routes[rk]; save(); renderDiagram(); toast("คืนเส้นทั้งหมดของ Flow นี้เป็นแบบอัตโนมัติแล้ว"); });
 // svgPt: แปลงตำแหน่งเมาส์เป็นพิกัดใน SVG; edgeByKey: หาเส้นจากคีย์
 const svgPt = (svg, e) => { const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
@@ -3121,7 +3152,7 @@ function updUndoUI(){ document.querySelectorAll("[data-undo]").forEach(b=>b.disa
 // pushUndo: เก็บสำเนาก่อนแก้ลง DG.undo (สูงสุด 40 ขั้น); ผู้ดูอย่างเดียวไม่เก็บ
 function pushUndo(snap){ if (isRO()) return; DG.undo.push(snap||undoSnap()); if (DG.undo.length>40) DG.undo.shift(); updUndoUI(); }
 // undoClear: ล้างรายการ Undo (เรียกเมื่อเปลี่ยนโปรไฟล์/workspace) และปิดหน้ารายละเอียดกฎ / Flow / Scenario ที่เปิดค้างไว้ (กลับไปหน้ารายการ)
-function undoClear(){ DG.undo=[]; UNDO_PEND=null; RV.open=null; FV.open=false; SV.open=null; SV.sel.clear(); SV.fresh.clear(); updUndoUI(); }
+function undoClear(){ DG.undo=[]; UNDO_PEND=null; RV.open=null; FV.open=false; FV.sig=null; SV.open=null; SV.sel.clear(); SV.fresh.clear(); updUndoUI(); }
 // undoLink: ย้อนกลับ 1 ขั้น (↶ / Ctrl+Z); ถ้าสำเนามาจาก workspace หรือโปรไฟล์อื่นจะไม่ย้อนและล้างรายการทิ้ง
 function undoLink(){ const u=DG.undo.pop(); updUndoUI(); if(!u) return toast("ไม่มีการแก้ไขให้ย้อนกลับ");
   const o=JSON.parse(u); if (o.ws!==FB.ws || o.cur!==PF.cur){ undoClear(); return toast("ย้อนกลับไม่ได้: เปลี่ยนโปรไฟล์หรือลูกค้าแล้ว"); }
@@ -6369,7 +6400,8 @@ function pfStatus(){
 }
 // pfSave: บันทึกโปรไฟล์ (asNew = สร้างใหม่; silent = บันทึกอัตโนมัติ ซึ่งอัปเดตเฉพาะโปรไฟล์ที่เปิดอยู่ ไม่สร้างใหม่)
 // จำกัดขนาด 240 KB; permission-denied → อ่านสิทธิ์ใหม่; คืนค่า true เมื่อสำเร็จ
-async function pfSave(asNew, silent){
+// okMsg = ข้อความแจ้งเมื่อบันทึกสำเร็จแทนข้อความปกติ (ใช้กับปุ่ม 💾 บันทึกและอัปเดตแผนภาพ)
+async function pfSave(asNew, silent, okMsg){
   if (isRO()){ if (!silent) roToast(); return false; }
   if (PF.busy) return; if (silent && !asNew && !PF.cur) return false;   // auto-save only updates an open profile
   // โหมดโครงการ: 1 โครงการ = ข้อมูล 1 ก้อน (PF.single) ชื่อ = ชื่อโครงการ ข้อมูลหน้าปกจากข้อมูลหลักคืนค่าก่อนบันทึก
@@ -6386,13 +6418,13 @@ async function pfSave(asNew, silent){
     PF.list = PF.list.filter(x=>x.id!==id); PF.list.unshift({id,...body});
     // Undo ที่ถ่ายก่อนมีโปรไฟล์ ผูกกับโปรไฟล์ที่เพิ่งสร้าง (ย้อนกลับต่อได้)
     if (!PF.cur && DG.undo.length) DG.undo=DG.undo.map(u=>{ const o=JSON.parse(u); if (o.ws===FB.ws && o.cur==null){ o.cur=id; return JSON.stringify(o); } return u; });   // QA-03
-    PF.cur=id; $("#pfName").value=name; PF.savedJSON=pfSnapshot(); PF.cloudAt=body.updatedAt; PF.conflict=false; lsSet("rfb-profile", id); renderPF(); if (!silent) toast(`บันทึกโปรไฟล์ "${name}" แล้ว`);
+    PF.cur=id; $("#pfName").value=name; PF.savedJSON=pfSnapshot(); PF.cloudAt=body.updatedAt; PF.conflict=false; lsSet("rfb-profile", id); renderPF(); if (!silent){ toast(okMsg || `บันทึกโปรไฟล์ "${name}" แล้ว`); flowSigReset(); }
     return true;
   }catch(e){ console.error(e);
     if (e?.code==="permission-denied"){ PF.busy=false; if (await fbRecheck(true)) return false;
       $("#pfStatus").innerHTML=`<b class="dirty">⚠ บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนในพื้นที่นี้</b> · ติดต่อ${PF.single?"ผู้ดูแลโครงการ":"ผู้ดูแลลูกค้า"}`; if (!silent) toast("บันทึกไม่ได้: บัญชีนี้ไม่มีสิทธิ์เขียนในพื้นที่นี้ (permission-denied)", 6000); return false; }
     if (silent){ $("#pfStatus").innerHTML=`<b class="dirty">⚠ ซิงก์ไม่สำเร็จ จะลองใหม่อัตโนมัติ</b>`; setTimeout(pfAuto, 15000); return false; } toast(e?.code==="quota_exceeded" ? "พื้นที่จัดเก็บเต็ม กรุณาลบโปรไฟล์ที่ไม่ใช้แล้ว" : "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง", 5000); return false; }
-  finally{ PF.busy=false; if (!silent){ btn.disabled=false; btn.textContent="บันทึก"; } }
+  finally{ PF.busy=false; if (!silent){ btn.disabled=false; btn.textContent="💾 บันทึก"; } }
 }
 // คลิกปุ่มในสถานะเมื่อขัดแย้ง: ใช้ข้อมูลเครื่องนี้ (บันทึกทับ) หรือโหลดข้อมูลจากอีกเครื่อง
 /* cloud sync: save a moment after each edit; pull newer data when the page comes back into view */
@@ -6470,7 +6502,7 @@ $("#pfWarnSave").addEventListener("click", async ()=>{ const a=pfPending; if (aw
 $("#pfWarnDiscard").addEventListener("click", ()=>{ const a=pfPending; $("#pfWarn").hidden=true; pfPending=null; a?.(); });
 $("#pfWarnCancel").addEventListener("click", pfCloseWarn);
 $("#pfSelect").addEventListener("change", e=>{ const id=e.target.value; const p=PF.list.find(x=>x.id===id); pfGuard(()=>{ pfApply(p||null); if(p) toast(`เปิดโปรไฟล์ "${p.name}" แล้ว`); }, "เปลี่ยนโปรไฟล์"); });
-$("#pfSave").addEventListener("click", ()=>pfSave(false));
+$("#pfSave").addEventListener("click", ()=>saveSmart());
 $("#pfNew").addEventListener("click", ()=>pfGuard(()=>{ pfApply(null); $("#pfName").focus(); toast("เริ่มโปรไฟล์ใหม่ ตั้งชื่อแล้วกดบันทึก"); }, "สร้างโปรไฟล์ใหม่"));
 $("#pfDup").addEventListener("click", ()=>{ if(!PF.cur) return; PF.cur=null; PF.savedJSON=null; $("#pfName").value = ($("#pfName").value||"โปรไฟล์") + " (สำเนา)"; lsSet("rfb-profile", null); renderPF(); $("#pfName").focus(); toast("สร้างสำเนาแล้ว แก้ชื่อแล้วกดบันทึก"); });
 let pfDelArmed=false, pfDelT;
@@ -6484,7 +6516,9 @@ $("#pfDel").addEventListener("click", async e=>{
   PF.list=PF.list.filter(x=>x.id!==id); PF.cur=null; PF.savedJSON=null; lsSet("rfb-profile", null); renderPF(); toast(`ลบโปรไฟล์ "${name}" แล้ว ข้อมูลบนหน้าจอยังอยู่ หากต้องการเก็บไว้ให้กดบันทึก`, 5000);
 });
 $("#pfName").addEventListener("input", pfStatus);
-document.addEventListener("keydown", e=>{ if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){ e.preventDefault(); pfSave(false); } });
+document.addEventListener("keydown", e=>{ if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){ e.preventDefault(); saveSmart(); } });
+// saveSmart: 💾 บันทึก / Ctrl+S: อยู่หน้ารายละเอียด Flow = ทำแบบปุ่ม 💾 บันทึกและอัปเดตแผนภาพ (flowSaveNow) หน้าอื่น = บันทึกตามปกติ
+function saveSmart(){ if (FV.open && curFlow!=null && !$("#pane-flow").hidden) return flowSaveNow(); return pfSave(false); }
 
 // ===== หมวด: ลูกค้า → โครงการ (ระยะ 1): Owner / Admin, ลูกค้า, โครงการ, สมาชิก, คำเชิญ, ลูกค้าเริ่มต้น, หน้าการจัดการ =====
 /* Firestore (Rules: docs/firebase/firestore-rules-projects_20261217-1622.txt)
