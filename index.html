@@ -723,7 +723,7 @@ body:not(.pjmode) .pjonly{display:none!important}
   <header class="appbar topbar" aria-label="ลูกค้าและโปรไฟล์">
     <div class="brand">
       <!-- Ver stamp: ต้องแก้เป็นเวลาไทย (UTC+7) ทุกครั้งที่แก้ไฟล์นี้ และใช้ข้อความเดียวกันใน commit message -->
-      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-22 12:17</span></h1>
+      <h1>Rules &amp; Flow Builder <span class="ver" title="วันและเวลาที่สร้างไฟล์เวอร์ชันนี้ (เวลาไทย)">Ver 2026-12-23 10:02</span></h1>
     </div>
     <!-- โหมดโครงการ (ระยะ 1): ลูกค้า ▾ (ลูกค้าที่มีสิทธิ์ · Admin เห็นทั้งหมด) · โครงการ ▾ (เฉพาะโครงการที่เป็นสมาชิก · Admin เห็นทั้งหมด) · ป้ายบทบาท -->
     <span id="pjBox" class="ctxgrp pjonly"><label class="pflabel" for="pjCust">ลูกค้า</label><select id="pjCust" class="field wssel" aria-label="ลูกค้า" title="ลูกค้าที่คุณมีสิทธิ์ · ระบบจำลูกค้าที่เลือกล่าสุดในเครื่องนี้"></select><label class="pflabel" for="pjProj">โครงการ</label><select id="pjProj" class="field wssel" aria-label="โครงการ" title="เห็นเฉพาะโครงการที่คุณได้รับมอบหมาย"></select><span id="roleBadge" class="rbadge" title="บทบาทของคุณในโครงการนี้"></span></span>
@@ -2834,6 +2834,13 @@ async function layoutFlow(steps, opt){
   g.nodes.filter(n=>n.type==="Decision").forEach(n=>{ const ks=g.edges.map((e,k)=>k).filter(k=>g.edges[k].from===n.id);
     const fw=ks.filter(k=>!back.has(k)), keys=decKeys(fw.length).map(KX); fw.forEach((k,j)=>{ portK[k]=keys[j]; });
     const free=(lr ? ["S","N","E"] : ["E","W","S"]).filter(x=>!keys.includes(x)); ks.filter(k=>back.has(k)).forEach((k,j)=>{ if (free[j]) portK[k]=free[j]; }); });
+  /* Any other step with 2+ forward Next Steps (e.g. 3 parallel lines, bug F06 2026-12-23): each line gets its own fixed point on
+     the lower (TD) / right (LR) edge in Next Step order, so ELK keeps the branches left → right / top → bottom even when they differ
+     in length, merge again later or the step has a Flow Note (one shared port let ELK reorder them). Not used for swimlanes / draw.io. */
+  // ขั้นตอนที่ไม่ใช่ Decision แต่มีทางเดินหน้า 2 ทางขึ้นไป: จุดต่อ B<u> แยกต่อทาง เรียงตามลำดับ Next Step (u = 1/(n+1) … n/(n+1))
+  const forkIds = new Set();
+  if (!DL && !opt.lanes) g.nodes.filter(n=>!isDec(n.id)).forEach(n=>{ const fw=g.edges.map((e,k)=>k).filter(k=>g.edges[k].from===n.id && !back.has(k));
+    if (fw.length<2) return; forkIds.add(n.id); fw.forEach((k,j)=>{ portK[k]="B"+((j+1)/(fw.length+1)).toFixed(3); }); });
   // swim = ใช้ Swimlane (เมื่อเลือก Lane และไม่ได้ใช้ layout draw.io)
   const swim = !DL && opt.lanes;   // lanes in both directions use the swimlane layout (no backward lines, UX-07)
   /* Flow Note inside the layout (UX-03 / UX-09): the ELK node is the box plus its note, so no other box or line can take
@@ -2852,6 +2859,10 @@ async function layoutFlow(steps, opt){
   // elkNode: แปลงขั้นตอนเป็นโหนดของ ELK (กล่อง + Note รวมเป็นโหนดเดียว; มีจุดต่อเข้า/ออกคงที่)
   const elkNode = s => { const b=boxes.get(s.id), c=comp.get(s.id), o=c ? {x:c.bx, y:c.by} : {x:0, y:0}, W=c?c.W:b.w, H=c?c.H:b.h;
     if (s.type==="Decision") return {id:"n:"+s.id, width:W, height:H, ports:decPorts(s,o), layoutOptions:{"elk.portConstraints":"FIXED_POS"}};
+    // ขั้นตอนแยกหลายทาง (forkIds): จุดเข้ากึ่งกลางด้านบน (TD) / ซ้าย (LR) + จุดออก B<u> ของแต่ละทาง ตำแหน่งคงที่
+    if (forkIds.has(s.id)){ const SD = lr ? "EAST" : "SOUTH", ks=g.edges.map((e,k)=>e.from===s.id ? portK[k] : null).filter(k=>k?.[0]==="B");
+      const P = [["I", lr ? o.x : o.x+b.w/2, lr ? o.y+b.h/2 : o.y, lr ? "WEST" : "NORTH"], ...ks.map(k=>{ const q=portPt({x:0, y:0, w:b.w, h:b.h}, k, false, lr); return [k, q.x+o.x, q.y+o.y, SD]; })];
+      return {id:"n:"+s.id, width:W, height:H, ports:P.map(([k,x,y,side])=>({id:`p:${s.id}:${k}`, x, y, width:0, height:0, layoutOptions:{"elk.port.side":side}})), layoutOptions:{"elk.portConstraints":"FIXED_POS"}}; }
     if (c){ const P = lr ? [["I",o.x,o.y+b.h/2,"WEST"],["O",o.x+b.w,o.y+b.h/2,"EAST"]] : [["I",o.x+b.w/2,o.y,"NORTH"],["O",o.x+b.w/2,o.y+b.h,"SOUTH"]];
       return {id:"n:"+s.id, width:W, height:H, ports:P.map(([k,x,y,side])=>({id:`p:${s.id}:${k}`, x, y, width:0, height:0, layoutOptions:{"elk.port.side":side}})), layoutOptions:{"elk.portConstraints":"FIXED_POS"}}; }
     return {id:"n:"+s.id, width:W, height:H}; };
@@ -2861,7 +2872,7 @@ async function layoutFlow(steps, opt){
     if (!isDec(e.from)) { mainK.add(k); return; } const m=g.edges.findIndex((x,j)=>x.from===e.from && !back.has(j) && portK[j]===(lr?"E":"S")); if (m>=0) mainK.add(m); }); }
   const edges = g.edges.map((e,k)=>({e,k})).filter(({k})=>!back.has(k)).map(({e,k})=>{ let src="n:"+e.from, tgt="n:"+e.to;
     if (portK[k]) src=`p:${e.from}:${portK[k]}`; else if (comp.has(e.from)) src=`p:${e.from}:O`;
-    if (isDec(e.to)) tgt=`p:${e.to}:${VIN}`; else if (comp.has(e.to)) tgt=`p:${e.to}:I`;
+    if (isDec(e.to)) tgt=`p:${e.to}:${VIN}`; else if (comp.has(e.to) || forkIds.has(e.to)) tgt=`p:${e.to}:I`;
     return {id:"e"+k, sources:[src], targets:[tgt], ...(mainK.has(k) ? {layoutOptions:{"elk.layered.priority.straightness":"10", "elk.layered.priority.direction":"10"}} : {}),
     labels: e.label ? [{id:"l"+k, text:e.label, width:Math.ceil(measure(e.label,12))+10, height:18, layoutOptions:{"elk.edgeLabels.placement":"TAIL"}}] : []}; });
   const graph = {id:"root", layoutOptions:{
